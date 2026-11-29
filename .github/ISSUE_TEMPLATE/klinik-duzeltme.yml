@@ -1,0 +1,36 @@
+name: Klinik Veri veya KÜB Düzeltme Bildirimi
+description: İlaç dozu, titrasyon, CYP etkileşimi, geçiş kuralı veya Türkiye KÜB bilgisinde düzeltme/güncelleme bildirin
+title: "[Klinik Düzeltme] "
+labels: ["klinik-duzeltme"]
+body:
+  - type: input
+    id: ilac
+    attributes:
+      label: İlaç adı / Bölüm
+      placeholder: "Örn. Fluoksetin (Türkiye KÜB) veya İlaç Değişimi (Sertralin -> Venlafaksin)"
+    validations:
+      required: true
+  - type: dropdown
+    id: grup
+    attributes:
+      label: Hasta grubu
+      options:
+        - Çocuk-ergen
+        - Erişkin
+        - Her ikisi
+    validations:
+      required: true
+  - type: textarea
+    id: fark
+    attributes:
+      label: Mevcut metin ve önerilen güncelleme
+      placeholder: "Gerçek hasta bilgisi girmeyin."
+    validations:
+      required: true
+  - type: textarea
+    id: kaynak
+    attributes:
+      label: Kaynak (TİTCK KÜB bağlantısı / FDA etiketi / DOI)
+      placeholder: "KÜB tarih ve ürün adı veya literatür DOI"
+    validations:
+      required: true
