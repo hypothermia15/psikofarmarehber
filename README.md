@@ -1,4 +1,6 @@
-> **Uyarlama:** Bu depo, **lipsumation** tarafından geliştirilen [Psikofarmakoloji Rehberi](https://github.com/lipsumation/psikofarmarehber)'nin Doç. Dr. Miraç Barış Usta tarafından yapılan uyarlamasıdır ve özgün çalışma gibi [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.tr) lisansıyla paylaşılır. Özgün yazar bu uyarlamayı onaylamış ya da desteklemiş değildir. Bu uyarlamanın canlı sürümü: https://hypothermia15.github.io/psikofarmarehber/ · Kaynak bilgisi, değişiklik listesi ve özgün depodan güncelleme alma yolu: [UYARLAMA.md](UYARLAMA.md). Bu bildirimden sonraki metin özgün README'dir.
+> **Uyarlama:** Bu depo, **lipsumation** tarafından geliştirilen [Psikofarmakoloji Rehberi](https://github.com/lipsumation/psikofarmarehber)'nin Doç. Dr. Miraç Barış Usta tarafından yapılan uyarlamasıdır ve özgün çalışma gibi [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.tr) lisansıyla paylaşılır. Özgün yazar bu uyarlamayı onaylamış ya da desteklemiş değildir. Bu uyarlamanın canlı sürümü: https://miracbarisusta.com/psikofarmakoloji-rehberi/ (yedek: https://hypothermia15.github.io/psikofarmarehber/) · Kaynak bilgisi, değişiklik listesi ve özgün depodan güncelleme alma yolu: [UYARLAMA.md](UYARLAMA.md). Bu bildirimden sonraki metin özgün README'dir.
+
+![Önizleme](og-image.png)
 
 # Psikofarmakoloji Rehberi
 
@@ -108,3 +110,9 @@ Bu çalışma [Creative Commons Atıf-GayriTicari-AynıLisanslaPaylaş 4.0 Ulusl
 - **Aynı lisansla paylaş:** Türetilen çalışmalar aynı lisansla paylaşılmalıdır.
 
 © 2026 lipsumation
+
+---
+
+## About (English)
+
+**Psikofarmakoloji Rehberi** is a Turkish decision-support and teaching tool for physicians on starting, titrating, maintaining, stopping and switching psychiatric medicines, with separate child-adolescent and adult views. It covers 71 medicines and 8 long-acting injectable antipsychotics, with a CYP/UGT interaction map, switching timelines, monitoring tables and FDA and Turkish product-information (KÜB) approval ages. This repository is Assoc. Prof. Miraç Barış Usta's (Ondokuz Mayıs University) adaptation of [lipsumation's original](https://github.com/lipsumation/psikofarmarehber), shared under CC BY-NC-SA 4.0; the original author has not endorsed the adaptation. It does not replace clinical judgement, current product information or guidelines. Live site: [miracbarisusta.com/psikofarmakoloji-rehberi](https://miracbarisusta.com/psikofarmakoloji-rehberi/).
