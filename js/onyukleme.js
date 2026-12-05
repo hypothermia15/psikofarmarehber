@@ -10,7 +10,7 @@
     if (kq) localStorage.setItem('pr-kitle', kq);
     var kd = localStorage.getItem('pr-kitle');
     if (!kq && (kd === 'ped' || kd === 'eri')) k.setAttribute('data-kitle', kd);
-    var t = localStorage.getItem('pr-tema'); if (t === 'light' || t === 'dark') k.setAttribute('data-theme', t);
+    var t = localStorage.getItem('pr-tema'); if (t === 'light' || t === 'sepia' || t === 'dark') k.setAttribute('data-theme', t);
     var q = (location.search.match(/[?&]tasarim=([a-z]+)/) || [])[1];
     if (q && T.test(q)) localStorage.setItem('pr-tasarim', q);
     var d = q && T.test(q) ? q : localStorage.getItem('pr-tasarim');

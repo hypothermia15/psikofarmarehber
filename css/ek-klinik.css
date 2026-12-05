@@ -1,0 +1,551 @@
+/* ==========================================================================
+   Psikofarmakoloji Rehberi v35 — Klinik Etkileşim, 3 Tema, Görsel & Mobil Katman
+   Uyarlama: Doç. Dr. Miraç Barış Usta (CC BY-NC-SA 4.0)
+   ========================================================================== */
+
+/* 1. Sepya Okuma Teması (Açık / Sepya / Karanlık) */
+:root[data-theme="sepia"] {
+  color-scheme: light;
+  --zemin: #f4efe4;
+  --yuzey: #fbf8f1;
+  --yuzey-2: #ebe4d5;
+  --murekkep: #2a2117;
+  --murekkep-2: #5c4e3e;
+  --soluk: #827360;
+  --cizgi: #dcd3c1;
+  --eksen: #bfb39d;
+  --kenar: rgba(42, 33, 23, 0.12);
+  --golge: 0 1px 2px rgba(42, 33, 23, 0.06), 0 6px 20px rgba(42, 33, 23, 0.05);
+  --vurgu: #1d5d8c;
+  --vurgu-zemin: #e4edf5;
+  --kritik-zemin: #f7e4df;
+  --uyari-zemin: #f8eed3;
+  --iyi-zemin: #e4f0e1;
+}
+
+/* 2. Masaüstü Tek Satır Üst Bar Düzeltmesi */
+.ust-ic {
+  max-width: 1280px;
+  gap: 10px 14px;
+}
+.ust-araclar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.hizli-ara-dugme {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--cizgi);
+  background: var(--yuzey);
+  border-radius: 8px;
+  color: var(--murekkep-2);
+  font-size: 13px;
+  font-weight: 550;
+}
+.hizli-ara-dugme:hover {
+  background: var(--yuzey-2);
+  color: var(--murekkep);
+}
+.hizli-ara-dugme kbd {
+  font: 600 10.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 2px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--cizgi);
+  background: var(--yuzey-2);
+  color: var(--soluk);
+}
+@media (min-width: 960px) {
+  .ust-ic {
+    flex-wrap: nowrap;
+  }
+  .gezinti {
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+  .gezinti a {
+    padding: 6px 9px;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 1180px) {
+  .hizli-ara-dugme kbd,
+  .hizli-ara-dugme .ara-yazi {
+    display: none;
+  }
+  .hizli-ara-dugme {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+/* 3. Editoryal Sinaps & CYP450 Bilim Levhası (#/ Kahraman) */
+.kahraman-ust {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+  gap: 24px;
+  align-items: center;
+}
+.kahraman-levha {
+  margin: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--cizgi);
+  background: var(--yuzey-2);
+  box-shadow: var(--golge);
+}
+.kahraman-levha img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  transition: filter 0.25s ease;
+}
+:root[data-theme="sepia"] .kahraman-levha img {
+  filter: sepia(0.16) contrast(1.02);
+}
+:root[data-theme="dark"] .kahraman-levha img {
+  filter: brightness(0.84) contrast(1.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"]):not([data-theme="sepia"])) .kahraman-levha img {
+    filter: brightness(0.84) contrast(1.08);
+  }
+}
+.kahraman-levha figcaption {
+  padding: 6px 10px;
+  font-size: 11.5px;
+  color: var(--soluk);
+  background: var(--yuzey);
+  border-top: 1px solid var(--cizgi);
+}
+.kahraman .dongu {
+  grid-column: 1 / -1;
+}
+
+/* 4. Sık Kullanılanlar (Favori Yıldız) */
+.ilac-kart {
+  position: relative;
+}
+.fav-dugme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--cizgi);
+  background: var(--yuzey);
+  color: var(--soluk);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 14px;
+  line-height: 1;
+  transition: border-color 0.14s, color 0.14s, background 0.14s;
+}
+.fav-dugme:hover {
+  border-color: var(--vurgu);
+  color: var(--vurgu);
+}
+.fav-dugme.aktif {
+  color: #c5820a;
+  border-color: color-mix(in srgb, #d99b1e 50%, var(--cizgi));
+  background: color-mix(in srgb, #f5c352 14%, var(--yuzey));
+}
+.ilac-kart .fav-kart-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 999px;
+  font-size: 15px;
+  z-index: 2;
+}
+.ilac-kart h3 {
+  padding-right: 34px;
+}
+.ilac-bas .ust-satir {
+  align-items: center;
+}
+.ilac-bas .fav-detay-btn {
+  margin-left: auto;
+  min-height: 34px;
+  padding: 5px 11px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* 5. Etkileşimli Çoklu İlaç CYP450 Kontrolörü (#/cyp) */
+.cyp-kontrol-kart {
+  border-left: 4px solid var(--vurgu);
+}
+.cyp-secici-satir {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0 10px;
+}
+.cyp-secici-satir select {
+  flex: 1 1 240px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--cizgi);
+  background: var(--yuzey);
+  color: var(--murekkep);
+  font: inherit;
+}
+.cyp-presetler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.cyp-preset-lbl {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--soluk);
+  margin-right: 2px;
+}
+.cyp-secilenler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.cyp-secilen-cip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--vurgu-zemin);
+  color: var(--vurgu);
+  border: 1px solid color-mix(in srgb, var(--vurgu) 35%, transparent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.cyp-secilen-cip button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 15px;
+  line-height: 1;
+  padding: 0 2px;
+}
+.cyp-sonuc-liste {
+  display: grid;
+  gap: 10px;
+}
+.cyp-etk-kart {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--cizgi);
+  background: var(--yuzey-2);
+  display: grid;
+  gap: 5px;
+}
+.cyp-etk-kart.yuksek {
+  border-left: 4px solid var(--kritik);
+  background: var(--kritik-zemin);
+}
+.cyp-etk-kart.orta {
+  border-left: 4px solid var(--uyari);
+  background: var(--uyari-zemin);
+}
+.cyp-etk-kart.temiz {
+  border-left: 4px solid var(--iyi);
+  background: var(--iyi-zemin);
+}
+.cyp-etk-bas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 10px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.cyp-etk-rozet {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--yuzey);
+  border: 1px solid var(--cizgi);
+}
+.cyp-etk-kart p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--murekkep-2);
+}
+
+/* 6. Global Hızlı Arama Modalı (Ctrl+K) */
+.pr-modal-arka {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(10, 16, 26, 0.56);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: max(48px, 7vh) 16px 16px;
+}
+.pr-modal-arka[hidden] {
+  display: none !important;
+}
+.pr-modal-kart {
+  width: 100%;
+  max-width: 640px;
+  max-height: min(76vh, 620px);
+  background: var(--yuzey);
+  color: var(--murekkep);
+  border: 1px solid var(--cizgi);
+  border-radius: 14px;
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.32);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pr-modal-ust {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--cizgi);
+}
+.pr-modal-ust input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--murekkep);
+  font: 500 15.5px/1.4 inherit;
+  outline: none;
+}
+.pr-modal-kapat {
+  border: 1px solid var(--cizgi);
+  background: var(--yuzey-2);
+  color: var(--murekkep);
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.pr-modal-liste {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pr-ara-oge {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--murekkep);
+}
+.pr-ara-oge:hover,
+.pr-ara-oge.secili {
+  background: var(--vurgu-zemin);
+  border-color: color-mix(in srgb, var(--vurgu) 35%, transparent);
+}
+.pr-ara-oge > div {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.pr-ara-oge b {
+  display: block;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.pr-ara-oge small {
+  display: block;
+  font-size: 12.2px;
+  color: var(--soluk);
+  line-height: 1.4;
+  margin-top: 2px;
+}
+.pr-ara-tur {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--yuzey-2);
+  color: var(--murekkep-2);
+  border: 1px solid var(--cizgi);
+}
+.pr-modal-alt {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--cizgi);
+  background: var(--yuzey-2);
+  font-size: 11.5px;
+  color: var(--soluk);
+}
+
+/* 7. Yukarı Çık Düğmesi & Mobil Kaydırma İpucu */
+.pr-yukari {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 16px));
+  bottom: max(18px, env(safe-area-inset-bottom, 18px));
+  z-index: 40;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid var(--cizgi);
+  background: var(--yuzey);
+  color: var(--murekkep);
+  box-shadow: var(--golge);
+  font-size: 18px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.pr-yukari[hidden] {
+  display: none !important;
+}
+.pr-kaydir-ipucu {
+  display: none;
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vurgu);
+}
+
+/* 8. Mobil Uyumluluk ve Dokunmatik Ergonomi (<= 760px & <= 640px) */
+html {
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+button, a, select, input {
+  touch-action: manipulation;
+}
+@media (max-width: 860px) {
+  .kahraman-ust {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .tema-dugme,
+  .hizli-ara-dugme {
+    width: 40px;
+    height: 40px;
+  }
+  .kitle-sec button {
+    min-height: 36px;
+    padding: 5px 11px;
+  }
+  .gezinti {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+    padding-right: 18px;
+  }
+  .gezinti::-webkit-scrollbar {
+    display: none;
+  }
+  .gezinti a {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .cipler {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 0%, #000 92%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 92%, transparent 100%);
+    padding-bottom: 4px;
+    padding-right: 18px;
+  }
+  .cipler::-webkit-scrollbar {
+    display: none;
+  }
+  .cipler .cip {
+    flex: 0 0 auto;
+    min-height: 38px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 640px) {
+  .kap {
+    padding: 0 14px;
+  }
+  main.kap {
+    padding-bottom: 72px;
+  }
+  #arama,
+  .cyp-secici-satir select,
+  .pr-modal-ust input,
+  select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .pr-kaydir-ipucu {
+    display: inline-block;
+  }
+  .pr-modal-arka {
+    padding: max(10px, env(safe-area-inset-top, 10px)) 10px 10px;
+  }
+  .pr-modal-kart {
+    max-height: calc(100dvh - 24px);
+  }
+  .pr-modal-alt {
+    display: none;
+  }
+  .pr-ara-oge {
+    min-height: 52px;
+    padding: 11px 12px;
+  }
+  .ilac-bas .fav-detay-btn {
+    margin-left: 0;
+  }
+}
+
+/* 9. Yazdırma: Her Temada Temiz Beyaz Kağıt */
+@media print {
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="sepia"] {
+    --zemin: #ffffff !important;
+    --yuzey: #ffffff !important;
+    --yuzey-2: #f5f5f5 !important;
+    --murekkep: #111111 !important;
+    --murekkep-2: #333333 !important;
+    --cizgi: #cccccc !important;
+  }
+  .ust, .pr-yukari, .pr-modal-arka, .pr-kaydir-ipucu, .fav-dugme, .cyp-secici-satir, .cyp-presetler {
+    display: none !important;
+  }
+}

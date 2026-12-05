@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'psikofarmarehber-v34';
+const CACHE = 'psikofarmarehber-v35';
 const ASSETS = [
   './',
   './index.html',
@@ -7,10 +7,12 @@ const ASSETS = [
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
+  './assets/img/psikofarma-plate.jpg',
   './css/stil.css',
   './css/tasarim-bauhaus.css',
   './css/tasarim-isvicre.css',
   './css/tasarim-farmakope.css',
+  './css/ek-klinik.css',
   './js/onyukleme.js',
   './js/veri-temel.js',
   './js/veri-antidepresan.js',
@@ -24,6 +26,7 @@ const ASSETS = [
   './js/veri-turkiye.js',
   './js/grafik.js',
   './js/degisim.js',
+  './js/ek-klinik.js',
   './js/app.js'
 ];
 

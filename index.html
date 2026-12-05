@@ -28,11 +28,12 @@
   .ust .uyarlayan { flex-basis: 100%; font-size: 11px; }
 }
 </style>
-<script src="js/onyukleme.js?v=34"></script>
-<link rel="stylesheet" href="css/stil.css?v=34">
-<link rel="stylesheet" href="css/tasarim-bauhaus.css?v=34">
-<link rel="stylesheet" href="css/tasarim-isvicre.css?v=34">
-<link rel="stylesheet" href="css/tasarim-farmakope.css?v=34">
+<script src="js/onyukleme.js?v=35"></script>
+<link rel="stylesheet" href="css/stil.css?v=35">
+<link rel="stylesheet" href="css/tasarim-bauhaus.css?v=35">
+<link rel="stylesheet" href="css/tasarim-isvicre.css?v=35">
+<link rel="stylesheet" href="css/tasarim-farmakope.css?v=35">
+<link rel="stylesheet" href="css/ek-klinik.css?v=35">
 </head>
 <body>
 <header class="ust">
@@ -68,21 +69,28 @@
       <a href="#/izlem" data-sayfa="izlem">Tetkik ve İzlem</a>
       <a href="#/ilkeler" data-sayfa="ilkeler">Genel İlkeler</a>
     </nav>
-    <div class="tasarim-sec">
-      <button class="tema-dugme" id="tasarimDugme" type="button" title="Tasarım seç" aria-label="Tasarımı değiştir" aria-haspopup="true" aria-expanded="false" aria-controls="tasarimMenu">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="7" cy="7" r="4" fill="currentColor"/><rect x="13" y="3" width="8" height="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 13.5 11.5 21h-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="13" y="13" width="8" height="8" fill="currentColor" opacity=".45"/></svg>
+    <div class="ust-araclar">
+      <button class="hizli-ara-dugme" id="hizliAraDugme" type="button" title="Hızlı ara (Ctrl+K veya /)" aria-label="İlaç, CYP veya bölüm ara">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="ara-yazi">Ara</span>
+        <kbd>Ctrl+K</kbd>
       </button>
-      <div class="tasarim-menu" id="tasarimMenu" role="menu" aria-label="Tasarım" hidden>
-        <div class="tasarim-menu-baslik">Tasarım</div>
-        <button type="button" role="menuitemradio" data-tasarim="klasik"><span class="ornek ornek-klasik"><i></i><i></i><i></i></span><span><b>Klasik</b><small>Sade, yumuşak kartlar</small></span></button>
-        <button type="button" role="menuitemradio" data-tasarim="bauhaus"><span class="ornek ornek-bauhaus"><i></i><i></i><i></i></span><span><b>Bauhaus</b><small>Neobrütalist, ana renkler, kalın kontur</small></span></button>
-        <button type="button" role="menuitemradio" data-tasarim="isvicre"><span class="ornek ornek-isvicre"><i></i><i></i><i></i></span><span><b>İsviçre</b><small>Izgara, ince çizgi, tek kırmızı vurgu</small></span></button>
-        <button type="button" role="menuitemradio" data-tasarim="farmakope"><span class="ornek ornek-farmakope"><i></i><i></i><i></i></span><span><b>Farmakope</b><small>Editoryal, serif, basılı kitap hissi</small></span></button>
+      <div class="tasarim-sec">
+        <button class="tema-dugme" id="tasarimDugme" type="button" title="Tasarım seç" aria-label="Tasarımı değiştir" aria-haspopup="true" aria-expanded="false" aria-controls="tasarimMenu">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="7" cy="7" r="4" fill="currentColor"/><rect x="13" y="3" width="8" height="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 13.5 11.5 21h-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="13" y="13" width="8" height="8" fill="currentColor" opacity=".45"/></svg>
+        </button>
+        <div class="tasarim-menu" id="tasarimMenu" role="menu" aria-label="Tasarım" hidden>
+          <div class="tasarim-menu-baslik">Tasarım</div>
+          <button type="button" role="menuitemradio" data-tasarim="klasik"><span class="ornek ornek-klasik"><i></i><i></i><i></i></span><span><b>Klasik</b><small>Sade, yumuşak kartlar</small></span></button>
+          <button type="button" role="menuitemradio" data-tasarim="bauhaus"><span class="ornek ornek-bauhaus"><i></i><i></i><i></i></span><span><b>Bauhaus</b><small>Neobrütalist, ana renkler, kalın kontur</small></span></button>
+          <button type="button" role="menuitemradio" data-tasarim="isvicre"><span class="ornek ornek-isvicre"><i></i><i></i><i></i></span><span><b>İsviçre</b><small>Izgara, ince çizgi, tek kırmızı vurgu</small></span></button>
+          <button type="button" role="menuitemradio" data-tasarim="farmakope"><span class="ornek ornek-farmakope"><i></i><i></i><i></i></span><span><b>Farmakope</b><small>Editoryal, serif, basılı kitap hissi</small></span></button>
+        </div>
       </div>
+      <button class="tema-dugme" id="temaDugme" type="button" title="Okuma teması: Açık → Sepya → Karanlık" aria-label="Temayı değiştir">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
     </div>
-    <button class="tema-dugme" id="temaDugme" type="button" title="Açık / koyu tema" aria-label="Temayı değiştir">
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
-    </button>
   </div>
 </header>
 
@@ -109,19 +117,33 @@
 
 <div id="ipucu" class="ipucu" role="tooltip" hidden></div>
 
-<script src="js/veri-temel.js?v=34"></script>
-<script src="js/veri-antidepresan.js?v=34"></script>
-<script src="js/veri-dehb.js?v=34"></script>
-<script src="js/veri-antipsikotik.js?v=34"></script>
-<script src="js/veri-diger.js?v=34"></script>
-<script src="js/veri-yardimci.js?v=34"></script>
-<script src="js/veri-metabolizma.js?v=34"></script>
-<script src="js/veri-ek.js?v=34"></script>
-<script src="js/veri-depo.js?v=34"></script>
-<script src="js/veri-turkiye.js?v=34"></script>
-<script src="js/grafik.js?v=34"></script>
-<script src="js/degisim.js?v=34"></script>
-<script src="js/app.js?v=34"></script>
+<div id="hizliAraModal" class="pr-modal-arka" role="dialog" aria-modal="true" aria-label="Rehberde hızlı arama" hidden>
+  <div class="pr-modal-kart">
+    <div class="pr-modal-ust">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="hizliAraGirdi" type="search" placeholder="İlaç, ticari ad, endikasyon, depo veya CYP enzimi ara…" autocomplete="off" spellcheck="false">
+      <button type="button" class="pr-modal-kapat" id="hizliAraKapat" aria-label="Aramayı kapat">✕</button>
+    </div>
+    <div id="hizliAraListe" class="pr-modal-liste" role="listbox" aria-label="Arama sonuçları"></div>
+    <div class="pr-modal-alt"><span>↑↓ gezin · Enter aç · Esc kapat</span><span>71 ilaç · 8 depo · CYP450 · KÜB</span></div>
+  </div>
+</div>
+<button type="button" id="yukariCik" class="pr-yukari" hidden aria-label="Sayfa başına dön" title="Yukarı çık">↑</button>
+
+<script src="js/veri-temel.js?v=35"></script>
+<script src="js/veri-antidepresan.js?v=35"></script>
+<script src="js/veri-dehb.js?v=35"></script>
+<script src="js/veri-antipsikotik.js?v=35"></script>
+<script src="js/veri-diger.js?v=35"></script>
+<script src="js/veri-yardimci.js?v=35"></script>
+<script src="js/veri-metabolizma.js?v=35"></script>
+<script src="js/veri-ek.js?v=35"></script>
+<script src="js/veri-depo.js?v=35"></script>
+<script src="js/veri-turkiye.js?v=35"></script>
+<script src="js/grafik.js?v=35"></script>
+<script src="js/degisim.js?v=35"></script>
+<script src="js/ek-klinik.js?v=35"></script>
+<script src="js/app.js?v=35"></script>
 <script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { navigator.serviceWorker.register('./sw.js').catch(function () {}); }</script>
 </body>
 </html>

@@ -26,7 +26,7 @@
   var DEGISIM_DISI = { diger: true }; // bağımlılık ve antikolinerjik ilaçlar için sınıflar arası geçiş planı anlamlı değil
   var G = window.Grafik;
 
-  var durum = { arama: '', sinif: 'hepsi', onayli: false, yas: 'ped', izlem: 'antipsikotik' };
+  var durum = { arama: '', sinif: 'hepsi', onayli: false, fav: false, yas: 'ped', izlem: 'antipsikotik' };
 
   /* Hasta grubu (kitle): 'ped' çocuk-ergen, 'eri' erişkin. Varsayılan görünümü, onay bilgisini, izlem satırlarını ve ilkeleri belirler. */
   var kok = document.documentElement;
@@ -293,7 +293,7 @@
   /* ───────────── SAYFA: metabolizma (CYP) ───────────── */
   function sayfaCyp(enzim) {
     var sec = CYP.indexOf(enzim) >= 0 ? enzim : null;
-    var h = '<section class="kart bolum"><h2>Metabolizma ve CYP etkileşimleri</h2><div class="alt-baslik">Bir ilacın düzeyi, onu yıkan enzimi etkileyen başka bir ilaç, besin ya da genetik özellikle değişir.</div><div class="ilke-izgara">' +
+    var h = '<div id="cypKontrolSlot"></div><section class="kart bolum"><h2>Metabolizma ve CYP etkileşimleri</h2><div class="alt-baslik">Bir ilacın düzeyi, onu yıkan enzimi etkileyen başka bir ilaç, besin ya da genetik özellikle değişir.</div><div class="ilke-izgara">' +
       [
         [rz('sub', 2, 'Substrat') + '<span class="arti">+</span>' + rz('inh', 3, 'İnhibitör'), 'Düzey yükselir', 'İnhibisyon günler içinde başlar; inhibitör kesilince onun yarı ömrüne bağlı olarak günler ya da haftalar içinde kalkar. Yan etki ve toksisite riski doğar; dar terapötik aralıklı ilaçlarda (trisiklikler, klozapin, karbamazepin) en önemlidir.'],
         [rz('sub', 2, 'Substrat') + '<span class="arti">+</span>' + rz('ind', 3, 'İndükleyici'), 'Düzey düşer', 'İndüksiyon yeni enzim sentezi gerektirir: 1–2 haftada oturur, indükleyici kesildikten 2–4 hafta sonra kalkar. Önce etkisizlik ve nüks, indükleyici kesilince bu kez toksisite riski vardır.'],
@@ -367,25 +367,30 @@
   /* ───────────── SAYFA: ilaç listesi ───────────── */
   function sayfaIlaclar() {
     var h = '<section class="kart kahraman">' +
-      '<div><h1>Psikofarmakoloji Rehberi</h1>' +
+      '<div class="kahraman-ust"><div><h1>Psikofarmakoloji Rehberi</h1>' +
       '<p>Psikiyatrik ilaçlarda başlama, titrasyon, sürdürüm, kesme ve ilaç değişimi için görsel karar desteği. ' +
       (eri() ? 'Erişkin dozları, onaylı endikasyonlar ve izlem tetkikleri öne çıkarılır; çocuk-ergen şemaları da her ilaçta yer alır.</p>'
         : 'Çocuk ve ergen dozları, onay yaşları ve izlem tetkikleri her ilaçta ayrıca gösterilir.</p>') +
-      '<p class="kucuk">' + window.ILACLAR.length + ' ilaç · ' + Object.keys(window.SINIFLAR).length + ' sınıf · ' + window.DEPOLAR.length + ' uzun etkili enjektabl · titrasyon ve kesme grafikleri · izlem matrisleri · CYP haritası · değişim planlayıcı</p></div>' +
+      '<p class="kucuk">' + window.ILACLAR.length + ' ilaç · ' + Object.keys(window.SINIFLAR).length + ' sınıf · ' + window.DEPOLAR.length + ' uzun etkili enjektabl · çoklu CYP kontrolü · titrasyon grafikleri · KÜB özeti</p></div>' +
+      '<figure class="kahraman-levha"><img src="assets/img/psikofarma-plate.jpg?v=35" alt="Sinaptik aralık, reseptör bağlanması ve CYP450 metabolizmasını gösteren özgün bilimsel illüstrasyon" width="1200" height="675" decoding="async"><figcaption>Sinaptik iletim, reseptör seçiciliği ve CYP450 biyotransformasyon levhası</figcaption></figure></div>' +
       '<div class="dongu">' +
       [['basla', 'Başlama', 'Başlangıç tetkiki, onam, düşük doz'], ['artir', 'Titrasyon', 'Basamaklı artış, hedef doz'], ['surdur', 'Sürdürüm', 'İzlem, etkin en düşük doz'], ['azalt', 'Kesme / değişim', 'Kademeli azaltım, geçiş']]
         .map(function (a) { return '<div class="dongu-adim"><div class="dongu-simge">' + SIMGE[a[0]] + '</div><b>' + a[1] + '</b><span>' + a[2] + '</span></div>'; }).join('') +
       '</div></section>';
 
     h += '<div class="arac-cubugu"><div class="arama">' + SIMGE.ara +
-      '<input id="arama" type="search" placeholder="İlaç adı, sınıf veya endikasyon ara (ör. sertralin, OKB, SSRI)" value="' + esc(durum.arama) + '" autocomplete="off"></div>' +
+      '<input id="arama" type="search" placeholder="İlaç, sınıf, endikasyon veya CYP ara…" value="' + esc(durum.arama) + '" autocomplete="off"></div>' +
       '<div class="cipler" id="cipler"></div></div><div id="ilacListe"></div>';
     icerik.innerHTML = h;
     cipleriCiz(); listeyiCiz();
     $('#arama').addEventListener('input', function (e) { durum.arama = e.target.value; listeyiCiz(); });
   }
   function cipleriCiz() {
-    var h = '<button class="cip ' + (durum.sinif === 'hepsi' ? 'aktif' : '') + '" data-sinif="hepsi">Tümü</button>';
+    var favN = window.PR_FAV ? window.PR_FAV.sayisi() : 0;
+    var h = '<button class="cip ' + (durum.sinif === 'hepsi' && !durum.fav ? 'aktif' : '') + '" data-sinif="hepsi">Tümü</button>';
+    if (window.PR_FAV) {
+      h += '<button class="cip ' + (durum.fav ? 'aktif' : '') + '" data-fav="1">★ Sık kullanılanlar' + (favN ? ' (' + favN + ')' : '') + '</button>';
+    }
     SINIF_SIRA.forEach(function (k) {
       h += '<button class="cip ' + (durum.sinif === k ? 'aktif' : '') + '" data-sinif="' + k + '" style="--sinif:' + window.SINIFLAR[k].renk + '"><i class="nokta"></i>' + window.SINIFLAR[k].ad + '</button>';
     });
@@ -393,11 +398,14 @@
     var c = $('#cipler'); c.innerHTML = h;
     c.onclick = function (e) {
       var b = e.target.closest('.cip'); if (!b) return;
-      if (b.dataset.onayli) durum.onayli = !durum.onayli; else durum.sinif = b.dataset.sinif;
+      if (b.dataset.onayli) durum.onayli = !durum.onayli;
+      else if (b.dataset.fav) durum.fav = !durum.fav;
+      else { durum.sinif = b.dataset.sinif; if (b.dataset.sinif === 'hepsi') durum.fav = false; }
       cipleriCiz(); listeyiCiz();
     };
   }
   function eslesir(i) {
+    if (durum.fav && window.PR_FAV && !window.PR_FAV.varMi(i.id)) return false;
     if (durum.sinif !== 'hepsi' && i.sinif !== durum.sinif) return false;
     if (durum.onayli && !eri() && !(i.onay && i.onay.length)) return false;
     var q = sade(durum.arama.trim());
@@ -416,7 +424,9 @@
       toplam += grup.length;
       h += '<div class="grup-baslik" style="--sinif:' + window.SINIFLAR[k].renk + '"><i class="nokta"></i>' + window.SINIFLAR[k].ad + ' <span class="sayi">' + grup.length + '</span></div><div class="ilac-izgara">';
       grup.forEach(function (i) {
+        var favOn = window.PR_FAV && window.PR_FAV.varMi(i.id);
         h += '<a class="kart ilac-kart" href="#/ilac/' + i.id + '" style="--sinif:' + renk(i) + '">' +
+          '<button type="button" class="fav-dugme fav-kart-btn' + (favOn ? ' aktif' : '') + '" data-fav-id="' + esc(i.id) + '" aria-pressed="' + (favOn ? 'true' : 'false') + '" aria-label="' + esc(i.ad) + ' sık kullanılanlara ekle/çıkar" title="Sık kullanılanlar">' + (favOn ? '★' : '☆') + '</button>' +
           '<h3>' + esc(i.ad) + '</h3><div class="alt-sinif">' + esc(i.altSinif) + '</div>' +
           '<div class="satir"><span>' + (eri() ? 'Erişkin başlangıç' : 'Çocuk/ergen başlangıç') + '</span><span>' + esc(i[kitle].kart || i[kitle].bas) + '</span></div>' +
           '<div class="satir"><span>Yarı ömür</span><span>' + esc(i.t12.split(' (')[0]) + '</span></div>' +
@@ -424,8 +434,17 @@
       });
       h += '</div>';
     });
-    if (!toplam) h = '<div class="kart bos">Aramanızla eşleşen ilaç bulunamadı.</div>';
-    $('#ilacListe').innerHTML = h;
+    if (!toplam) h = '<div class="kart bos">' + (durum.fav ? 'Henüz sık kullanılan ilaç işaretlemediniz. İlaç kartlarındaki ☆ düğmesine dokunarak ekleyebilirsiniz.' : 'Aramanızla eşleşen ilaç bulunamadı.') + '</div>';
+    var listeKap = $('#ilacListe');
+    listeKap.innerHTML = h;
+    listeKap.onclick = function (e) {
+      var fb = e.target.closest && e.target.closest('[data-fav-id]');
+      if (!fb || !window.PR_FAV) return;
+      e.preventDefault();
+      e.stopPropagation();
+      window.PR_FAV.degistir(fb.dataset.favId);
+      cipleriCiz(); listeyiCiz();
+    };
   }
 
   /* ───────────── SAYFA: ilaç ayrıntısı ───────────── */
@@ -490,8 +509,11 @@
     var r = renk(i), S = window.SINIFLAR[i.sinif];
     var h = '<a class="geri" href="#/">' + SIMGE.geri + ' Tüm ilaçlar</a>';
 
+    var favDetayOn = window.PR_FAV && window.PR_FAV.varMi(i.id);
     h += '<section class="kart ilac-bas" style="--sinif:' + r + '">' +
-      '<div class="ust-satir"><h1>' + esc(i.ad) + '</h1><span class="etiket"><i class="nokta"></i>' + S.ad + '</span><span class="etiket">' + esc(i.altSinif) + '</span></div>' +
+      '<div class="ust-satir"><h1>' + esc(i.ad) + '</h1><span class="etiket"><i class="nokta"></i>' + S.ad + '</span><span class="etiket">' + esc(i.altSinif) + '</span>' +
+      (window.PR_FAV ? '<button type="button" class="fav-dugme fav-detay-btn' + (favDetayOn ? ' aktif' : '') + '" id="favDetayDugme" aria-pressed="' + (favDetayOn ? 'true' : 'false') + '">' + (favDetayOn ? '★ Kayıtlı' : '☆ Sık kullanılanlara ekle') + '</button>' : '') +
+      '</div>' +
       '<p class="mek">' + esc(kt(i.mek)) + '</p>' +
       (eri() ? '<div class="alt-b" style="margin-top:0">Erişkinde onaylı endikasyonlar (FDA; aksi belirtilmedikçe)</div><div class="onaylar">' + onayRozet(i, false) + '</div>' +
           '<p class="kucuk ped-ozet"><b>Çocuk-ergen:</b> ' + pedOzet(i) + '</p>'
@@ -568,6 +590,14 @@
       Array.prototype.forEach.call(this.children, function (c) { c.classList.toggle('aktif', c === b); });
       $('#dozAlan').innerHTML = dozBolumu(i);
     };
+    if ($('#favDetayDugme') && window.PR_FAV) {
+      $('#favDetayDugme').onclick = function () {
+        var acik = window.PR_FAV.degistir(i.id);
+        this.classList.toggle('aktif', acik);
+        this.setAttribute('aria-pressed', acik ? 'true' : 'false');
+        this.textContent = acik ? '★ Kayıtlı' : '☆ Sık kullanılanlara ekle';
+      };
+    }
     if ($('#gecisDugme')) $('#gecisDugme').onclick = function () { var v = $('#hedefIlac').value; if (v) location.hash = '#/degisim/' + i.id + '/' + v; };
     Array.prototype.forEach.call(icerik.querySelectorAll('[data-kaydir]'), function (a) {
       a.onclick = function (e) { e.preventDefault(); $('#' + a.dataset.kaydir).scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -1047,6 +1077,7 @@
     if (hedef) hedef.scrollIntoView({ behavior: 'auto', block: 'start' });
     else if (!(sayfa === 'cyp' && oncekiSayfa === 'cyp')) window.scrollTo(0, 0);
     oncekiSayfa = sayfa;
+    try { window.dispatchEvent(new CustomEvent('pr:render', { detail: { sayfa: sayfa, id: p[1] || '' } })); } catch (e) {}
   }
   var oncekiSayfa = null;
   window.addEventListener('hashchange', yonlendir);
@@ -1063,13 +1094,15 @@
     ipucu.style.left = Math.max(8, x) + 'px'; ipucu.style.top = y + 'px';
   });
 
-  /* ───────────── tema ───────────── */
-  $('#temaDugme').onclick = function () {
-    var simdi = kok.getAttribute('data-theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    var yeni = simdi === 'dark' ? 'light' : 'dark';
-    kok.setAttribute('data-theme', yeni);
-    try { localStorage.setItem('pr-tema', yeni); } catch (e) {}
-  };
+  /* ───────────── tema (3 tema döngüsü js/ek-klinik.js tarafından yönetilir) ───────────── */
+  if (!$('#temaDugme').onclick) {
+    $('#temaDugme').onclick = function () {
+      var simdi = kok.getAttribute('data-theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var yeni = simdi === 'dark' ? 'light' : 'dark';
+      kok.setAttribute('data-theme', yeni);
+      try { localStorage.setItem('pr-tema', yeni); } catch (e) {}
+    };
+  }
 
   /* üst bar yüksekliği (sarma ve tasarıma göre değişir): yapışkan bölüm gezintisi bunun altına oturur */
   var ust = $('.ust');

@@ -17,6 +17,14 @@ Bu depo, **lipsumation** tarafından geliştirilen *Psikofarmakoloji Rehberi*'ni
 
 ## Yapılan değişiklikler
 
+**5 Aralık 2026 (`v35`): Klinik etkileşim, üç tema, görsel levha ve mobil ergonomi**
+
+- **Üç okuma teması:** Mevcut açık/koyu temaya ek olarak göz yormayan **Sepya** teması (`Açık → Sepya → Karanlık`) ve beyaz kâğıt yazdırma uyumu eklendi (`js/onyukleme.js`, `js/ek-klinik.js`, `css/ek-klinik.css`).
+- **Global hızlı arama (`Ctrl+K` / `/`):** 71 ilaç, Türkiye KÜB ticari adları/endikasyonları, 8 depo form, CYP450 enzimleri ve bölümler arasında anlık klavye ve dokunmatik arama modalı eklendi.
+- **Poliklinik Sık Kullanılanlar (`★`):** İlaç kartlarında ve ilaç detay sayfalarında `localStorage` tabanlı yıldızlama ve ana sayfada `★ Sık kullanılanlar` süzgeci eklendi.
+- **Çoklu ilaç CYP450 etkileşim kontrolörü (`#/cyp`):** Rehberin mevcut 71 ilaçlık `METAB` matrisinden türetilen 2–6 ilaçlık etkileşimli polifarmasi kontrolörü ve 4 hazır ÇRS kombinasyon örneği eklendi (yeni farmakolojik veri uydurulmadan, yalnızca doğrulanmış `METAB` verisi kullanılır).
+- **Görsel ve mobil iyileştirmeler:** Ana kahraman kartına telifsiz özgün sinaptik/CYP450 bilim levhası (`assets/img/psikofarma-plate.jpg`) ve yenilenmiş `og-image.png` eklendi; masaüstü (`1280px`) tek satır üst bar düzeltildi; `390×844` mobil görünümde `40×40px` dokunma hedefleri, kaydırma geçiş maskesi, tablo kaydırma ipucu ve yukarı çık düğmesi eklendi.
+
 **13 Kasım 2026**
 
 - Uygulamanın alt bilgisine kaynak, lisans ve uyarlayan bildirimi eklendi.
