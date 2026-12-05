@@ -348,6 +348,222 @@
     };
   }
 
+  /* ── 6. v36 İlaç Detay Görsel Özet (0–18 Yaş SVG + CYP + Hızlı Eylemler) ── */
+  function yasSayiCikar(txt) {
+    var m = String(txt || '').match(/(\d+)\s*(?:–|-|yaş|\+)/i);
+    return m ? Math.max(0, Math.min(18, parseInt(m[1], 10))) : null;
+  }
+
+  function ilacGorselOzetEkle(id) {
+    if (!id || document.getElementById('prIlacGorselKart')) return;
+    var ilac = (window.ILACLAR || []).find(function (x) { return x.id === id; });
+    var bas = document.querySelector('.ilac-bas');
+    if (!ilac || !bas) return;
+
+    // 0–18 yaş pediatrik onay SVG zaman çizelgesi (yalnızca ILAC.onay verisinden)
+    var onaylar = (ilac.onay || []).map(function (o) {
+      return { ad: o[0], yasTxt: o[1] || '', yas: yasSayiCikar(o[1]) };
+    }).filter(function (o) { return o.yas !== null; });
+
+    var svgHtml = '';
+    if (onaylar.length) {
+      var W = 440, x0 = 134, barW = 286, rowH = 24, topY = 24;
+      var H = topY + onaylar.length * rowH + 12;
+      var ticks = [0, 3, 6, 9, 12, 15, 18].map(function (y) {
+        var tx = x0 + (y / 18) * barW;
+        return '<line x1="' + tx.toFixed(1) + '" y1="18" x2="' + tx.toFixed(1) + '" y2="' + (H - 8) + '" stroke="var(--cizgi)" stroke-dasharray="2,2"/>' +
+          '<text x="' + tx.toFixed(1) + '" y="13" text-anchor="middle" font-size="10" font-weight="600" fill="var(--soluk)">' + y + 'y</text>';
+      }).join('');
+      var rows = onaylar.slice(0, 6).map(function (o, idx) {
+        var y = topY + idx * rowH;
+        var sx = x0 + (o.yas / 18) * barW;
+        var rw = Math.max(12, x0 + barW - sx);
+        var kisa = o.ad.length > 18 ? o.ad.slice(0, 17) + '…' : o.ad;
+        return '<text x="' + (x0 - 7) + '" y="' + (y + 13) + '" text-anchor="end" font-size="11" font-weight="600" fill="var(--murekkep)">' + esc(kisa) + '</text>' +
+          '<rect x="' + x0 + '" y="' + (y + 4) + '" width="' + barW + '" height="11" rx="5.5" fill="var(--yuzey-2)"/>' +
+          '<rect x="' + sx.toFixed(1) + '" y="' + (y + 4) + '" width="' + rw.toFixed(1) + '" height="11" rx="5.5" fill="var(--vurgu)" opacity="0.86"/>' +
+          '<text x="' + (sx + 5).toFixed(1) + '" y="' + (y + 12.5) + '" font-size="9.5" font-weight="700" fill="#fff">' + o.yas + '+ yaş</text>';
+      }).join('');
+      svgHtml = '<svg class="pr-svg-eksen" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="0–18 yaş pediatrik onay çizelgesi">' + ticks + rows + '</svg>';
+    } else {
+      svgHtml = '<p class="kucuk" style="margin:4px 0 0">Bu ilaç için tanımlı 0–18 yaş FDA pediatrik onayı yoktur; erişkin ve Türkiye KÜB bölümünü inceleyin.</p>';
+    }
+
+    // CYP450 mini rozetleri (yalnızca METAB verisinden)
+    var m = (window.METAB || {})[id] || { sub: {}, inh: {}, ind: {} };
+    var cypEtiket = [];
+    (window.CYP_SIRA || []).forEach(function (e) {
+      var ad = window.CYP_AD ? window.CYP_AD(e) : ('CYP' + e);
+      if (m.sub && m.sub[e]) cypEtiket.push('<span class="pr-cyp-mini sub">' + esc(ad) + ' · Substrat ' + (m.sub[e] === 2 ? '●●' : '●') + '</span>');
+      if (m.inh && m.inh[e]) cypEtiket.push('<span class="pr-cyp-mini inh">' + esc(ad) + ' · İnhibitör ' + '●'.repeat(m.inh[e]) + '</span>');
+      if (m.ind && m.ind[e]) cypEtiket.push('<span class="pr-cyp-mini ind">' + esc(ad) + ' · İndükleyici ' + '●'.repeat(m.ind[e]) + '</span>');
+    });
+
+    var kart = document.createElement('section');
+    kart.id = 'prIlacGorselKart';
+    kart.className = 'kart bolum pr-ilac-gorsel-kart';
+    kart.innerHTML =
+      '<div class="pr-gorsel-blok"><h3>Pediatrik Onay Ekseni (0–18 Yaş)</h3>' + svgHtml + '</div>' +
+      '<div class="pr-gorsel-blok"><h3>CYP450 Metabolik Profil &amp; Hızlı Eylemler</h3>' +
+        '<div class="pr-cyp-mini-grid">' + (cypEtiket.length ? cypEtiket.join('') : '<span class="pr-cyp-mini">Belirgin CYP450 yükü yok</span>') + '</div>' +
+        '<div class="pr-ilac-eylemler">' +
+          '<button type="button" class="pr-eylem-btn ana" id="prCypEkleBtn">CYP Kontrolörüne Ekle →</button>' +
+          '<a class="pr-eylem-btn" href="#/degisim/' + esc(id) + '">⇄ Bu İlaçtan Geçiş Planla</a>' +
+        '</div></div>';
+
+    bas.parentNode.insertBefore(kart, bas.nextSibling);
+    var cypBtn = document.getElementById('prCypEkleBtn');
+    if (cypBtn) {
+      cypBtn.onclick = function () {
+        if (cypSecilen.indexOf(id) < 0) {
+          if (cypSecilen.length >= 6) cypSecilen.pop();
+          cypSecilen.unshift(id);
+        }
+        location.hash = '#/cyp';
+      };
+    }
+  }
+
+  /* ── 7. v36 İlaç Değişimi Görsel Levha, Hazır Poliklinik Çiftleri & Takvim Kopyala ── */
+  var DEGISIM_PRESET = [
+    ['Fluoksetin → Sertralin', 'fluoksetin', 'sertralin'],
+    ['Risperidon → Aripiprazol', 'risperidon', 'aripiprazol'],
+    ['Sertralin → Essitalopram', 'sertralin', 'essitalopram'],
+    ['Olanzapin → Aripiprazol', 'olanzapin', 'aripiprazol'],
+    ['Ketiapin → Risperidon', 'ketiapin', 'risperidon'],
+    ['Fluoksetin → Fluvoksamin', 'fluoksetin', 'fluvoksamin']
+  ];
+
+  function degisimZenginlestir() {
+    var secici = document.querySelector('#icerik .secici');
+    if (secici && !document.getElementById('prDegisimLevha')) {
+      var fig = document.createElement('figure');
+      fig.id = 'prDegisimLevha';
+      fig.className = 'pr-ek-levha';
+      fig.innerHTML = '<img src="assets/img/degisim-levha.jpg" width="1200" height="675" alt="İlaç değişimi çapraz titrasyon eğrisi ve izlem levhası" loading="eager" decoding="async">' +
+        '<figcaption>788 ilaç çifti için çapraz titrasyon, doğrudan geçiş ve arınma zaman çizelgeleri · Her vizitte tek değişiklik</figcaption>';
+      secici.parentNode.insertBefore(fig, secici);
+
+      var bar = document.createElement('div');
+      bar.className = 'pr-hizli-ciftler';
+      bar.innerHTML = '<span class="cyp-preset-lbl">Sık poliklinik geçişleri:</span>' +
+        DEGISIM_PRESET.map(function (p, i) {
+          return '<button type="button" class="cip" data-deg-pre="' + i + '">' + esc(p[0]) + '</button>';
+        }).join('');
+      secici.parentNode.appendChild(bar);
+      bar.onclick = function (e) {
+        var b = e.target.closest && e.target.closest('[data-deg-pre]');
+        if (!b) return;
+        var p = DEGISIM_PRESET[+b.dataset.degPre];
+        location.hash = '#/degisim/' + p[1] + '/' + p[2];
+      };
+      ['ilacA', 'ilacB'].forEach(function (sid) {
+        var s = document.getElementById(sid);
+        if (s) s.addEventListener('change', function () { setTimeout(degisimZenginlestir, 0); });
+      });
+    }
+
+    var sonuc = document.getElementById('degisimSonuc');
+    if (sonuc && sonuc.querySelector('.adimlar') && !document.getElementById('prDegisimKopya')) {
+      var adimlar = Array.prototype.map.call(sonuc.querySelectorAll('.adimlar li'), function (li, i) {
+        return (i + 1) + '. ' + li.textContent.trim();
+      });
+      var baslik = (sonuc.querySelector('.strateji-bas h2') || {}).textContent || 'İlaç Değişimi';
+      var alt = (sonuc.querySelector('.alt-baslik') || {}).textContent || '';
+      var kbar = document.createElement('div');
+      kbar.className = 'pr-kopya-bar';
+      kbar.innerHTML = '<button type="button" class="pr-eylem-btn ana" id="prDegisimKopya">📋 Geçiş Takvimini Kopyala</button>' +
+        '<button type="button" class="pr-eylem-btn" id="prDegisimYazdir">🖨 Yazdır / PDF</button><span class="kucuk" id="prDegisimNot"></span>';
+      sonuc.firstElementChild.appendChild(kbar);
+      document.getElementById('prDegisimKopya').onclick = function () {
+        var metin = baslik + ' — ' + alt + '\n\n' + adimlar.join('\n') + '\n\nNot: Eğitim ve planlama taslağıdır; hekim takibiyle bireyselleştirilir.';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(metin).then(function () {
+            document.getElementById('prDegisimNot').textContent = 'Panoya kopyalandı.';
+          }).catch(function () {});
+        }
+      };
+      document.getElementById('prDegisimYazdir').onclick = function () { window.print(); };
+    }
+  }
+
+  /* ── 8. v36 Etkileşimli Poliklinik İzlem Kontrol Listesi (#/izlem) ── */
+  var izlemVizitIdx = 0;
+  var izlemSecili = {};
+  var VIZIT_AD = ['Başlangıç', '1. Ay', '3. Ay', '6. Ay', 'Yıllık'];
+
+  function izlemKontrolCiz() {
+    var alan = document.getElementById('izlemAlan');
+    if (!alan || !window.izlemSablon) return;
+    var aktifCip = document.querySelector('#izlemCip .cip.aktif');
+    var k = aktifCip ? aktifCip.dataset.k : 'ap';
+    var kitle = kok.getAttribute('data-kitle') === 'eri' ? 'eri' : 'ped';
+    var satirlar = window.izlemSablon(k, kitle) || [];
+
+    var host = document.getElementById('prIzlemKontrol');
+    if (!host) {
+      host = document.createElement('section');
+      host.id = 'prIzlemKontrol';
+      host.className = 'kart bolum pr-izlem-kart';
+      alan.parentNode.parentNode.insertBefore(host, alan.parentNode.nextSibling);
+    }
+
+    var gereken = satirlar.filter(function (s) {
+      var v = s[1] && s[1][izlemVizitIdx];
+      return v === 1 || (typeof v === 'string' && v.trim().length > 0);
+    });
+    var keyBase = k + ':' + izlemVizitIdx + ':';
+    var tamam = gereken.filter(function (s, idx) { return !!izlemSecili[keyBase + idx]; }).length;
+    var pct = gereken.length ? Math.round((tamam / gereken.length) * 100) : 100;
+
+    host.innerHTML =
+      '<h2>Etkileşimli Poliklinik İzlem Kontrol Listesi</h2>' +
+      '<div class="alt-baslik"><b>' + esc((window.IZLEM[k] || {}).ad || k) + '</b> için vizit zamanını seçin, tamamlanan tetkikleri işaretleyin ve epikriz notunu tek tıkla kopyalayın.</div>' +
+      '<div class="pr-vizit-bar">' +
+      VIZIT_AD.map(function (ad, idx) {
+        return '<button type="button" class="cip ' + (idx === izlemVizitIdx ? 'aktif' : '') + '" data-vidx="' + idx + '">' + esc(ad) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="kucuk" style="margin-bottom:6px"><b>' + tamam + ' / ' + gereken.length + '</b> tetkik tamamlandı (' + pct + '%)</div>' +
+      '<div class="pr-izlem-prog"><i style="width:' + pct + '%"></i></div>' +
+      (gereken.length
+        ? '<div class="pr-izlem-liste">' + gereken.map(function (s, idx) {
+            var ck = !!izlemSecili[keyBase + idx];
+            var not = typeof s[1][izlemVizitIdx] === 'string' ? ' (' + s[1][izlemVizitIdx] + ')' : '';
+            return '<label class="pr-izlem-oge ' + (ck ? 'tamam' : '') + '"><input type="checkbox" data-iidx="' + idx + '" ' + (ck ? 'checked' : '') + '><span>' + esc(s[0] + not) + '</span></label>';
+          }).join('') + '</div>'
+        : '<p class="kucuk">Bu vizit dönemi için zorunlu rutin tetkik satırı tanımlı değil; klinik gereksinime göre izleyin.</p>') +
+      '<div class="pr-kopya-bar"><button type="button" class="pr-eylem-btn ana" id="prIzlemKopya">📋 İzlem Notunu Kopyala</button>' +
+      '<button type="button" class="pr-eylem-btn" id="prIzlemSifirla">İşaretleri Sıfırla</button><span class="kucuk" id="prIzlemDurum"></span></div>';
+
+    host.onclick = function (e) {
+      var vb = e.target.closest && e.target.closest('[data-vidx]');
+      if (vb) { izlemVizitIdx = +vb.dataset.vidx; izlemKontrolCiz(); return; }
+      if (e.target.id === 'prIzlemSifirla') {
+        gereken.forEach(function (_, idx) { delete izlemSecili[keyBase + idx]; });
+        izlemKontrolCiz();
+        return;
+      }
+      if (e.target.id === 'prIzlemKopya') {
+        var sat = gereken.map(function (s, idx) {
+          var not = typeof s[1][izlemVizitIdx] === 'string' ? ' (' + s[1][izlemVizitIdx] + ')' : '';
+          return (izlemSecili[keyBase + idx] ? '[✓] ' : '[ ] ') + s[0] + not;
+        });
+        var metin = ((window.IZLEM[k] || {}).ad || k) + ' — ' + VIZIT_AD[izlemVizitIdx] + ' İzlem Kontrolü (' + (kitle === 'eri' ? 'Erişkin' : 'Çocuk-Ergen') + '):\n' + sat.join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(metin).then(function () {
+            document.getElementById('prIzlemDurum').textContent = 'İzlem notu panoya kopyalandı.';
+          }).catch(function () {});
+        }
+      }
+    };
+    host.onchange = function (e) {
+      if (e.target && e.target.dataset && e.target.dataset.iidx !== undefined) {
+        izlemSecili[keyBase + e.target.dataset.iidx] = e.target.checked;
+        izlemKontrolCiz();
+      }
+    };
+  }
+
   /* ── 5. Mobil Tablo Kaydırma İpucu + Yukarı Çık ── */
   function tabloIpuclariEkle() {
     Array.prototype.forEach.call(document.querySelectorAll('.matris-sar'), function (el) {
@@ -367,12 +583,28 @@
     }, { passive: true });
   }
 
-  window.addEventListener('pr:render', function (e) {
-    if (e.detail && e.detail.sayfa === 'cyp') cypKontrolCiz();
+  function sayfaEkleriniCalistir(detail) {
+    var sayfa = detail && detail.sayfa;
+    var id = detail && detail.id;
+    if (sayfa === 'cyp') cypKontrolCiz();
+    if (sayfa === 'degisim') degisimZenginlestir();
+    if (sayfa === 'izlem') {
+      izlemKontrolCiz();
+      var ic = document.getElementById('izlemCip');
+      if (ic && !ic._ekBagli) {
+        ic._ekBagli = true;
+        ic.addEventListener('click', function () { setTimeout(izlemKontrolCiz, 0); });
+      }
+    }
+    if (location.hash.indexOf('#/ilac/') === 0 && id) ilacGorselOzetEkle(id);
     tabloIpuclariEkle();
+  }
+
+  window.addEventListener('pr:render', function (e) {
+    sayfaEkleriniCalistir(e.detail || {});
   });
 
-  // İlk yükleme sonrası zaten CYP veya tablo çizildiyse başlat
-  if (document.getElementById('cypKontrolSlot')) cypKontrolCiz();
-  tabloIpuclariEkle();
+  // İlk yükleme sonrası
+  var ilkP = location.hash.replace(/^#\/?/, '').split('/');
+  sayfaEkleriniCalistir({ sayfa: ilkP[0] || 'ilaclar', id: ilkP[1] || '' });
 })();
