@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'psikofarmarehber-v36';
+const CACHE = 'psikofarmarehber-v37';
 const ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,10 @@ const ASSETS = [
   './icon-512.png',
   './assets/img/psikofarma-plate.jpg',
   './assets/img/degisim-levha.jpg',
+  './assets/img/cyp-levha.jpg',
+  './assets/img/depo-levha.jpg',
+  './assets/img/onay-levha.jpg',
+  './assets/img/izlem-levha.jpg',
   './css/stil.css',
   './css/tasarim-bauhaus.css',
   './css/tasarim-isvicre.css',

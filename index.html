@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Psikofarmakoloji Rehberi · Çocuk-Ergen ve Erişkin</title>
-<meta name="description" content="71 psikiyatrik ilaç ve 8 uzun etkili depo form için başlama, titrasyon, izlem, ilaç değişimi, CYP etkileşimleri, FDA ve Türkiye KÜB onay yaşları.">
+<meta name="description" content="71 psikiyatrik ilaç ve 8 uzun etkili depo form için görsel yan etki radarı, ilaç karşılaştırma, CYP450 etkileşim ağı, 0–18 onay yaşı grafiği, başlama, titrasyon, ilaç değişimi ve Türkiye KÜB özeti.">
 <meta name="theme-color" content="#1e3a5f">
 <link rel="canonical" href="https://miracbarisusta.com/psikofarmakoloji-rehberi/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:title" content="Psikofarmakoloji Rehberi · 71 İlaç ve 8 Depo Form">
-<meta property="og:description" content="Hekimler için çocuk-ergen ve erişkin psikofarmakoloji karar destek ve eğitim aracı: başlama, titrasyon, CYP haritası, ilaç değişimi ve Türkiye KÜB özeti.">
+<meta property="og:description" content="Hekimler için çocuk-ergen ve erişkin psikofarmakoloji görsel karar destek ve eğitim aracı: yan etki radarı, karşılaştırma, CYP450 ağı, depo ritim haritası ve Türkiye KÜB özeti.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://miracbarisusta.com/psikofarmakoloji-rehberi/">
 <meta property="og:image" content="https://miracbarisusta.com/psikofarmakoloji-rehberi/og-image.png">
@@ -28,12 +28,12 @@
   .ust .uyarlayan { flex-basis: 100%; font-size: 11px; }
 }
 </style>
-<script src="js/onyukleme.js?v=36"></script>
-<link rel="stylesheet" href="css/stil.css?v=36">
-<link rel="stylesheet" href="css/tasarim-bauhaus.css?v=36">
-<link rel="stylesheet" href="css/tasarim-isvicre.css?v=36">
-<link rel="stylesheet" href="css/tasarim-farmakope.css?v=36">
-<link rel="stylesheet" href="css/ek-klinik.css?v=36">
+<script src="js/onyukleme.js?v=37"></script>
+<link rel="stylesheet" href="css/stil.css?v=37">
+<link rel="stylesheet" href="css/tasarim-bauhaus.css?v=37">
+<link rel="stylesheet" href="css/tasarim-isvicre.css?v=37">
+<link rel="stylesheet" href="css/tasarim-farmakope.css?v=37">
+<link rel="stylesheet" href="css/ek-klinik.css?v=37">
 </head>
 <body>
 <header class="ust">
@@ -74,6 +74,11 @@
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <span class="ara-yazi">Ara</span>
         <kbd>Ctrl+K</kbd>
+      </button>
+      <button class="tema-dugme pr-yazi-dugme" id="yaziDugme" type="button" title="Yazı boyutu: Normal → Büyük → Kompakt" aria-label="Yazı boyutunu değiştir">Aa</button>
+      <button class="tema-dugme pr-kars-ust-dugme" id="karsUstDugme" type="button" title="İlaçları görsel olarak yan yana karşılaştır (en fazla 3 ilaç)" aria-label="İlaç karşılaştır">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7h14M6 7l-3 7h6l-3-7zm12 0l-3 7h6l-3-7zM8 21h8"/></svg>
+        <span class="pr-kars-rozet" id="karsUstSayi" hidden>0</span>
       </button>
       <div class="tasarim-sec">
         <button class="tema-dugme" id="tasarimDugme" type="button" title="Tasarım seç" aria-label="Tasarımı değiştir" aria-haspopup="true" aria-expanded="false" aria-controls="tasarimMenu">
@@ -128,22 +133,34 @@
     <div class="pr-modal-alt"><span>↑↓ gezin · Enter aç · Esc kapat</span><span>71 ilaç · 8 depo · CYP450 · KÜB</span></div>
   </div>
 </div>
+
+<div id="karsilastirModal" class="pr-modal-arka" role="dialog" aria-modal="true" aria-label="Görsel İlaç Karşılaştırma" hidden>
+  <div class="pr-modal-kart pr-kars-modal-kart">
+    <div class="pr-modal-ust">
+      <div class="pr-kars-modal-baslik"><b>Görsel İlaç Karşılaştırma</b><small>Yan etki radarı, doz, yarı ömür, onay yaşı ve CYP profili (en fazla 3 ilaç)</small></div>
+      <button type="button" class="pr-modal-kapat" id="karsilastirKapat" aria-label="Karşılaştırmayı kapat">✕</button>
+    </div>
+    <div id="karsilastirIcerik" class="pr-kars-govde"></div>
+  </div>
+</div>
+
+<div id="karsilastirTepsi" class="pr-kars-tepsi" hidden aria-live="polite"></div>
 <button type="button" id="yukariCik" class="pr-yukari" hidden aria-label="Sayfa başına dön" title="Yukarı çık">↑</button>
 
-<script src="js/veri-temel.js?v=36"></script>
-<script src="js/veri-antidepresan.js?v=36"></script>
-<script src="js/veri-dehb.js?v=36"></script>
-<script src="js/veri-antipsikotik.js?v=36"></script>
-<script src="js/veri-diger.js?v=36"></script>
-<script src="js/veri-yardimci.js?v=36"></script>
-<script src="js/veri-metabolizma.js?v=36"></script>
-<script src="js/veri-ek.js?v=36"></script>
-<script src="js/veri-depo.js?v=36"></script>
-<script src="js/veri-turkiye.js?v=36"></script>
-<script src="js/grafik.js?v=36"></script>
-<script src="js/degisim.js?v=36"></script>
-<script src="js/ek-klinik.js?v=36"></script>
-<script src="js/app.js?v=36"></script>
+<script src="js/veri-temel.js?v=37"></script>
+<script src="js/veri-antidepresan.js?v=37"></script>
+<script src="js/veri-dehb.js?v=37"></script>
+<script src="js/veri-antipsikotik.js?v=37"></script>
+<script src="js/veri-diger.js?v=37"></script>
+<script src="js/veri-yardimci.js?v=37"></script>
+<script src="js/veri-metabolizma.js?v=37"></script>
+<script src="js/veri-ek.js?v=37"></script>
+<script src="js/veri-depo.js?v=37"></script>
+<script src="js/veri-turkiye.js?v=37"></script>
+<script src="js/grafik.js?v=37"></script>
+<script src="js/degisim.js?v=37"></script>
+<script src="js/ek-klinik.js?v=37"></script>
+<script src="js/app.js?v=37"></script>
 <script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { navigator.serviceWorker.register('./sw.js').catch(function () {}); }</script>
 </body>
 </html>
