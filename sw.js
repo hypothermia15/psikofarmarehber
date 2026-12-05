@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'psikofarmarehber-v37';
+const CACHE = 'psikofarmarehber-v38';
 const ASSETS = [
   './',
   './index.html',

@@ -756,6 +756,15 @@
     return '~' + Math.round(gun / 7) + ' hafta';
   }
 
+  function ilacCrsPano(ilac) {
+    var s = (ilac && ilac.sinif) || '';
+    if (s === 'dehb') return { ad: 'ÇRS Soru Bankası · DEHB Farmakoterapi', url: 'https://hypothermia15.github.io/crs-soru-bankasi/#pano/dehb-8' };
+    if (s === 'ap') return { ad: 'ÇRS Soru Bankası · Antipsikotikler', url: 'https://hypothermia15.github.io/crs-soru-bankasi/#pano/psikoz-8' };
+    if (s === 'dd') return { ad: 'ÇRS Soru Bankası · Duygudurum Düzenleyiciler', url: 'https://hypothermia15.github.io/crs-soru-bankasi/#pano/bp-11' };
+    if (s === 'ad') return { ad: 'ÇRS Soru Bankası · Antidepresanlar', url: 'https://hypothermia15.github.io/crs-soru-bankasi/#pano/dep-8' };
+    return { ad: 'ÇRS Soru Bankası · Uyku & K-L Farmakoterapi', url: 'https://hypothermia15.github.io/crs-soru-bankasi/#pano/kl_uyku-8' };
+  }
+
   function ilacGorselOzetEkle(id) {
     var ilac = ilacBul(id);
     if (!ilac) return;
@@ -800,6 +809,7 @@
       });
 
       var kOn = karsListe.indexOf(id) >= 0;
+      var crsBr = ilacCrsPano(ilac);
       var kart = document.createElement('section');
       kart.id = 'prIlacGorselKart';
       kart.className = 'kart bolum pr-ilac-gorsel-kart';
@@ -811,7 +821,12 @@
             '<button type="button" class="pr-eylem-btn ana" id="prCypEkleBtn">CYP Ağına Ekle →</button>' +
             '<a class="pr-eylem-btn" href="#/degisim/' + esc(id) + '">⇄ Geçiş Planla</a>' +
             '<button type="button" class="pr-eylem-btn' + (kOn ? ' aktif' : '') + '" id="prKarsDetayBtn" data-id="' + esc(id) + '">' + (kOn ? '⚖ Karşılaştırmada ✓' : '⚖ Karşılaştır') + '</button>' +
-          '</div></div>';
+            '<button type="button" class="pr-eylem-btn" id="prKisaOzetBtn">📋 Kısa Özet Kopyala</button>' +
+          '</div>' +
+          '<div class="pr-ilac-eylemler" style="margin-top:8px">' +
+            '<a class="pr-eylem-btn" href="https://hypothermia15.github.io/ameliyat-sabahi/#sema" target="_blank" rel="noopener">🩺 Perioperatif Yönetim ↗</a>' +
+            '<a class="pr-eylem-btn" href="' + esc(crsBr.url) + '" target="_blank" rel="noopener">🧠 ' + esc(crsBr.ad) + ' ↗</a>' +
+          '</div><span class="kucuk" id="prOzetKopyaDurum" style="display:block;margin-top:4px"></span></div>';
 
       bas.parentNode.insertBefore(kart, bas.nextSibling);
       var cypBtn = document.getElementById('prCypEkleBtn');
@@ -821,6 +836,28 @@
       };
       var kdBtn = document.getElementById('prKarsDetayBtn');
       if (kdBtn) kdBtn.onclick = function () { karsDegistir(id); };
+      var ozBtn = document.getElementById('prKisaOzetBtn');
+      if (ozBtn) ozBtn.onclick = function () {
+        var onayMetin = onaylar.length ? onaylar.map(function (o) { return o.ad + ' (' + o.yasTxt + ')'; }).join('; ') : '0–18 yaş FDA onayı yok';
+        var cypDuz = (window.CYP_SIRA || []).map(function (e) {
+          var ad = window.CYP_AD ? window.CYP_AD(e) : ('CYP' + e);
+          var par = [];
+          if (m.sub && m.sub[e]) par.push('Substrat');
+          if (m.inh && m.inh[e]) par.push('İnhibitör');
+          if (m.ind && m.ind[e]) par.push('İndükleyici');
+          return par.length ? (ad + ': ' + par.join('/')) : '';
+        }).filter(Boolean).join(', ') || 'Belirgin CYP450 yükü yok';
+        var metin = ilac.ad + ' (' + (ilac.altSinif || '') + ')\n' +
+          '• Kararlı durum (5×t½): ' + (ssYazi || 'belirtilmemiş') + '\n' +
+          '• Pediatrik onaylar: ' + onayMetin + '\n' +
+          '• CYP450: ' + cypDuz;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(metin).then(function () {
+            var dEl = document.getElementById('prOzetKopyaDurum');
+            if (dEl) { dEl.textContent = '✓ Klinik özet panoya kopyalandı.'; setTimeout(function () { dEl.textContent = ''; }, 2600); }
+          }).catch(function () {});
+        }
+      };
     }
 
     // #guvenlik içine Görsel Yan Etki Radarı ekle
