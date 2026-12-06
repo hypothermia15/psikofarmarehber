@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="css/tasarim-bauhaus.css?v=37">
 <link rel="stylesheet" href="css/tasarim-isvicre.css?v=37">
 <link rel="stylesheet" href="css/tasarim-farmakope.css?v=37">
-<link rel="stylesheet" href="css/ek-klinik.css?v=37">
+<link rel="stylesheet" href="css/ek-klinik.css?v=39">
   <meta name="robots" content="index, follow, noai, noimageai">
   <meta name="tdm-reservation" content="1">
 </head>
@@ -146,6 +146,16 @@
   </div>
 </div>
 
+<div id="hastaBilgiModal" class="pr-modal-arka" role="dialog" aria-modal="true" aria-label="Hasta ve Aile İlaç Bilgilendirme Kartı" hidden>
+  <div class="pr-modal-kart pr-hasta-modal-kart">
+    <div class="pr-modal-ust">
+      <div class="pr-kars-modal-baslik"><b id="hastaBilgiBaslik">Hasta ve Aile Bilgilendirme Kartı</b><small>Poliklinik görüşmesinde paylaşmak veya yazdırmak için sadeleştirilmiş özet</small></div>
+      <button type="button" class="pr-modal-kapat" id="hastaBilgiKapat" aria-label="Bilgilendirme kartını kapat">✕</button>
+    </div>
+    <div id="hastaBilgiIcerik" class="pr-kars-govde pr-hasta-govde"></div>
+  </div>
+</div>
+
 <div id="karsilastirTepsi" class="pr-kars-tepsi" hidden aria-live="polite"></div>
 <button type="button" id="yukariCik" class="pr-yukari" hidden aria-label="Sayfa başına dön" title="Yukarı çık">↑</button>
 
@@ -161,9 +171,9 @@
 <script src="js/veri-turkiye.js?v=37"></script>
 <script src="js/grafik.js?v=37"></script>
 <script src="js/degisim.js?v=37"></script>
-<script src="js/ek-klinik.js?v=38"></script>
+<script src="js/ek-klinik.js?v=39"></script>
 <script src="js/app.js?v=37"></script>
-<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { navigator.serviceWorker.register('./sw.js').catch(function () {}); }</script>
+<script>window.addEventListener('load',function(){if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('./sw.js').catch(function(){});}});</script>
   <script src="telif-koruma.js" data-telif-mod="atif" data-telif-sahip="Doç. Dr. Miraç Barış Usta (CC BY-NC-SA 4.0)" defer></script>
 </body>
 </html>

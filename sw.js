@@ -1,6 +1,6 @@
 'use strict';
-const CACHE = 'psikofarmarehber-v39';
-const ASSETS = [
+const CACHE = 'psikofarmarehber-v40';
+const CORE = [
   './',
   './index.html',
   './favicon.svg',
@@ -13,31 +13,33 @@ const ASSETS = [
   './assets/img/depo-levha.jpg',
   './assets/img/onay-levha.jpg',
   './assets/img/izlem-levha.jpg',
-  './css/stil.css',
-  './css/tasarim-bauhaus.css',
-  './css/tasarim-isvicre.css',
-  './css/tasarim-farmakope.css',
-  './css/ek-klinik.css',
-  './js/onyukleme.js',
-  './js/veri-temel.js',
-  './js/veri-antidepresan.js',
-  './js/veri-dehb.js',
-  './js/veri-antipsikotik.js',
-  './js/veri-diger.js',
-  './js/veri-yardimci.js',
-  './js/veri-metabolizma.js',
-  './js/veri-ek.js',
-  './js/veri-depo.js',
-  './js/veri-turkiye.js',
-  './js/grafik.js',
-  './js/degisim.js',
-  './js/ek-klinik.js',
-  './js/app.js'
+  './css/stil.css?v=37',
+  './css/tasarim-bauhaus.css?v=37',
+  './css/tasarim-isvicre.css?v=37',
+  './css/tasarim-farmakope.css?v=37',
+  './css/ek-klinik.css?v=39',
+  './js/onyukleme.js?v=37',
+  './js/veri-temel.js?v=37',
+  './js/veri-antidepresan.js?v=37',
+  './js/veri-dehb.js?v=37',
+  './js/veri-antipsikotik.js?v=37',
+  './js/veri-diger.js?v=37',
+  './js/veri-yardimci.js?v=37',
+  './js/veri-metabolizma.js?v=37',
+  './js/veri-ek.js?v=37',
+  './js/veri-depo.js?v=37',
+  './js/veri-turkiye.js?v=37',
+  './js/grafik.js?v=37',
+  './js/degisim.js?v=37',
+  './js/ek-klinik.js?v=39',
+  './js/app.js?v=37'
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then(c => Promise.allSettled(CORE.map(u => c.add(u))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -49,22 +51,29 @@ self.addEventListener('activate', event => {
   );
 });
 
-// Ağ öncelikli: çevrimiçiyken her zaman güncel içerik (klinik düzeltmeler hemen görünür);
-// önbellek yalnızca bağlantı yokken kullanılır.
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname.includes('/api/')) return;
   event.respondWith(
     fetch(event.request)
       .then(resp => {
-        if (resp && resp.ok) {
-          const clone = resp.clone();
-          caches.open(CACHE).then(c => c.put(event.request, clone));
+        if (resp && resp.ok && resp.type === 'basic') {
+          const copy = resp.clone();
+          caches.open(CACHE).then(c => c.put(event.request, copy)).catch(() => {});
         }
         return resp;
       })
-      .catch(() => caches.match(event.request, { ignoreSearch: true })
-        .then(cached => cached || (event.request.mode === 'navigate' ? caches.match('./index.html') : undefined)))
+      .catch(() =>
+        caches.match(event.request, { ignoreSearch: false })
+          .then(hit => hit || caches.match(event.request, { ignoreSearch: true }))
+          .then(cached => {
+            if (cached) return cached;
+            if (event.request.mode === 'navigate') {
+              return caches.match('./index.html').then(idx => idx || Response.error());
+            }
+            return Response.error();
+          })
+      )
   );
 });

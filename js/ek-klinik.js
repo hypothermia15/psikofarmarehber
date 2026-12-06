@@ -704,37 +704,63 @@
     }).join('');
 
     var bulgular = cypSecilen.length >= 2 ? cypEtkilesimHesapla(cypSecilen) : [];
+    var fdBulgular = cypSecilen.length >= 2 ? farmakodinamikYukHesapla(cypSecilen) : [];
     var agSvg = cypSecilen.length >= 2 ? cypAgSvgUret(cypSecilen, bulgular) : '';
     var etkHtml = '';
     if (cypSecilen.length < 2) {
-      etkHtml = '<div class="cyp-etk-kart"><p>Etkileşim ağı ve denetimi için en az <b>2 ilaç</b> seçin.</p></div>';
+      etkHtml = '<div class="cyp-etk-kart"><p>CYP450 ağı ve kümülatif farmakodinamik güvenlik kontrolü için en az <b>2 ilaç</b> seçin.</p></div>';
     } else if (!bulgular.length) {
-      etkHtml = '<div class="cyp-etk-kart temiz"><div class="cyp-etk-bas"><span>Seçili ilaçlar arasında belirgin CYP450 etkileşimi saptanmadı</span><span class="cyp-etk-rozet">CYP Temiz</span></div>' +
-        '<p>Not: Bu kontrol yalnızca rehberdeki <code>METAB</code> CYP450 matrisine dayanır; farmakodinamik etkileşimler (ör. QT uzaması, serotonin sendromu, sedasyon) için her ilacın Güvenlik bölümünü ayrıca kontrol edin.</p></div>';
+      etkHtml = '<div class="cyp-etk-kart temiz"><div class="cyp-etk-bas"><span>Seçili ilaçlar arasında belirgin CYP450 metabolik etkileşimi saptanmadı</span><span class="cyp-etk-rozet">CYP Temiz</span></div>' +
+        '<p>Karaciğer CYP450 substrat/inhibitör/indükleyici matrisinde doğrudan çakışma görülmedi; aşağıdaki kümülatif farmakodinamik yük tablosunu da inceleyin.</p></div>';
     } else {
       etkHtml = bulgular.map(function (b) {
         return '<div class="cyp-etk-kart ' + b.siddet + '"><div class="cyp-etk-bas"><span>' + esc(b.baslik) + '</span><span class="cyp-etk-rozet">' + esc(b.rozet) + '</span></div><p>' + esc(b.metin) + '</p></div>';
       }).join('');
     }
 
+    var fdHtml = '';
+    if (cypSecilen.length >= 2) {
+      fdHtml = '<div class="pr-fd-bolum"><h3>Kümülatif Farmakodinamik Güvenlik Özeti (QTc · Serotonin · Sedasyon · Antikolinerjik · Metabolik)</h3>' +
+        '<div class="pr-fd-izgara">' + fdBulgular.map(function (f) {
+          return '<div class="pr-fd-kart ' + f.duzey + '"><div class="pr-fd-ust"><b>' + esc(f.baslik) + '</b><span class="pr-fd-rozet">' + esc(f.etiket) + '</span></div>' +
+            '<p>' + esc(f.aciklama) + '</p>' +
+            (f.katki ? '<small class="pr-fd-katki">Katkı: ' + esc(f.katki) + '</small>' : '') + '</div>';
+        }).join('') + '</div>' +
+        '<div class="pr-kopya-bar" style="margin-top:10px"><button type="button" class="pr-eylem-btn ana" id="prPoliRaporKopya">📋 Polifarmasi Etkileşim &amp; Güvenlik Notunu Kopyala</button><span class="kucuk" id="prPoliRaporDurum"></span></div></div>';
+    }
+
     slot.innerHTML = '<figure class="pr-ek-levha"><img src="assets/img/cyp-levha.jpg?v=37" width="1200" height="675" alt="Sitokrom P450 hepatik biyotransformasyon ve enzim etkileşim levhası" loading="eager" decoding="async">' +
-      '<figcaption>Karaciğer CYP450 enzim ailesi: 71 ilacın substrat, inhibitör ve indükleyici etkileşim haritası</figcaption></figure>' +
+      '<figcaption>Karaciğer CYP450 enzim ailesi ve kümülatif farmakodinamik güvenlik: 71 ilacın polifarmasi etkileşim haritası</figcaption></figure>' +
       '<section class="kart bolum cyp-kontrol-kart">' +
-      '<h2>Çoklu ilaç CYP450 etkileşim ağı ve kontrolörü</h2>' +
-      '<div class="alt-baslik">Polifarmasi durumunda 2–6 ilacı yan yana seçin; rehberin 71 ilaçlık <code>METAB</code> matrisinden canlı etkileşim ağı ve klinik uyarılar anında çizilir.</div>' +
+      '<h2>Çoklu İlaç Polifarmasi (CYP450 + Farmakodinamik Yük) Kontrolörü</h2>' +
+      '<div class="alt-baslik">Polifarmasi durumunda 2–6 ilacı yan yana seçin; CYP450 etkileşim ağı ile kümülatif QTc, serotonerjik, sedatif, antikolinerjik ve metabolik yük anında hesaplanır.</div>' +
       '<div class="cyp-secici-satir"><select id="cypIlacSec" aria-label="Etkileşim kontrolüne ilaç ekle">' + secenekler + '</select>' +
       '<button type="button" class="cip" id="cypTemizle">Temizle</button></div>' +
       '<div class="cyp-presetler"><span class="cyp-preset-lbl">Hazır örnekler:</span>' +
       CYP_PRESET.map(function (p, idx) { return '<button type="button" class="cip" data-cyp-preset="' + idx + '">' + esc(p[0]) + '</button>'; }).join('') + '</div>' +
       '<div class="cyp-secilenler">' + (cipler || '<span class="kucuk">Henüz ilaç seçilmedi.</span>') + '</div>' +
       agSvg +
-      '<div class="cyp-sonuc-liste">' + etkHtml + '</div></section>';
+      '<div class="cyp-sonuc-liste">' + etkHtml + '</div>' +
+      fdHtml + '</section>';
 
     var sel = document.getElementById('cypIlacSec');
     if (sel) sel.onchange = function () { if (sel.value && cypSecilen.length < 6 && cypSecilen.indexOf(sel.value) < 0) { cypSecilen.push(sel.value); cypKontrolCiz(); } };
     var tem = document.getElementById('cypTemizle');
     if (tem) tem.onclick = function () { cypSecilen = []; cypKontrolCiz(); };
     slot.onclick = function (e) {
+      if (e.target && e.target.id === 'prPoliRaporKopya') {
+        var adlar = cypSecilen.map(function (id) { var x = ilacBul(id); return x ? x.ad : id; }).join(' + ');
+        var cypSat = bulgular.length ? bulgular.map(function (b) { return '• [CYP] ' + b.baslik + ' (' + b.rozet + '): ' + b.metin; }).join('\n') : '• [CYP] Belirgin CYP450 metabolik etkileşimi saptanmadı.';
+        var fdSat = fdBulgular.map(function (f) { return '• [' + f.baslik + ' — ' + f.etiket + '] ' + f.aciklama + (f.katki ? ' (' + f.katki + ')' : ''); }).join('\n');
+        var rapor = 'Polifarmasi Etkileşim & Güvenlik Değerlendirmesi (' + adlar + ')\n' + cypSat + '\n' + fdSat;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(rapor).then(function () {
+            var d = document.getElementById('prPoliRaporDurum');
+            if (d) { d.textContent = '✓ Polifarmasi değerlendirme notu panoya kopyalandı.'; setTimeout(function () { d.textContent = ''; }, 2600); }
+          }).catch(function () {});
+        }
+        return;
+      }
       var sil = e.target.closest && e.target.closest('[data-cyp-sil]');
       if (sil) { cypSecilen = cypSecilen.filter(function (x) { return x !== sil.dataset.cypSil; }); cypKontrolCiz(); return; }
       var pre = e.target.closest && e.target.closest('[data-cyp-preset]');
@@ -821,6 +847,7 @@
             '<button type="button" class="pr-eylem-btn ana" id="prCypEkleBtn">CYP Ağına Ekle →</button>' +
             '<a class="pr-eylem-btn" href="#/degisim/' + esc(id) + '">⇄ Geçiş Planla</a>' +
             '<button type="button" class="pr-eylem-btn' + (kOn ? ' aktif' : '') + '" id="prKarsDetayBtn" data-id="' + esc(id) + '">' + (kOn ? '⚖ Karşılaştırmada ✓' : '⚖ Karşılaştır') + '</button>' +
+            '<button type="button" class="pr-eylem-btn" id="prHastaBilgiBtn">📄 Hasta Bilgi Kartı</button>' +
             '<button type="button" class="pr-eylem-btn" id="prKisaOzetBtn">📋 Kısa Özet Kopyala</button>' +
           '</div>' +
           '<div class="pr-ilac-eylemler" style="margin-top:8px">' +
@@ -836,6 +863,8 @@
       };
       var kdBtn = document.getElementById('prKarsDetayBtn');
       if (kdBtn) kdBtn.onclick = function () { karsDegistir(id); };
+      var hbBtn = document.getElementById('prHastaBilgiBtn');
+      if (hbBtn) hbBtn.onclick = function () { hastaBilgiModalAc(ilac); };
       var ozBtn = document.getElementById('prKisaOzetBtn');
       if (ozBtn) ozBtn.onclick = function () {
         var onayMetin = onaylar.length ? onaylar.map(function (o) { return o.ad + ' (' + o.yasTxt + ')'; }).join('; ') : '0–18 yaş FDA onayı yok';
@@ -1187,7 +1216,168 @@
     };
   }
 
-  /* ── 13. Mobil Tablo Kaydırma İpucu + Yukarı Çık ── */
+  /* ── 13. Farmakodinamik Yük Motoru & Hasta/Aile Bilgi Kartı + Mobil Yardımcılar ── */
+  function farmakodinamikYukHesapla(idler) {
+    var ilaclar = idler.map(ilacBul).filter(Boolean);
+    function eksenOzet(key, baslik, yuksekEsik, ortaEsik, yuksekMesaj, ortaMesaj, dusukMesaj) {
+      var katkilar = [];
+      var toplam = 0, maks = 0, ortaUstu = 0;
+      ilaclar.forEach(function (i) {
+        var v = (i.profil && i.profil[key]) || 0;
+        if (v > 0) {
+          toplam += v;
+          if (v > maks) maks = v;
+          if (v >= 2) ortaUstu++;
+          katkilar.push(i.ad + ' (' + v + '/3)');
+        }
+      });
+      var duzey = 'temiz', etiket = 'Düşük', aciklama = dusukMesaj;
+      if (maks >= 3 || ortaUstu >= 2 || toplam >= yuksekEsik) {
+        duzey = 'yuksek'; etiket = 'Yüksek Dikkat'; aciklama = yuksekMesaj;
+      } else if (toplam >= ortaEsik) {
+        duzey = 'orta'; etiket = 'Orta Yük'; aciklama = ortaMesaj;
+      }
+      return { baslik: baslik, duzey: duzey, etiket: etiket, aciklama: aciklama, katki: katkilar.join(', ') };
+    }
+
+    var seroIlaclar = ilaclar.filter(function (i) {
+      var oz = i.oz || [];
+      return oz.indexOf('sero') >= 0 || i.grup === 'ssri' || i.grup === 'snri' || i.id === 'klomipramin' || i.id === 'lityum' || i.id === 'trazodon' || i.id === 'mirtazapin' || i.id === 'buspiron' || i.id === 'vortioksetin';
+    });
+    var seroKart = {
+      baslik: 'Serotonerjik Çakışma',
+      duzey: seroIlaclar.length >= 2 ? (seroIlaclar.length >= 3 ? 'yuksek' : 'orta') : 'temiz',
+      etiket: seroIlaclar.length >= 2 ? (seroIlaclar.length + ' ajan') : 'Tek / Yok',
+      aciklama: seroIlaclar.length >= 2
+        ? 'Birden fazla serotonerjik etkili ilaç bir arada: özellikle başlangıç ve doz artışlarında tremor, hiperrefleksi, terleme, ajitasyon ve miyoklonus açısından serotonin sendromunu izleyin.'
+        : 'Serotonerjik aditif çakışma saptanmadı.',
+      katki: seroIlaclar.map(function (i) { return i.ad; }).join(', ')
+    };
+
+    return [
+      eksenOzet('qt', 'QTc Uzaması Yükü', 4, 2,
+        'Aditif QTc uzaması riski! Başlangıç/doz artışında EKG (QTc), elektrolit (K⁺, Mg²⁺) ve ailede ani kardiyak ölüm/senkop öyküsünü kontrol edin.',
+        'Ilımlı QTc katkısı mevcut; kardiyak risk faktörü veya elektrolit kaybı varsa bazal EKG düşünün.',
+        'Seçili kombinasyonda belirgin QTc uzaması yükü görünmüyor.'),
+      seroKart,
+      eksenOzet('sed', 'Kümülatif Sedasyon', 4, 2,
+        'Belirgin aditif sedasyon yükü: gündüz uykululuğu, okul/dikkat performansı düşüşü ve baş dönmesi açısından akşam dozlaması veya sadeleştirme değerlendirin.',
+        'Orta düzeyde sedatif katkı; ilk haftalarda dikkat gerektiren işlerde uyanıklığı izleyin.',
+        'Belirgin kümülatif sedasyon yükü yok.'),
+      eksenOzet('ach', 'Antikolinerjik Yük', 3, 2,
+        'Yüksek antikolinerjik yük: kabızlık, ağız kuruluğu, bulanık görme, taşikardi, idrar retansiyonu ve bilişsel yavaşlama açısından izleyin.',
+        'Hafif-orta antikolinerjik katkı; ağız kuruluğu ve kabızlık sorgulanmalıdır.',
+        'Anlamlı antikolinerjik yük saptanmadı.'),
+      eksenOzet('kilo', 'Metabolik / Kilo Yükü', 4, 2,
+        'Yüksek kümülatif kilo/metabolik risk: başlangıç, 1. ay ve 3. ayda BKİ persentili, bel çevresi, açlık glukoz/HbA1c ve lipid izlemi planlayın.',
+        'Orta düzeyde kilo/iştah artışı eğilimi; düzenli tartı ve beslenme/hareket danışmanlığı önerilir.',
+        'Düşük kilo artışı profili.'),
+      eksenOzet('eps', 'EPS / Akatizi Yükü', 4, 2,
+        'Aditif D2 blokajı / akatizi riski: içsel huzursuzluk (ajitasyonla karıştırılmamalı!), distoni ve parkinsonizm açısından yakın izleyin.',
+        'Düşük-orta EPS/akatizi riski; doz artışlarında yerinde duramama yakınmasını sorgulayın.',
+        'Belirgin EPS/akatizi yükü beklenmez.')
+    ];
+  }
+
+  function hastaBilgiMetniUret(ilac) {
+    var pedMi = kok.getAttribute('data-kitle') !== 'eri';
+    var p = ilac.profil || {};
+    var sinifAmac = {
+      ad: pedMi ? 'duygudurum, kaygı (anksiyete) veya takıntı-zorlantı (OKB) belirtilerini düzenlemek' : 'depresyon, kaygı bozuklukları veya takıntı-zorlantı belirtilerini düzenlemek',
+      dehb: 'dikkat süresini, odaklanmayı ve dürtü kontrolünü desteklemek',
+      ap: 'duygusal/davranışsal taşmaları dengelemek, tikleri azaltmak veya düşünce-algı düzenini korumak',
+      dd: 'duygudurum dalgalanmalarını dengelemek ve atakları önlemek',
+      anks: 'akut kaygı, gerginlik veya uykuya geçiş güçlüğünü yatıştırmak',
+      diger: 'hedef psikiyatrik belirtileri ve eşlik eden uyku/otonomik yakınmaları düzenlemek'
+    }[ilac.sinif] || 'hedef belirtileri düzenlemek';
+
+    var zamanIpucu = (p.sed >= 2 && (p.akt || 0) <= 1)
+      ? 'Uyku hali yapabildiği için hekiminiz aksini belirtmedikçe genellikle akşam saatlerinde tercih edilir.'
+      : ((p.akt >= 2) ? 'Canlandırıcı/uyku kaçırıcı olabildiği için genellikle sabah saatlerinde alınması önerilir.' : 'Hekiminizin önerdiği sabit saat(ler)de, her gün düzenli olarak kullanılmalıdır.');
+
+    var sikYan = [];
+    if (p.gis >= 2) sikYan.push('hafif mide bulantısı veya karın rahatsızlığı (tok karnına almak çoğunlukla azaltır)');
+    if (p.sed >= 2) sikYan.push('ilk günlerde uyku hali veya hafif sersemlik');
+    if (p.akt >= 2) sikYan.push('ilk günlerde hafif huzursuzluk veya uykuya dalmada gecikme');
+    if (p.istah >= 2) sikYan.push('öğünlerde iştah azalması (kahvaltıyı ilaçtan önce güçlü yapmak yardımcı olur)');
+    if (p.kilo >= 2) sikYan.push('iştah artışı eğilimi (düzenli öğün ve hareketle dengelenmesi önerilir)');
+    if (p.ach >= 2) sikYan.push('ağız kuruluğu veya kabızlık');
+    if (!sikYan.length) sikYan.push('genellikle hafif ve ilk 1–2 haftada azalan baş ağrısı veya mide hassasiyeti');
+
+    var acilUyari = [
+      'Yaygın deri döküntüsü, yüz/dudak şişmesi veya nefes darlığı',
+      'Yüksek ateş, belirgin kas sertliği, titreme veya bilinç bulanıklığı',
+      'Bayılma hissi, şiddetli çarpıntı veya açıklanamayan göğüs rahatsızlığı'
+    ];
+    if (ilac.sinif === 'ad') {
+      acilUyari.unshift('Özellikle ilk haftalarda veya doz değişimlerinde ani huzursuzluk artışı, alışılmadık taşkınlık ya da kendine zarar verme düşünceleri');
+    } else if (ilac.sinif === 'ap') {
+      acilUyari.unshift('Boyun/çene/göz kaslarında ani istemsiz kasılma (akut distoni) veya yerinde duramama hissi');
+    } else if (ilac.sinif === 'dehb') {
+      acilUyari.unshift('Göğüs ağrısı, egzersizle bayılma, aşırı içe kapanma veya belirgin tik/uykusuzluk artışı');
+    }
+
+    var kesmeNotu = (ilac.kesme && ilac.kesme.risk >= 2)
+      ? 'Bu ilaç aniden kesildiğinde baş dönmesi, huzursuzluk veya kesilme belirtileri yapabilir; kendinizi/çocuğunuzu iyi hissetseniz bile hekime danışmadan asla birden bırakmayın.'
+      : 'Tedavi süresi tamamlanmadan ilacı kendi başınıza kesmeyin veya dozunu değiştirmeyin.';
+
+    return {
+      baslik: ilac.ad + ' (' + (ilac.altSinif || '') + ') — ' + (pedMi ? 'Aile ve Genç Bilgilendirme Özeti' : 'Hasta Bilgilendirme Özeti'),
+      amac: 'Bu ilaç, ' + sinifAmac + ' amacıyla hekiminiz tarafından reçete edilmiştir.',
+      etki: (ilac.etki ? 'Beklenen etki süresi: ' + ilac.etki + '. ' : '') + zamanIpucu,
+      form: ilac.form || 'Hekiminizin reçete ettiği form ve dozda kullanınız.',
+      sikYan: sikYan,
+      acilUyari: acilUyari,
+      altinKural: kesmeNotu + ' Başka bir doktorun verdiği ilaçları, ağrı kesicileri veya bitkisel takviyeleri eklemeden önce hekiminize danışın.'
+    };
+  }
+
+  function hastaBilgiModalAc(ilac) {
+    var modal = document.getElementById('hastaBilgiModal');
+    var icerik = document.getElementById('hastaBilgiIcerik');
+    var bas = document.getElementById('hastaBilgiBaslik');
+    if (!modal || !icerik) return;
+    var b = hastaBilgiMetniUret(ilac);
+    if (bas) bas.textContent = b.baslik;
+    icerik.innerHTML =
+      '<div class="pr-hasta-kart" id="prHastaYazdirAlan">' +
+        '<div class="pr-hasta-bolum"><h4>1. Ne Amaçla ve Nasıl Kullanılır?</h4><p>' + esc(b.amac) + '</p><p style="margin-top:6px">' + esc(b.etki) + '</p><p class="kucuk" style="margin-top:4px"><b>Mevcut formlar:</b> ' + esc(b.form) + '</p></div>' +
+        '<div class="pr-hasta-bolum"><h4>2. İlk Günlerde Görülebilen Geçici Etkiler</h4><ul>' + b.sikYan.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="pr-hasta-bolum uyari"><h4>3. Hekiminize Beklemeden Bildirmeniz Gereken Durumlar</h4><ul>' + b.acilUyari.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="pr-hasta-bolum"><h4>4. Güvenli Kullanım Kuralları</h4><p>' + esc(b.altinKural) + '</p></div>' +
+        '<p class="kucuk" style="margin:8px 0 0;color:var(--soluk)">Not: Bu bilgilendirme kartı poliklinik görüşmesini desteklemek içindir; reçetenizin ve güncel kullanma talimatının yerini tutmaz.</p>' +
+      '</div>' +
+      '<div class="pr-kopya-bar" style="margin-top:12px">' +
+        '<button type="button" class="pr-eylem-btn ana" id="prHastaKopyaBtn">📋 Bilgilendirme Metnini Kopyala</button>' +
+        '<button type="button" class="pr-eylem-btn" id="prHastaYazdirBtn">🖨️ Yazdır / PDF</button>' +
+        '<span class="kucuk" id="prHastaKopyaDurum"></span>' +
+      '</div>';
+    modal.hidden = false;
+    var kap = document.getElementById('hastaBilgiKapat');
+    if (kap) kap.onclick = function () { modal.hidden = true; };
+    modal.onclick = function (e) { if (e.target === modal) modal.hidden = true; };
+    var kBtn = document.getElementById('prHastaKopyaBtn');
+    if (kBtn) kBtn.onclick = function () {
+      var duz = b.baslik + '\n\n' +
+        '1. Amaç ve Kullanım:\n' + b.amac + ' ' + b.etki + '\nFormlar: ' + b.form + '\n\n' +
+        '2. İlk Günlerde Olası Geçici Etkiler:\n' + b.sikYan.map(function (x) { return '• ' + x; }).join('\n') + '\n\n' +
+        '3. Hekime Hemen Bildirilmesi Gereken Durumlar:\n' + b.acilUyari.map(function (x) { return '• ' + x; }).join('\n') + '\n\n' +
+        '4. Güvenli Kullanım:\n' + b.altinKural;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(duz).then(function () {
+          var d = document.getElementById('prHastaKopyaDurum');
+          if (d) { d.textContent = '✓ Hasta bilgilendirme metni panoya kopyalandı.'; setTimeout(function () { d.textContent = ''; }, 2600); }
+        }).catch(function () {});
+      }
+    };
+    var yBtn = document.getElementById('prHastaYazdirBtn');
+    if (yBtn) yBtn.onclick = function () {
+      document.body.classList.add('pr-hasta-yazdir-modu');
+      window.print();
+      setTimeout(function () { document.body.classList.remove('pr-hasta-yazdir-modu'); }, 400);
+    };
+  }
+
   function tabloIpuclariEkle() {
     Array.prototype.forEach.call(document.querySelectorAll('.matris-sar'), function (el) {
       if (el.previousElementSibling && el.previousElementSibling.classList.contains('pr-kaydir-ipucu')) return;
