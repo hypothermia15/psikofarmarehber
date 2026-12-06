@@ -1062,6 +1062,7 @@
     var p = location.hash.replace(/^#\/?/, '').split('/');
     var sayfa = 'ilaclar';
     if (p[0] === 'ilac') { sayfaIlac(p[1]); }
+    else if (p[0] === 'secici') { sayfa = 'secici'; if (window.PR_ARACLAR && window.PR_ARACLAR.sayfaSecici) window.PR_ARACLAR.sayfaSecici(p[1]); }
     else if (p[0] === 'degisim') { sayfa = 'degisim'; sayfaDegisim(p[1], p[2]); }
     else if (p[0] === 'izlem') { sayfa = 'izlem'; sayfaIzlem(); }
     else if (p[0] === 'ilkeler') { sayfa = 'ilkeler'; sayfaIlkeler(); }

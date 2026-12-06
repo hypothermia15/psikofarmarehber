@@ -217,7 +217,7 @@
       var sil = e.target.closest && e.target.closest('[data-ksil]');
       if (sil) { karsDegistir(sil.dataset.ksil); return; }
       if (e.target.id === 'prKtAc') karsModalAc();
-      if (e.target.id === 'prKtTemizle') { karsListe = []; karsKaydet(karsListe); karsUstGuncelle(); kartlariZenginlestir(); }
+      if (e.target.id === 'prKtTemizle') { karsListe = []; karsKaydet(karsListe); karsUstGuncelle(); kartlariZenginlestir(); try { window.dispatchEvent(new CustomEvent('pr:kars')); } catch (er) {} }
     };
   }
 
@@ -231,6 +231,7 @@
     karsKaydet(karsListe);
     karsUstGuncelle();
     kartlariZenginlestir();
+    try { window.dispatchEvent(new CustomEvent('pr:kars')); } catch (er) {}
     var detBtn = document.getElementById('prKarsDetayBtn');
     if (detBtn && detBtn.dataset.id === id) {
       var on = karsListe.indexOf(id) >= 0;
@@ -327,6 +328,11 @@
   if (karsKapatBtn) karsKapatBtn.onclick = karsModalKapat;
   var karsModal = document.getElementById('karsilastirModal');
   if (karsModal) karsModal.onclick = function (e) { if (e.target === karsModal) karsModalKapat(); };
+  window.PR_KARS = {
+    degistir: karsDegistir,
+    liste: function () { return karsListe.slice(); },
+    ac: karsModalAc
+  };
 
   /* ── 5. Global Ctrl+K / / Hızlı Arama Modalı ── */
   var modal = document.getElementById('hizliAraModal');
@@ -370,9 +376,10 @@
       });
     });
     [
-      ['İlaç Değişimi Planlayıcı', '788 ilaç çifti için çapraz titrasyon, arınma ve geçiş zaman çizelgesi', '#/degisim'],
+      ['Klinik İlaç Seçici & Yan Etkiden Kaçınma Matrisi', 'Kilo dostu, QTc güvenli, şurup/damla/ODT form, düşük CYP ve onay yaşına göre ilaç süzgeci', '#/secici'],
+      ['İlaç Değişimi Planlayıcı', '788 ilaç çifti için çapraz titrasyon, arınma ve tarihli geçiş takvimi', '#/degisim'],
       ['Onay Yaşları Çizelgesi', '0–18 yaş ekseninde FDA ve Türkiye KÜB pediatrik onay yaşları', '#/onay'],
-      ['Tetkik ve İzlem Çizelgeleri', 'Başlangıç ve takip EKG, metabolik, büyüme, lityum/valproat/klozapin izlemi', '#/izlem'],
+      ['Tetkik ve İzlem Çizelgeleri', 'Başlangıç ve takip EKG QTc, klozapin MNS, metabolik ve düzey izlemi', '#/izlem'],
       ['Genel İlkeler', 'Başlama akışı, doz artışı, kesme ve özel durumlar', '#/ilkeler']
     ].forEach(function (s) { o.push({ tur: 'Bölüm', baslik: s[0], alt: s[1], href: s[2], metin: sade(s[0] + ' ' + s[1]) }); });
     return o;
@@ -559,6 +566,15 @@
 
   /* ── 7. Çoklu İlaç CYP450 Kontrolörü + CANLI SVG Etkileşim Ağı (#/cyp) ── */
   var cypSecilen = ['fluoksetin', 'risperidon'];
+  window.PR_CYP = {
+    ekleAc: function (id) {
+      if (id && cypSecilen.indexOf(id) < 0) {
+        if (cypSecilen.length >= 6) cypSecilen.shift();
+        cypSecilen.push(id);
+      }
+      location.hash = '#/cyp';
+    }
+  };
   var CYP_GUC_AD = { 1: 'Zayıf', 2: 'Orta', 3: 'Güçlü' };
   var CYP_PRESET = [
     ['Fluoksetin + Risperidon', ['fluoksetin', 'risperidon']],

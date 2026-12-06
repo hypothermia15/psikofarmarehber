@@ -221,6 +221,25 @@ Gebelik bölümüne üç satır eklendi: sertralin, fluoksetin (emc, 6/2026) ve 
 
 `index.html` içindeki açılış betiği (tema, tasarım ve hasta grubu ilk boyamadan önce uygulanır) `js/onyukleme.js` dosyasına taşındı; içeriği değişmedi. Neden: rehberi barındıran sitenin güvenlik kuralı (`script-src 'self'`) satır içi betiği engelliyor; bu durumda hasta grubu atanmıyor ve karşılama penceresi açılıyordu. Özgün depodan güncelleme alınırken `index.html` bu satırda çakışabilir.
 
+**6 Aralık 2026: klinik karar destek ve eğitim katmanları (`js/ek-klinik.js`, `js/ek-klinik-araclar.js`, `css/ek-klinik.css`, `sw.js`)**
+
+Özgün ilaç kayıtlarındaki hiçbir doz, endikasyon veya göreli yan etki puanı (`profil`, 0–3) değiştirilmeden; mevcut doğrulanmış veri kümesini (`ILACLAR`, `TR_KUB`, `METAB`, `RECETE`, `EK_IZLEM`, `IZLEM`, `DEPOLAR`, `Degisim`) ve standart matematiksel/farmakokinetik formülleri kullanan ek arayüz araçları ayrı modül dosyaları olarak eklendi:
+
+- **Görsel karşılaştırma, okuma ergonomisi ve hızlı arama (`js/ek-klinik.js`):**
+  - 9 eksenli yan etki SVG radarı ve en fazla 3 ilacın yan yana karşılaştırma penceresi (`#karsilastirModal`).
+  - `Ctrl+K` / `/` genel hızlı arama penceresi (`#hizliAraModal`), 3 okuma teması (`Açık`, `Sepya`, `Karanlık`) ve 3 yazı boyutu (`Normal`, `Büyük`, `Kompakt`).
+  - `#/cyp` sayfasında çoklu ilaç (2–6 ilaç) canlı SVG CYP450 etkileşim ağı ve kümülatif farmakodinamik yük matrisi (toplam QT, sedasyon, antikolinerjik, EPS/akatizi, metabolik/kilo, ortostatik/KV yükü ve serotonerjik eşzamanlılık uyarısı).
+  - İlaç sayfalarında sadeleştirilmiş, yazdırılabilir/kopyalanabilir **Hasta ve Aile Bilgilendirme Kartı** (`#hastaBilgiModal`).
+- **Klinik İlaç Seçici ve Yan Etkiden Kaçınma Matrisi (`#/secici`, `js/ek-klinik-araclar.js`):**
+  - 8 tek tık klinik senaryo kısayolu (kilo dostu, QTc güvenli, sedasyonsuz, prolaktin koruyucu antipsikotik, sıvı/damla/ODT kolay yutma formları, düşük CYP etkileşimi, Türkiye pediatrik KÜB endikasyonlu, düşük kesilme riski) ile çok ölçütlü yan etkiden kaçınma, form, ruhsat ve 0–18 yaş pediatrik onay süzgeci. Yeni klinik veri içermez; mevcut kayıt alanlarını süzer.
+- **Pediatrik Kilo Bazlı Doz (`mg/kg`) ve Oral Sıvı Ölçek (`mL` / damla) Hesaplayıcı (`#/ilac/:id`):**
+  - Kilo bazlı veya kilo bantlı pediatrik doz kuralı bulunan 27 ilaçta hasta ağırlığına (`kg`) göre kayıttaki başlangıç, hedef ve üst sınır aralıklarını otomatik hesaplar; 20 ilaçta `form` ve `TR_KUB.kaynaklar` alanlarındaki doğrulanmış oral sıvı/damla konsantrasyonlarıyla `mg → mL / damla` dönüşümü yapar.
+- **Farmakokinetik Kararlı Durum (`5×t½`) ve Kesme Sonrası Arınma (Washout) SVG Simülatörü (`#/ilac/:id`):**
+  - Her ilacın kayıtlı `t12s` yarı ömür değerinden tek kompartmanlı birinci derece kinetik denklemleriyle ($1 - 0{,}5^{t/t_{1/2}}$ ve $0{,}5^{t/t_{1/2}}$) kararlı duruma ulaşma ve kesme sonrası arınma eğrisini çizer (fluoksetin/norfluoksetin, atomoksetin CYP2D6, karbamazepin otoindüksiyon ve lamotrijin eş-ilaç yarı ömür varyantları dahil).
+- **Tarihli Geçiş Takvimi (`#/degisim`), Poliklinik Güvenlik Hesaplayıcıları (`#/izlem`) ve Ruhsat Süzgeçleri (`#/onay`):**
+  - `#/degisim` sayfasında seçilen başlangıç tarihine göre yazdırılabilir/kopyalanabilir gün/basamak çizelgesi; `#/izlem` sayfasında EKG QTc (`Bazett` ve `Fridericia` + `ΔQTc`), klozapin mutlak nötrofil sayısı (`MNS = Lökosit × %Nötrofil ÷ 100`) ve antipsikotik `%kilo değişimi` hesaplayıcıları; `#/onay` sayfasında kırmızı/yeşil reçete, TİTCK ek izlem ve FDA–Türkiye KÜB fark süzgeçleri.
+- **Çevrimdışı PWA Desteği (`sw.js`, `manifest.webmanifest`):** Tüm varlıkları önbellekleyen hizmet çalışanı (`psikofarmarehber-v41`).
+
 ## Özgün depodan güncelleme alma
 
 Özgün depo düzenli olarak güncellenmektedir (doz ve KÜB düzeltmeleri dahil). Güncellemeler GitHub'da bu deponun sayfasındaki **Sync fork** düğmesiyle alınabilir. Komut satırından:

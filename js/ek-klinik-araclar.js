@@ -1,0 +1,1586 @@
+/* Psikofarmakoloji Rehberi — İleri Klinik Karar Destek ve Eğitim Araçları (v41)
+   Kapsam (yalnız doğrulanmış veri kümesi + standart matematiksel/farmakokinetik denklemler):
+   1. Klinik İlaç Seçici ve Yan Etkiden Kaçınma Matrisi (#/secici)
+   2. Pediatrik Kilo Bazlı Doz (mg/kg) ve Oral Sıvı Ölçek (mL / damla) Hesaplayıcı (#/ilac/:id)
+   3. Farmakokinetik Kararlı Durum (5×t½) ve Kesme Sonrası Arınma (Washout) SVG Simülatörü (#/ilac/:id)
+   4. Gerçek Tarihli Yazdırılabilir Geçiş Takvimi (#/degisim), Poliklinik Güvenlik Hesaplayıcıları
+      (QTc Bazett/Fridericia, Klozapin MNS/ANC, %Kilo Değişimi — #/izlem) ve Ruhsat Süzgeçleri (#/onay) */
+(function () {
+  'use strict';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function aktifKitle() {
+    return document.documentElement.getAttribute('data-kitle') === 'eri' ? 'eri' : 'ped';
+  }
+  function ilacBul(id) {
+    return (window.ILACLAR || []).find(function (x) { return x.id === id; }) || null;
+  }
+  function trSayi(n, basamak) {
+    if (!isFinite(n)) return '—';
+    var b = basamak != null ? basamak : (Math.abs(n - Math.round(n)) < 0.005 ? 0 : (Math.abs(n * 10 - Math.round(n * 10)) < 0.05 ? 1 : 2));
+    return Number(n).toFixed(b).replace('.', ',');
+  }
+  function kopyalaMetin(metin, durumEl, mesaj) {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+    navigator.clipboard.writeText(metin).then(function () {
+      if (durumEl) {
+        durumEl.textContent = mesaj || '✓ Panoya kopyalandı.';
+        setTimeout(function () { durumEl.textContent = ''; }, 2600);
+      }
+    }).catch(function () {});
+  }
+
+  /* ─────────────────────────────────────────────────────────────────────────
+     VERİ: Doğrulanmış Oral Sıvı / Damla Konsantrasyonları (ilac.form + TR_KUB)
+     ───────────────────────────────────────────────────────────────────────── */
+  var SIVI_FORMLAR = {
+    fluoksetin: [
+      { ad: '20 mg / 5 mL oral çözelti (4 mg/mL · örn. Psenac KÜB)', mgMl: 4 }
+    ],
+    sertralin: [
+      { ad: '20 mg / mL oral konsantre', mgMl: 20 }
+    ],
+    essitalopram: [
+      { ad: '10 mg / mL oral damla (örn. Celiante KÜB · 1 damla ≈ 0,5 mg)', mgMl: 10, damlaMg: 0.5 },
+      { ad: '20 mg / mL oral damla (1 damla ≈ 1 mg)', mgMl: 20, damlaMg: 1 },
+      { ad: '5 mg / 5 mL oral çözelti (1 mg/mL · örn. Egisit KÜB)', mgMl: 1 }
+    ],
+    paroksetin: [
+      { ad: '33,1 mg / mL oral damla (örn. Paxotin KÜB)', mgMl: 33.1 }
+    ],
+    mirtazapin: [
+      { ad: '15 mg / mL oral çözelti (örn. Zestat KÜB)', mgMl: 15 }
+    ],
+    atomoksetin: [
+      { ad: '4 mg / mL oral çözelti (örn. Strattera / Setinox KÜB)', mgMl: 4 }
+    ],
+    risperidon: [
+      { ad: '1 mg / mL oral çözelti (örn. Risperdal / Ricus KÜB)', mgMl: 1 }
+    ],
+    aripiprazol: [
+      { ad: '1 mg / mL oral çözelti (örn. Abilify / Aripa KÜB)', mgMl: 1 }
+    ],
+    haloperidol: [
+      { ad: '2 mg / mL oral damla (Norodol KÜB · 1 damla = 0,1 mg)', mgMl: 2, damlaMg: 0.1 }
+    ],
+    amisulpirid: [
+      { ad: '100 mg / mL oral çözelti (Solian KÜB)', mgMl: 100 }
+    ],
+    zuklopentiksol: [
+      { ad: '20 mg / mL oral damla (Clopixol KÜB · 1 damla = 1 mg)', mgMl: 20, damlaMg: 1 }
+    ],
+    valproat: [
+      { ad: '57,64 mg / mL şurup (288 mg / 5 mL · Depakin KÜB)', mgMl: 57.64 },
+      { ad: '40 mg / mL standart şurup (200 mg / 5 mL)', mgMl: 40 }
+    ],
+    karbamazepin: [
+      { ad: '100 mg / 5 mL oral süspansiyon (20 mg/mL · Tegretol KÜB)', mgMl: 20 }
+    ],
+    okskarbazepin: [
+      { ad: '60 mg / mL oral süspansiyon (Trileptal KÜB)', mgMl: 60 }
+    ],
+    melatonin: [
+      { ad: '1 mg / mL oral çözelti (örn. Melogen KÜB)', mgMl: 1 }
+    ],
+    hidroksizin: [
+      { ad: '2 mg / mL şurup (10 mg / 5 mL · Atarax KÜB)', mgMl: 2 },
+      { ad: '50 mg / mL oral damla (Hidrax KÜB)', mgMl: 50 }
+    ],
+    klonazepam: [
+      { ad: '2,5 mg / mL oral damla (Rivoclon KÜB · 1 damla ≈ 0,1 mg)', mgMl: 2.5, damlaMg: 0.1 }
+    ],
+    pregabalin: [
+      { ad: '20 mg / mL oral çözelti (Lyrica KÜB)', mgMl: 20 }
+    ],
+    propranolol: [
+      { ad: '3,75 mg / mL oral çözelti (Hemangiol KÜB)', mgMl: 3.75 }
+    ],
+    gabapentin: [
+      { ad: '250 mg / 5 mL oral solüsyon (50 mg/mL · ABD)', mgMl: 50 }
+    ]
+  };
+
+  /* ─────────────────────────────────────────────────────────────────────────
+     VERİ: Doğrulanmış Pediatrik Kilo Bazlı / Kilo Bantlı Kurallar (veri-*.js)
+     ───────────────────────────────────────────────────────────────────────── */
+  function aralikMetin(alt, ust, birim) {
+    if (Math.abs(alt - ust) < 0.01) return trSayi(alt) + ' ' + (birim || 'mg/gün');
+    return trSayi(alt) + '–' + trSayi(ust) + ' ' + (birim || 'mg/gün');
+  }
+
+  var KILO_KURALLARI = {
+    atomoksetin: function (kg) {
+      if (kg <= 70) {
+        var bas = 0.5 * kg, hedef = 1.2 * kg, maks = Math.min(1.4 * kg, 100);
+        return {
+          kural: '≤ 70 kg: başlangıç 0,5 mg/kg/gün · hedef 1,2 mg/kg/gün · tavan min(1,4 mg/kg/gün, 100 mg)',
+          bas: trSayi(bas, 1) + ' mg/gün',
+          hedef: trSayi(hedef, 1) + ' mg/gün',
+          maks: trSayi(maks, 1) + ' mg/gün',
+          ornekTekDoz: Math.round(bas * 2) / 2
+        };
+      }
+      return {
+        kural: '> 70 kg: sabit erişkin/büyük ergen şeması (40 → 80 → maks 100 mg/gün)',
+        bas: '40 mg/gün', hedef: '80 mg/gün', maks: '100 mg/gün', ornekTekDoz: 40
+      };
+    },
+    metilfenidat: function (kg) {
+      var irAlt = 0.3 * kg, irUst = 1.0 * kg;
+      var orosErgenTavan = Math.min(2 * kg, 72);
+      return {
+        kural: 'Hedef 0,3–1 mg/kg/gün (kısa etkili eşdeğeri) · OROS tavan: 6–12 yaş 54 mg, ≥13 yaş min(2 mg/kg, 72 mg) · IR/MR maks 60 mg/gün',
+        bas: 'OROS 18 mg · MR 10 mg · IR 5 mg ×1–2',
+        hedef: aralikMetin(irAlt, irUst, 'mg/gün (IR eşdeğeri)'),
+        maks: '6–12 yaş OROS 54 mg · ≥13 yaş OROS ' + trSayi(orosErgenTavan, 0) + ' mg · IR/MR 60 mg',
+        ornekTekDoz: 10
+      };
+    },
+    guanfasin: function (kg) {
+      var hAlt = 0.05 * kg, hUst = 0.12 * kg;
+      return {
+        kural: 'Başlangıç 1 mg/gün · hedef 0,05–0,12 mg/kg/gün · maksimum 6–12 yaş 4 mg/gün, 13–17 yaş kiloya göre 7 mg/gün\'e dek',
+        bas: '1 mg/gün',
+        hedef: aralikMetin(hAlt, Math.min(hUst, 7), 'mg/gün'),
+        maks: '6–12 yaş: 4 mg/gün · 13–17 yaş: ≤ 7 mg/gün',
+        ornekTekDoz: 1
+      };
+    },
+    klonidin: function (kg) {
+      var hAlt = 0.003 * kg, hUst = 0.005 * kg;
+      var tavan = kg < 27 ? '≤ 0,1–0,2 mg/gün (dikkatli titrasyon)' : (kg <= 40 ? '0,2 mg/gün' : (kg <= 45 ? '0,3 mg/gün' : '0,4 mg/gün'));
+      return {
+        kural: 'Başlangıç 0,05 mg gece · hedef 3–5 µg/kg/gün (0,1–0,3 mg/gün) · kilo tavanı 27–40 kg: 0,2 mg · 40–45 kg: 0,3 mg · >45 kg: 0,4 mg',
+        bas: '0,05 mg (gece)',
+        hedef: aralikMetin(hAlt, hUst, 'mg/gün') + ' (' + trSayi(hAlt * 1000, 0) + '–' + trSayi(hUst * 1000, 0) + ' µg/gün)',
+        maks: tavan,
+        ornekTekDoz: 0.05
+      };
+    },
+    modafinil: function (kg) {
+      return {
+        kural: 'Başlangıç 50–100 mg sabah · hedef < 30 kg: 200–300 mg/gün, ≥ 30 kg: 300–400 mg/gün',
+        bas: '50–100 mg sabah',
+        hedef: kg < 30 ? '200–300 mg/gün' : '300–400 mg/gün',
+        maks: '400 mg/gün',
+        ornekTekDoz: 50
+      };
+    },
+    risperidon: function (kg) {
+      var kucuk = kg < 20;
+      return {
+        kural: 'OSB irritabilite kilo bandı: < 20 kg başlangıç 0,25 mg/gün · ≥ 20 kg başlangıç 0,5 mg/gün',
+        bas: kucuk ? '0,25 mg/gün (< 20 kg)' : '0,5 mg/gün (≥ 20 kg)',
+        hedef: kucuk ? '0,5 mg/gün (0,5–3 mg)' : '1 mg/gün (0,5–3 mg/gün)',
+        maks: '6 mg/gün (> 3 mg üzerinde EPS belirgin artar)',
+        ornekTekDoz: kucuk ? 0.25 : 0.5
+      };
+    },
+    aripiprazol: function (kg) {
+      var kucuk = kg < 50;
+      return {
+        kural: 'Başlangıç 2 mg/gün (duyarlı çocukta 1 mg) · Tourette kilo bandı: < 50 kg hedef 5 mg (maks 10 mg), ≥ 50 kg hedef 10 mg (maks 20 mg)',
+        bas: '2 mg/gün (veya 1 mg)',
+        hedef: kucuk ? 'Tourette/irritabilite: 5 mg/gün · psikoz/mani: 10 mg' : 'Tourette/psikoz/mani: 10 mg/gün (irritabilite: 5–10 mg)',
+        maks: 'İrritabilite 15 mg · Tourette ' + (kucuk ? '10 mg (< 50 kg)' : '20 mg (≥ 50 kg)') + ' · Psikoz/mani 30 mg',
+        ornekTekDoz: 2
+      };
+    },
+    haloperidol: function (kg) {
+      var tikAlt = 0.05 * kg, tikUst = 0.075 * kg, psiUst = 0.15 * kg;
+      return {
+        kural: '3–12 yaş (15–40 kg): başlangıç 0,25–0,5 mg/gün · tik/davranış 0,05–0,075 mg/kg/gün · psikoz 0,05–0,15 mg/kg/gün',
+        bas: '0,25–0,5 mg/gün (2–3 doza bölünmüş)',
+        hedef: 'Tik: ' + aralikMetin(tikAlt, tikUst, 'mg/gün') + ' · Psikoz: ' + aralikMetin(tikAlt, psiUst, 'mg/gün'),
+        maks: trSayi(Math.min(0.15 * kg, 6), 2) + ' mg/gün (ergende ≤ 6–10 mg/gün)',
+        ornekTekDoz: 0.25
+      };
+    },
+    paliperidon: function (kg) {
+      return {
+        kural: 'Ergen şizofreni kilo bandı: < 51 kg maksimum 6 mg/gün · ≥ 51 kg maksimum 12 mg/gün',
+        bas: '3 mg/gün (sabah)',
+        hedef: '3–6 mg/gün',
+        maks: kg < 51 ? '6 mg/gün (< 51 kg)' : '12 mg/gün (≥ 51 kg)',
+        ornekTekDoz: 3
+      };
+    },
+    ziprasidon: function (kg) {
+      return {
+        kural: 'Bipolar mani pediatrik kilo bandı: < 45 kg hedef/maks 60–80 mg/gün · ≥ 45 kg hedef/maks 80–160 mg/gün (yemekle)',
+        bas: '20 mg/gün (yemekle)',
+        hedef: kg < 45 ? '60–80 mg/gün (< 45 kg)' : '80–160 mg/gün (≥ 45 kg)',
+        maks: kg < 45 ? '80 mg/gün (< 45 kg)' : '160 mg/gün (≥ 45 kg)',
+        ornekTekDoz: 20
+      };
+    },
+    pimozid: function (kg) {
+      var bas = Math.min(Math.max(0.05 * kg, 0.5), 2);
+      var maks = Math.min(0.2 * kg, 10);
+      return {
+        kural: 'Başlangıç 0,05 mg/kg gece (0,5–1 mg) · maksimum min(0,2 mg/kg/gün, 10 mg/gün)',
+        bas: trSayi(0.05 * kg, 2) + ' mg gece (pratikte 0,5–1 mg)',
+        hedef: '2–4 mg/gün',
+        maks: trSayi(maks, 1) + ' mg/gün',
+        ornekTekDoz: Math.round(bas * 2) / 2
+      };
+    },
+    klorpromazin: function (kg) {
+      return {
+        kural: 'Başlangıç 0,5 mg/kg/doz (4–6 saatte bir; pratikte 10–25 mg ×2–3) · yaş tavanı <5 yaş 40 mg, 5–12 yaş 75 mg/gün',
+        bas: trSayi(0.5 * kg, 1) + ' mg/doz (pratikte 10–25 mg ×2–3)',
+        hedef: 'Çocuk: 50–100 mg/gün · Ergen: 100–400 mg/gün',
+        maks: '<5 yaş: 40 mg · 5–12 yaş: 75 mg (ağır yatan olguda 200 mg)',
+        ornekTekDoz: Math.min(25, Math.round(0.5 * kg))
+      };
+    },
+    venlafaksin: function (kg) {
+      var maks = kg < 25 ? '≤ 112,5 mg/gün (düşük tartı)' : (kg <= 39 ? '112,5 mg/gün (25–39 kg)' : (kg <= 49 ? '150 mg/gün (40–49 kg)' : '225 mg/gün (≥ 50 kg)'));
+      return {
+        kural: 'Başlangıç 37,5 mg/gün · kilo bandı tavanı: 25–39 kg 112,5 mg · 40–49 kg 150 mg · ≥ 50 kg 225 mg/gün',
+        bas: '37,5 mg/gün (sabah, yemekle)',
+        hedef: '75–150 mg/gün',
+        maks: maks,
+        ornekTekDoz: 37.5
+      };
+    },
+    bupropion: function (kg) {
+      var hAlt = 3 * kg, hUst = Math.min(6 * kg, 300), maks = Math.min(6 * kg, 300);
+      return {
+        kural: 'Ergen başlangıç 150 mg/gün (~3 mg/kg/gün) · hedef 3–6 mg/kg/gün · tavan min(6 mg/kg/gün, 300 mg)',
+        bas: '150 mg/gün sabah (~' + trSayi(3 * kg, 0) + ' mg)',
+        hedef: aralikMetin(Math.min(hAlt, 300), hUst, 'mg/gün'),
+        maks: trSayi(maks, 0) + ' mg/gün',
+        ornekTekDoz: 150
+      };
+    },
+    klomipramin: function (kg) {
+      var hAlt = 2 * kg, hUst = Math.min(3 * kg, 200), maks = Math.min(3 * kg, 200);
+      return {
+        kural: 'Başlangıç 25 mg/gün gece · hedef 2–3 mg/kg/gün · tavan min(3 mg/kg/gün, 200 mg)',
+        bas: '25 mg/gün (gece, yemekle)',
+        hedef: aralikMetin(Math.min(hAlt, 200), hUst, 'mg/gün'),
+        maks: trSayi(maks, 0) + ' mg/gün',
+        ornekTekDoz: 25
+      };
+    },
+    imipramin: function (kg) {
+      var maks611 = Math.min(2.5 * kg, 50), maks12 = Math.min(2.5 * kg, 75);
+      return {
+        kural: 'Başlangıç 25 mg gece · tavan 2,5 mg/kg/gün (6–11 yaş maks 50 mg · ≥ 12 yaş maks 75 mg)',
+        bas: '25 mg (yatmadan 1 saat önce)',
+        hedef: '6–11 yaş: 25–50 mg · ≥ 12 yaş: 25–75 mg',
+        maks: '6–11 yaş: ' + trSayi(maks611, 0) + ' mg · ≥ 12 yaş: ' + trSayi(maks12, 0) + ' mg/gün',
+        ornekTekDoz: 25
+      };
+    },
+    amitriptilin: function (kg) {
+      var bas = 0.25 * kg, maks = Math.min(1.5 * kg, 100);
+      return {
+        kural: 'Başlangıç 0,25 mg/kg gece (~10 mg) · maksimum min(1,5 mg/kg/gün, 100 mg/gün)',
+        bas: trSayi(bas, 1) + ' mg gece (pratikte ~10 mg)',
+        hedef: 'Ağrı/migren: 10–50 mg · Ergen depresyon: 50–100 mg/gün',
+        maks: trSayi(maks, 0) + ' mg/gün',
+        ornekTekDoz: 10
+      };
+    },
+    lityum: function (kg) {
+      var bas = kg < 20 ? '< 20 kg: uzman değerlendirmesi (serum düzeyi odaklı düşük doz)' : (kg <= 30 ? '300 mg ×2 (600 mg/gün)' : '300 mg ×3 (900 mg/gün)');
+      return {
+        kural: '≥ 7 yaş kilo bandı: 20–30 kg başlangıç 300 mg ×2 · > 30 kg başlangıç 300 mg ×3 · doz her zaman 12. saat serum düzeyiyle belirlenir',
+        bas: bas,
+        hedef: 'Akut mani: 0,8–1,2 mEq/L · Sürdürüm: 0,6–1,0 mEq/L',
+        maks: 'Serum düzeyi ≤ 1,2 mEq/L',
+        ornekTekDoz: 300
+      };
+    },
+    valproat: function (kg) {
+      var bAlt = 10 * kg, bUst = 15 * kg, hAlt = 20 * kg, hUst = 30 * kg, maks = 60 * kg;
+      return {
+        kural: 'Başlangıç 10–15 mg/kg/gün (2 doza bölünmüş) · olağan hedef 20–30 mg/kg/gün (düzey 50–100 µg/mL) · tavan 60 mg/kg/gün',
+        bas: aralikMetin(bAlt, bUst, 'mg/gün') + ' (2 doza bölünmüş)',
+        hedef: aralikMetin(hAlt, hUst, 'mg/gün') + ' (50–100 µg/mL)',
+        maks: trSayi(maks, 0) + ' mg/gün',
+        ornekTekDoz: Math.round((bAlt / 2) / 25) * 25 || Math.round(bAlt / 2)
+      };
+    },
+    okskarbazepin: function (kg) {
+      var bAlt = Math.min(8 * kg, 600), bUst = Math.min(10 * kg, 600);
+      var hAlt = Math.min(20 * kg, 2100), hUst = Math.min(30 * kg, 2100);
+      return {
+        kural: 'Başlangıç 8–10 mg/kg/gün ikiye bölünmüş (≤ 600 mg/gün) · hedef 20–30 mg/kg/gün · tavan 900–2100 mg/gün',
+        bas: aralikMetin(bAlt, bUst, 'mg/gün') + ' (2 doza bölünmüş)',
+        hedef: aralikMetin(hAlt, hUst, 'mg/gün'),
+        maks: 'Kiloya göre 900–2100 mg/gün',
+        ornekTekDoz: Math.round(bAlt / 2)
+      };
+    },
+    topiramat: function (kg) {
+      var bAlt = 1 * kg, bUst = Math.min(3 * kg, 25), hAlt = 5 * kg, hUst = Math.min(9 * kg, 400);
+      return {
+        kural: 'Ek tedavi başlangıç 1–3 mg/kg/gün (≤ 25 mg gece) · hedef 5–9 mg/kg/gün · migren (≥12y) hedef 100 mg/gün',
+        bas: aralikMetin(Math.min(bAlt, 25), Math.max(Math.min(bAlt, 25), bUst), 'mg/gece'),
+        hedef: 'Ek tedavi: ' + aralikMetin(Math.min(hAlt, 400), hUst, 'mg/gün') + ' · Migren: 100 mg/gün',
+        maks: '400 mg/gün (ek tedavi)',
+        ornekTekDoz: Math.min(25, Math.max(15, Math.round(bAlt)))
+      };
+    },
+    gabapentin: function (kg) {
+      var bAlt = 10 * kg, bUst = 15 * kg, hAlt = 25 * kg, hUst = 35 * kg, maks = Math.min(50 * kg, 3600);
+      return {
+        kural: '< 12 yaş: başlangıç 10–15 mg/kg/gün (3 doza bölünmüş) · hedef 5–11 yaş 25–35 mg/kg/gün (3–4 yaş 40 mg/kg/gün) · maks 50 mg/kg/gün',
+        bas: aralikMetin(bAlt, bUst, 'mg/gün') + ' (3 doza bölünmüş)',
+        hedef: aralikMetin(hAlt, hUst, 'mg/gün') + ' (≥12 yaş: erişkin şeması)',
+        maks: trSayi(maks, 0) + ' mg/gün',
+        ornekTekDoz: Math.round(bAlt / 3)
+      };
+    },
+    hidroksizin: function (kg) {
+      var tek = 0.5 * kg, gAlt = 1 * kg, gUst = Math.min(2 * kg, 100);
+      var maks = kg <= 40 ? (2 * kg) : 100;
+      return {
+        kural: 'Tek doz 0,5 mg/kg · günlük 1–2 mg/kg/gün bölünmüş · TİTCK/EMA tavanı ≤ 40 kg: 2 mg/kg/gün, > 40 kg: 100 mg/gün',
+        bas: trSayi(tek, 1) + ' mg/doz (genellikle 10–12,5 mg gece)',
+        hedef: aralikMetin(Math.min(gAlt, maks), Math.min(gUst, maks), 'mg/gün (bölünmüş)'),
+        maks: trSayi(maks, 0) + ' mg/gün',
+        ornekTekDoz: Math.round(tek * 2) / 2
+      };
+    },
+    diazepam: function (kg) {
+      var bAlt = 0.1 * kg, bUst = 0.3 * kg, maks = Math.min(0.8 * kg, 30);
+      return {
+        kural: 'Başlangıç 0,1–0,3 mg/kg/gün (2–3 doza bölünmüş) · maksimum min(0,8 mg/kg/gün, 30 mg/gün)',
+        bas: aralikMetin(bAlt, bUst, 'mg/gün (bölünmüş)'),
+        hedef: 'Çocuk: 2–10 mg/gün · Ergen: 4–20 mg/gün',
+        maks: trSayi(maks, 1) + ' mg/gün',
+        ornekTekDoz: Math.max(1, Math.round(bAlt / 2 * 2) / 2)
+      };
+    },
+    lorazepam: function (kg) {
+      var aAlt = Math.min(0.05 * kg, 2), aUst = Math.min(0.1 * kg, 2);
+      return {
+        kural: 'Akut ajitasyon: 0,05–0,1 mg/kg/doz (maks 2 mg/doz) · Anksiyete: 0,25–0,5 mg ×1–2',
+        bas: 'Akut ajitasyon: ' + aralikMetin(aAlt, aUst, 'mg/doz') + ' · Anksiyete: 0,25–0,5 mg',
+        hedef: 'Anksiyete: 0,5–2 mg/gün · Katatoni: 3–8 mg/gün',
+        maks: 'Akut tek doz: 2 mg · Günlük anksiyete: ≤ 4 mg',
+        ornekTekDoz: Math.round(aAlt * 4) / 4 || 0.25
+      };
+    },
+    klonazepam: function (kg) {
+      return {
+        kural: 'Başlangıç 0,25 mg gece veya ~0,01 mg/kg/gün · hedef 0,25–1 mg/gün (2 doza bölünmüş)',
+        bas: trSayi(0.01 * kg, 2) + ' mg/gün veya 0,25 mg gece',
+        hedef: '0,25–1 mg/gün',
+        maks: 'Anksiyetede genellikle ≤ 2 mg/gün',
+        ornekTekDoz: 0.25
+      };
+    },
+    propranolol: function (kg) {
+      return {
+        kural: 'Ergen akatizi başlangıç 10 mg ×1–2 · hedef 20–40 mg/gün · tavan min(2 mg/kg/gün, 80 mg/gün)',
+        bas: '10 mg ×1–2',
+        hedef: '20–40 mg/gün (2–3 doza bölünmüş)',
+        maks: trSayi(Math.min(2 * kg, 80), 0) + ' mg/gün',
+        ornekTekDoz: 10
+      };
+    }
+  };
+
+  /* Yardımcılar: Form ve Onay Yaşı Çözümleme */
+  function ilacFormOzellikleri(ilac) {
+    var kub = (window.TR_KUB || {})[ilac.id] || {};
+    var kayStr = (kub.kaynaklar || []).map(function (k) { return (k.form || '') + ' ' + (k.urun || ''); }).join(' ');
+    var birlesik = (ilac.form || '') + ' ' + kayStr;
+    var sivi = !!SIVI_FORMLAR[ilac.id] || /solüsyon|şurup|süspansiyon|oral çözelti|oral konsantre|damla/i.test(birlesik);
+    var odt = /ağızda dağılan|ağızda çözünür|dilaltı|dil altı|çiğneme|suda dağılan|serpme|efervesan/i.test(birlesik);
+    var kapsulAcilir = false;
+    var pedNot = ((ilac.ped && ilac.ped.not) || []).join(' ');
+    if (/kapsül açılıp|serpilebilir/i.test(pedNot)) kapsulAcilir = true;
+    var depo = (window.DEPOLAR || []).some(function (d) { return d.oral === ilac.id; });
+    return {
+      sivi: sivi,
+      odt: odt || kapsulAcilir,
+      kolayYutma: sivi || odt || kapsulAcilir,
+      depo: depo
+    };
+  }
+
+  function metinYasAralik(t) {
+    t = String(t || '');
+    if (/tüm yaşlar|yenidoğandan/i.test(t)) return { min: 0, max: 18 };
+    var m = t.match(/(\d+)\s*[–-]\s*(\d+)\s*yaş/);
+    if (m) return { min: +m[1], max: Math.min(18, +m[2]) };
+    m = t.match(/[≥>]\s*(\d+)\s*(yaş|ay)/);
+    if (m) return { min: m[2] === 'ay' ? +m[1] / 12 : +m[1], max: 18 };
+    m = t.match(/(\d+)\s*yaş(ından büyük| ve üstü)/);
+    if (m) return { min: +m[1], max: 18 };
+    if (/^ergen/i.test(t)) return { min: 12, max: 18 };
+    return null;
+  }
+
+  function ilacEnKucukPedYas(ilac) {
+    var kub = (window.TR_KUB || {})[ilac.id] || {};
+    var adaylar = [];
+    (ilac.onay || []).forEach(function (o) {
+      var a = metinYasAralik(o[1]);
+      if (a) adaylar.push(a);
+    });
+    (kub.pediatrik || []).forEach(function (x) {
+      var b = String(x).indexOf(' · ');
+      var a = metinYasAralik(b < 0 ? '' : String(x).slice(b + 3));
+      if (a) adaylar.push(a);
+    });
+    if (!adaylar.length) return null;
+    var enAz = Math.min.apply(null, adaylar.map(function (a) { return a.min; }));
+    var enCok = Math.max.apply(null, adaylar.map(function (a) { return a.max; }));
+    return { min: enAz, max: enCok, araliklar: adaylar };
+  }
+
+  function ilacYastaOnayliMi(ilac, yas) {
+    if (yas == null || yas < 0) return true;
+    var bilgi = ilacEnKucukPedYas(ilac);
+    if (!bilgi) return false;
+    return bilgi.araliklar.some(function (a) { return a.min <= yas && yas <= a.max; });
+  }
+
+  function dusukCypRiskiMi(ilac) {
+    var m = (window.METAB || {})[ilac.id];
+    if (!m) return true;
+    var ortaGucluInh = Object.keys(m.inh || {}).some(function (e) { return m.inh[e] >= 2; });
+    var ortaGucluInd = Object.keys(m.ind || {}).some(function (e) { return m.ind[e] >= 2; });
+    return !ortaGucluInh && !ortaGucluInd;
+  }
+
+  function toplamProfilYuku(ilac) {
+    var p = ilac.profil || {};
+    return Object.keys(p).reduce(function (t, k) { return t + (p[k] || 0); }, 0);
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     1. SAYFA: KLİNİK İLAÇ SEÇİCİ VE YAN ETKİDEN KAÇINMA MATRİSİ (#/secici)
+     ═════════════════════════════════════════════════════════════════════════ */
+  var SECICI_SENARYOLAR = [
+    { id: 'kilo-dostu', baslik: '⚖️ Kilo / Metabolik Dostu', acik: 'Kilo artışı puanı ≤ 1 olan ilaçlar', uygula: function (d) { d.kacin = { kilo: 1 }; } },
+    { id: 'qt-guvenli', baslik: '💓 QTc Güvenli (QT = 0)', acik: 'Göreli QT uzaması puanı 0 olanlar', uygula: function (d) { d.kacin = { qt: 0 }; } },
+    { id: 'sedasyonsuz', baslik: '☀️ Sedasyon Yapmayan', acik: 'Gündüz sedasyon puanı 0 olanlar', uygula: function (d) { d.kacin = { sed: 0 }; } },
+    { id: 'prolaktin-koruyucu', baslik: '🧬 Prolaktin Koruyucu AP', acik: 'Antipsikotikler içinde prolaktin puanı 0 olanlar', uygula: function (d) { d.sinif = 'ap'; d.kacin = { prl: 0 }; } },
+    { id: 'kolay-yutma', baslik: '💧 Yutma Kolaylığı (Sıvı / ODT)', acik: 'Şurup, damla, çözelti, ağızda dağılan veya serpilebilir formlar', uygula: function (d) { d.kolayYutma = true; } },
+    { id: 'dusuk-cyp', baslik: '🛡️ Düşük CYP Etkileşimi', acik: 'Orta/güçlü CYP450 inhibisyonu veya indüksiyonu yapmayanlar', uygula: function (d) { d.dusukCyp = true; } },
+    { id: 'tr-pediatrik', baslik: '🇹🇷 Türkiye Pediatrik KÜB', acik: 'Türkiye KÜB özetinde pediatrik endikasyonu bulunanlar', uygula: function (d) { d.trPed = true; } },
+    { id: 'dusuk-kesilme', baslik: '🌿 Kesilme Riski Düşük', acik: 'Kesilme belirtisi riski 0–1 olanlar', uygula: function (d) { d.kacin = { kes: 1 }; } }
+  ];
+
+  var KACINMA_KRITERLERI = [
+    { k: 'kilo', maks: 1, etiket: 'Kilo artışı az (≤1)' },
+    { k: 'sed', maks: 1, etiket: 'Sedasyon az (≤1)' },
+    { k: 'qt', maks: 0, etiket: 'QT uzaması yok (=0)' },
+    { k: 'eps', maks: 1, etiket: 'EPS / akatizi az (≤1)' },
+    { k: 'prl', maks: 0, etiket: 'Prolaktin artışı yok (=0)' },
+    { k: 'ach', maks: 0, etiket: 'Antikolinerjik yok (=0)' },
+    { k: 'akt', maks: 1, etiket: 'Aktivasyon / uykusuzluk az (≤1)' },
+    { k: 'istah', maks: 1, etiket: 'İştah azalması az (≤1)' },
+    { k: 'kv', maks: 1, etiket: 'Ortostatik / KV etki az (≤1)' },
+    { k: 'kes', maks: 1, etiket: 'Kesilme riski düşük (≤1)' }
+  ];
+
+  function varsayilanSeciciDurum() {
+    return {
+      sinif: 'hepsi',
+      yas: -1,
+      kolayYutma: false,
+      trRuhsat: false,
+      pedOnay: false,
+      trPed: false,
+      dusukCyp: false,
+      depoVar: false,
+      kacin: {},
+      sirala: 'sinif',
+      aktifSenaryo: ''
+    };
+  }
+
+  var seciciDurum = varsayilanSeciciDurum();
+
+  function sayfaSecici(altParam) {
+    var icerik = document.getElementById('icerik');
+    if (!icerik) return;
+    if (altParam) {
+      var sen = SECICI_SENARYOLAR.find(function (s) { return s.id === altParam; });
+      if (sen) {
+        seciciDurum = varsayilanSeciciDurum();
+        seciciDurum.aktifSenaryo = sen.id;
+        sen.uygula(seciciDurum);
+      }
+    }
+
+    var siniflar = window.SINIFLAR || {};
+    var h = '<section class="kart bolum pr-secici-ust-kart">' +
+      '<div class="pr-secici-baslik-satir">' +
+        '<div>' +
+          '<h2>Klinik İlaç Seçici ve Yan Etkiden Kaçınma Matrisi</h2>' +
+          '<div class="alt-baslik">Hastanın klinik önceliklerine, kaçınılması gereken yan etkilere, yutma şekline, CYP etkileşim yüküne ve onay yaşına göre 71 ilacı daraltın.</div>' +
+        '</div>' +
+        '<button type="button" class="pr-eylem-btn" id="prSeciciSifirla">↺ Filtreleri Sıfırla</button>' +
+      '</div>' +
+      '<div class="cagri bilgi" style="margin-bottom:14px">' +
+        '<div><b>Karar destek notu:</b> Bu süzgeç yeni klinik iddia üretmez; rehberdeki doğrulanmış göreli yan etki puanlarını (0–3), form bilgilerini, CYP450 kayıtlarını ve FDA/Türkiye KÜB onay yaşlarını çok ölçütlü olarak süzer. Klinik seçim her zaman hastanın tanısı ve güncel KÜB ile doğrulanmalıdır.</div>' +
+      '</div>' +
+
+      '<div class="alt-b" style="margin-top:0">Hızlı klinik senaryolar (tek tıkla uygula)</div>' +
+      '<div class="pr-senaryo-izgara" id="prSenaryoIzgara">' +
+        SECICI_SENARYOLAR.map(function (s) {
+          var ak = seciciDurum.aktifSenaryo === s.id;
+          return '<button type="button" class="pr-senaryo-kart' + (ak ? ' aktif' : '') + '" data-senaryo="' + esc(s.id) + '" aria-pressed="' + (ak ? 'true' : 'false') + '">' +
+            '<b>' + esc(s.baslik) + '</b><small>' + esc(s.acik) + '</small></button>';
+        }).join('') +
+      '</div>' +
+
+      '<div class="pr-secici-panel">' +
+        '<div class="pr-secici-grup">' +
+          '<span class="pr-secici-etiket">1. Farmakolojik sınıf</span>' +
+          '<div class="cipler" id="prSeciciSinif">' +
+            '<button type="button" class="cip' + (seciciDurum.sinif === 'hepsi' ? ' aktif' : '') + '" data-sinif="hepsi">Tümü (71)</button>' +
+            Object.keys(siniflar).map(function (sk) {
+              var s = siniflar[sk];
+              return '<button type="button" class="cip' + (seciciDurum.sinif === sk ? ' aktif' : '') + '" data-sinif="' + esc(sk) + '" style="--sinif:' + s.renk + '"><i class="nokta"></i>' + esc(s.ad) + '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+
+        '<div class="pr-secici-grup">' +
+          '<span class="pr-secici-etiket">2. Kaçınılacak yan etkiler (birden çok seçilebilir)</span>' +
+          '<div class="pr-kacin-izgara" id="prSeciciKacin">' +
+            KACINMA_KRITERLERI.map(function (kr) {
+              var secili = Object.prototype.hasOwnProperty.call(seciciDurum.kacin, kr.k);
+              return '<button type="button" class="pr-kacin-cip' + (secili ? ' aktif' : '') + '" data-k="' + esc(kr.k) + '" data-maks="' + kr.maks + '" aria-pressed="' + (secili ? 'true' : 'false') + '">' +
+                '<span class="pr-kacin-ikon">' + (secili ? '✓' : '+') + '</span>' + esc(kr.etiket) + '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+
+        '<div class="pr-secici-iki">' +
+          '<div class="pr-secici-grup">' +
+            '<span class="pr-secici-etiket">3. Form, metabolizma ve ruhsat özellikleri</span>' +
+            '<div class="pr-ozellik-cipler" id="prSeciciOzellik">' +
+              [
+                ['kolayYutma', '💧 Sıvı / Damla / ODT / Serpme'],
+                ['dusukCyp', '🛡️ Düşük CYP Etkileşimi'],
+                ['trRuhsat', '🇹🇷 Türkiye\'de Ruhsatlı'],
+                ['pedOnay', '🧒 Pediatrik Onaylı (FDA/TR)'],
+                ['trPed', '📋 Türkiye Pediatrik KÜB'],
+                ['depoVar', '💉 Uzun Etkili Depo Formu Var']
+              ].map(function (oz) {
+                var ak = !!seciciDurum[oz[0]];
+                return '<button type="button" class="pr-kacin-cip ozellik' + (ak ? ' aktif' : '') + '" data-oz="' + oz[0] + '" aria-pressed="' + (ak ? 'true' : 'false') + '">' + esc(oz[1]) + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+
+          '<div class="pr-secici-grup pr-secici-sag-kontroller">' +
+            '<div>' +
+              '<label class="pr-secici-etiket" for="prSeciciYas">4. Pediatrik onay yaşı süzgeci: <b id="prSeciciYasEt">' + (seciciDurum.yas < 0 ? 'Yaş sınırı yok' : seciciDurum.yas + ' yaşta onaylı') + '</b></label>' +
+              '<div class="pr-yas-satir">' +
+                '<input type="range" id="prSeciciYas" min="-1" max="18" step="1" value="' + seciciDurum.yas + '">' +
+                '<button type="button" class="cip" id="prSeciciYasTemizle">Tümü</button>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="pr-secici-etiket" for="prSeciciSirala">5. Sıralama ölçütü</label>' +
+              '<select id="prSeciciSirala">' +
+                [
+                  ['sinif', 'Farmakolojik sınıf sırası'],
+                  ['yuk', 'En düşük toplam yan etki yükü'],
+                  ['t12kisa', 'En kısa yarı ömür (t½ ↑)'],
+                  ['t12uzun', 'En uzun yarı ömür (t½ ↓)'],
+                  ['ad', 'Alfabetik (A → Z)']
+                ].map(function (sr) {
+                  return '<option value="' + sr[0] + '"' + (seciciDurum.sirala === sr[0] ? ' selected' : '') + '>' + esc(sr[1]) + '</option>';
+                }).join('') +
+              '</select>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</section>' +
+    '<section id="prSeciciSonucAlan" aria-live="polite"></section>';
+
+    icerik.innerHTML = h;
+    seciciSonuclariCiz();
+    seciciEtkilesimBagla();
+  }
+
+  function seciciFiltrele() {
+    var sira = ['ad', 'dehb', 'ap', 'dd', 'anks', 'diger'];
+    var eslesen = (window.ILACLAR || []).filter(function (il) {
+      if (seciciDurum.sinif !== 'hepsi' && il.sinif !== seciciDurum.sinif) return false;
+      var kub = (window.TR_KUB || {})[il.id] || {};
+      var fOz = ilacFormOzellikleri(il);
+      if (seciciDurum.kolayYutma && !fOz.kolayYutma) return false;
+      if (seciciDurum.dusukCyp && !dusukCypRiskiMi(il)) return false;
+      if (seciciDurum.trRuhsat && kub.ruhsatsiz) return false;
+      if (seciciDurum.pedOnay && !((il.onay && il.onay.length) || (kub.pediatrik && kub.pediatrik.length))) return false;
+      if (seciciDurum.trPed && !(kub.pediatrik && kub.pediatrik.length)) return false;
+      if (seciciDurum.depoVar && !fOz.depo) return false;
+      if (seciciDurum.yas >= 0 && !ilacYastaOnayliMi(il, seciciDurum.yas)) return false;
+
+      var p = il.profil || {};
+      var kAnahtarlar = Object.keys(seciciDurum.kacin);
+      for (var n = 0; n < kAnahtarlar.length; n++) {
+        var k = kAnahtarlar[n];
+        var izin = seciciDurum.kacin[k];
+        var deger = k === 'kes' ? ((il.kesme && il.kesme.risk) || 0) : (p[k] || 0);
+        if (deger > izin) return false;
+      }
+      return true;
+    });
+
+    eslesen.sort(function (a, b) {
+      if (seciciDurum.sirala === 'yuk') return toplamProfilYuku(a) - toplamProfilYuku(b) || a.ad.localeCompare(b.ad, 'tr');
+      if (seciciDurum.sirala === 't12kisa') return (a.t12s || 999) - (b.t12s || 999) || a.ad.localeCompare(b.ad, 'tr');
+      if (seciciDurum.sirala === 't12uzun') return (b.t12s || 0) - (a.t12s || 0) || a.ad.localeCompare(b.ad, 'tr');
+      if (seciciDurum.sirala === 'ad') return a.ad.localeCompare(b.ad, 'tr');
+      return sira.indexOf(a.sinif) - sira.indexOf(b.sinif) || a.ad.localeCompare(b.ad, 'tr');
+    });
+    return eslesen;
+  }
+
+  function seciciSonuclariCiz() {
+    var alan = document.getElementById('prSeciciSonucAlan');
+    if (!alan) return;
+    var liste = seciciFiltrele();
+    var kitle = aktifKitle();
+    var karsSecili = (window.PR_KARS && window.PR_KARS.liste) ? window.PR_KARS.liste() : [];
+    var kAnahtarlar = Object.keys(seciciDurum.kacin);
+
+    if (!liste.length) {
+      alan.innerHTML = '<div class="kart bos"><b>Bu ölçütlerin tümünü aynı anda karşılayan ilaç bulunamadı.</b><p style="margin-top:6px">Kaçınma ölçütlerinden birini gevşetin, yaş kaydırıcısını sıfırlayın veya <button type="button" class="pr-metin- dugme" id="prSeciciBosSifirla" style="color:var(--vurgu);border:0;background:none;font-weight:700;text-decoration:underline">tüm filtreleri temizleyin</button>.</p></div>';
+      var bSif = document.getElementById('prSeciciBosSifirla');
+      if (bSif) bSif.onclick = function () { seciciDurum = varsayilanSeciciDurum(); sayfaSecici(); };
+      return;
+    }
+
+    var h = '<div class="pr-secici-ozet-bar">' +
+      '<span><b>' + liste.length + '</b> / ' + (window.ILACLAR || []).length + ' ilaç eşleşti · Gösterilen doz: <b>' + (kitle === 'eri' ? 'Erişkin' : 'Çocuk-ergen') + '</b></span>' +
+      '<span class="kucuk">Kartlardaki <b>⚖</b> düğmesiyle en fazla 3 ilacı yan yana radarla karşılaştırın.</span>' +
+    '</div>' +
+    '<div class="pr-secici-sonuc-izgara">';
+
+    liste.forEach(function (il) {
+      var sRenk = (window.SINIFLAR && window.SINIFLAR[il.sinif]) ? window.SINIFLAR[il.sinif].renk : 'var(--vurgu)';
+      var sAd = (window.SINIFLAR && window.SINIFLAR[il.sinif]) ? window.SINIFLAR[il.sinif].ad : il.sinif;
+      var fOz = ilacFormOzellikleri(il);
+      var kub = (window.TR_KUB || {})[il.id] || {};
+      var rec = (window.RECETE || {})[il.id];
+      var ekIz = (window.EK_IZLEM || {})[il.id];
+      var yasBilgi = ilacEnKucukPedYas(il);
+      var dozBilgi = (il[kitle] && il[kitle].bas) ? il[kitle].bas : '—';
+      var kOn = karsSecili.indexOf(il.id) >= 0;
+
+      var rozetler = [];
+      if (fOz.sivi) rozetler.push('<span class="pr-secici-rozet sivi">💧 Sıvı / Damla</span>');
+      if (fOz.odt) rozetler.push('<span class="pr-secici-rozet odt">🫧 ODT / Kolay yutma</span>');
+      if (fOz.depo) rozetler.push('<span class="pr-secici-rozet depo">💉 Depo formu var</span>');
+      if (dusukCypRiskiMi(il)) rozetler.push('<span class="pr-secici-rozet iyi">🛡️ Düşük CYP yükü</span>');
+      if (yasBilgi) rozetler.push('<span class="pr-secici-rozet onay">🧒 ≥ ' + trSayi(yasBilgi.min, yasBilgi.min < 1 ? 1 : 0) + ' yaş onay</span>');
+      if (kub.ruhsatsiz) rozetler.push('<span class="pr-secici-rozet uyari">TR ruhsatsız</span>');
+      if (rec && window.RECETE_LISTE && window.RECETE_LISTE[rec.tur]) {
+        if (rec.tur === 'kirmizi' || rec.tur === 'yesil') {
+          rozetler.push('<span class="pr-mini-hap ' + rec.tur + '">' + esc(window.RECETE_LISTE[rec.tur].ad) + '</span>');
+        }
+      }
+      if (ekIz) rozetler.push('<span class="pr-secici-rozet uyari" title="TİTCK Ek İzlemeye Tabi İlaç">▼ Ek izlem</span>');
+
+      // Mini yan etki göstergesi (en kritik 5 eksen + aktif kaçınma eksenleri)
+      var gosterEksenler = ['sed', 'kilo', 'qt', 'eps', 'akt'];
+      kAnahtarlar.forEach(function (k) { if (gosterEksenler.indexOf(k) < 0) gosterEksenler.unshift(k); });
+      gosterEksenler = gosterEksenler.slice(0, 6);
+      var kisaEtiket = { sed: 'Sed', kilo: 'Kilo', qt: 'QT', eps: 'EPS', prl: 'Prl', ach: 'AKol', akt: 'Akt', istah: 'İştah', kv: 'KV', gis: 'GİS', kes: 'Kes' };
+
+      var miniPiller = gosterEksenler.map(function (ek) {
+        var v = ek === 'kes' ? ((il.kesme && il.kesme.risk) || 0) : ((il.profil && il.profil[ek]) || 0);
+        var aranan = Object.prototype.hasOwnProperty.call(seciciDurum.kacin, ek);
+        return '<span class="pr-secici-pip d' + v + (aranan ? ' vurgulu' : '') + '" title="' + esc((window.PROFIL_ETIKET && window.PROFIL_ETIKET[ek]) || ek) + ': ' + v + '/3">' +
+          esc(kisaEtiket[ek] || ek) + ' <b>' + v + '</b></span>';
+      }).join('');
+
+      h += '<article class="kart pr-secici-kart" style="--sinif:' + sRenk + '">' +
+        '<div class="pr-sk-bas">' +
+          '<div>' +
+            '<span class="pr-sk-sinif"><i class="nokta"></i>' + esc(sAd) + ' · ' + esc(il.altSinif || '') + '</span>' +
+            '<h3><a href="#/ilac/' + esc(il.id) + '">' + esc(il.ad) + '</a></h3>' +
+          '</div>' +
+          '<div class="pr-sk-butonlar">' +
+            '<button type="button" class="pr-eylem-btn kucuk-btn' + (kOn ? ' aktif' : '') + '" data-secici-kars="' + esc(il.id) + '" title="Yan yana karşılaştırmaya ekle/çıkar">⚖' + (kOn ? ' ✓' : '') + '</button>' +
+            '<button type="button" class="pr-eylem-btn kucuk-btn" data-secici-cyp="' + esc(il.id) + '" title="Çoklu ilaç CYP450 ve kümülatif yük kontrolörüne ekle">CYP</button>' +
+          '</div>' +
+        '</div>' +
+        (rozetler.length ? '<div class="pr-secici-rozetler">' + rozetler.join('') + '</div>' : '') +
+        '<div class="pr-secici-meta">' +
+          '<div><small>Başlangıç (' + (kitle === 'eri' ? 'erişkin' : 'çocuk/ergen') + ')</small><b>' + esc(dozBilgi) + '</b></div>' +
+          '<div><small>Yarı ömür (t½)</small><b>' + esc(il.t12) + '</b></div>' +
+        '</div>' +
+        '<div class="pr-secici-piller">' + miniPiller + '</div>' +
+      '</article>';
+    });
+
+    h += '</div>';
+    alan.innerHTML = h;
+  }
+
+  function seciciEtkilesimBagla() {
+    var sifirla = document.getElementById('prSeciciSifirla');
+    if (sifirla) sifirla.onclick = function () {
+      seciciDurum = varsayilanSeciciDurum();
+      history.replaceState(null, '', '#/secici');
+      sayfaSecici();
+    };
+    var senIzgara = document.getElementById('prSenaryoIzgara');
+    if (senIzgara) senIzgara.onclick = function (e) {
+      var b = e.target.closest && e.target.closest('[data-senaryo]');
+      if (!b) return;
+      var id = b.dataset.senaryo;
+      if (seciciDurum.aktifSenaryo === id) {
+        seciciDurum = varsayilanSeciciDurum();
+        history.replaceState(null, '', '#/secici');
+      } else {
+        var sen = SECICI_SENARYOLAR.find(function (x) { return x.id === id; });
+        if (sen) {
+          seciciDurum = varsayilanSeciciDurum();
+          seciciDurum.aktifSenaryo = id;
+          sen.uygula(seciciDurum);
+          history.replaceState(null, '', '#/secici/' + id);
+        }
+      }
+      sayfaSecici();
+    };
+    var sinifKap = document.getElementById('prSeciciSinif');
+    if (sinifKap) sinifKap.onclick = function (e) {
+      var b = e.target.closest && e.target.closest('[data-sinif]');
+      if (!b) return;
+      seciciDurum.sinif = b.dataset.sinif;
+      seciciDurum.aktifSenaryo = '';
+      Array.prototype.forEach.call(sinifKap.querySelectorAll('.cip'), function (c) { c.classList.toggle('aktif', c === b); });
+      seciciSonuclariCiz();
+    };
+    var kacinKap = document.getElementById('prSeciciKacin');
+    if (kacinKap) kacinKap.onclick = function (e) {
+      var b = e.target.closest && e.target.closest('[data-k]');
+      if (!b) return;
+      var k = b.dataset.k, maks = +b.dataset.maks;
+      if (Object.prototype.hasOwnProperty.call(seciciDurum.kacin, k)) delete seciciDurum.kacin[k];
+      else seciciDurum.kacin[k] = maks;
+      seciciDurum.aktifSenaryo = '';
+      var on = Object.prototype.hasOwnProperty.call(seciciDurum.kacin, k);
+      b.classList.toggle('aktif', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var ik = b.querySelector('.pr-kacin-ikon');
+      if (ik) ik.textContent = on ? '✓' : '+';
+      seciciSonuclariCiz();
+    };
+    var ozKap = document.getElementById('prSeciciOzellik');
+    if (ozKap) ozKap.onclick = function (e) {
+      var b = e.target.closest && e.target.closest('[data-oz]');
+      if (!b) return;
+      var oz = b.dataset.oz;
+      seciciDurum[oz] = !seciciDurum[oz];
+      seciciDurum.aktifSenaryo = '';
+      b.classList.toggle('aktif', seciciDurum[oz]);
+      b.setAttribute('aria-pressed', seciciDurum[oz] ? 'true' : 'false');
+      seciciSonuclariCiz();
+    };
+    var yasInp = document.getElementById('prSeciciYas');
+    var yasEt = document.getElementById('prSeciciYasEt');
+    if (yasInp) yasInp.oninput = function () {
+      seciciDurum.yas = +yasInp.value;
+      if (yasEt) yasEt.textContent = seciciDurum.yas < 0 ? 'Yaş sınırı yok' : seciciDurum.yas + ' yaşta onaylı';
+      seciciSonuclariCiz();
+    };
+    var yasTem = document.getElementById('prSeciciYasTemizle');
+    if (yasTem && yasInp) yasTem.onclick = function () { yasInp.value = -1; yasInp.oninput(); };
+    var siralaSel = document.getElementById('prSeciciSirala');
+    if (siralaSel) siralaSel.onchange = function () {
+      seciciDurum.sirala = siralaSel.value;
+      seciciSonuclariCiz();
+    };
+    var sonucAlan = document.getElementById('prSeciciSonucAlan');
+    if (sonucAlan) sonucAlan.onclick = function (e) {
+      var kb = e.target.closest && e.target.closest('[data-secici-kars]');
+      if (kb && window.PR_KARS && window.PR_KARS.degistir) {
+        window.PR_KARS.degistir(kb.dataset.seciciKars);
+        seciciSonuclariCiz();
+        return;
+      }
+      var cb = e.target.closest && e.target.closest('[data-secici-cyp]');
+      if (cb && window.PR_CYP && window.PR_CYP.ekleAc) {
+        window.PR_CYP.ekleAc(cb.dataset.seciciCyp);
+      }
+    };
+  }
+
+  /* Ana sayfaya (#/) hızlı Klinik Seçici davet şeridi */
+  function anaSayfaSeciciSeridiEkle() {
+    if (document.getElementById('prAnaSeciciSerit')) return;
+    var sinifBant = document.getElementById('prSinifBant') || document.querySelector('#icerik .kahraman');
+    if (!sinifBant || !sinifBant.parentNode) return;
+    var div = document.createElement('div');
+    div.id = 'prAnaSeciciSerit';
+    div.className = 'kart pr-ana-secici-serit';
+    div.innerHTML =
+      '<div class="pr-ass-sol">' +
+        '<b>🎯 Klinik Senaryo ve Yan Etkiden Kaçınma Seçicisi</b>' +
+        '<span>Kilo aldırmayan, QTc uzatmayan, şurup/damla/ODT formu olan veya düşük CYP etkileşimli ilaçları saniyeler içinde süzün:</span>' +
+      '</div>' +
+      '<div class="pr-ass-sag">' +
+        '<a class="cip" href="#/secici/kilo-dostu">⚖️ Kilo dostu</a>' +
+        '<a class="cip" href="#/secici/qt-guvenli">💓 QTc güvenli</a>' +
+        '<a class="cip" href="#/secici/kolay-yutma">💧 Şurup / ODT</a>' +
+        '<a class="cip aktif" href="#/secici">Tüm Klinik Seçici →</a>' +
+      '</div>';
+    sinifBant.parentNode.insertBefore(div, sinifBant.nextSibling);
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     2. PEDİATRİK KİLO BAZLI DOZ VE SIVI ÖLÇEK HESAPLAYICI (#/ilac/:id → #baslama)
+     ═════════════════════════════════════════════════════════════════════════ */
+  var sonSecilenKilo = 28;
+
+  function ilacHesaplayiciEkle(id) {
+    var ilac = ilacBul(id);
+    if (!ilac) return;
+    var baslama = document.getElementById('baslama');
+    var dozAlan = document.getElementById('dozAlan');
+    if (!baslama || !dozAlan) return;
+
+    var kiloKural = KILO_KURALLARI[id];
+    var siviListe = SIVI_FORMLAR[id];
+    if (!kiloKural && !siviListe) return;
+
+    // #yasSekme tıklandığında dozAlan yenilenir; hesaplayıcı dozAlan'ın hemen sonrasında kalıcı durur
+    var mevcut = document.getElementById('prDozHesapKutu');
+    if (mevcut) mevcut.remove();
+
+    var kutu = document.createElement('div');
+    kutu.id = 'prDozHesapKutu';
+    kutu.className = 'pr-hesap-kutu';
+
+    var basliklar = [];
+    if (kiloKural) basliklar.push('Pediatrik Kilo Bazlı Doz (mg/kg)');
+    if (siviListe) basliklar.push('Oral Sıvı / Damla Ölçek Dönüştürücü');
+
+    var ilkSonuc = kiloKural ? kiloKural(sonSecilenKilo) : null;
+    var varsayilanTekDoz = ilkSonuc && ilkSonuc.ornekTekDoz ? ilkSonuc.ornekTekDoz : (siviListe ? siviListe[0].mgMl : 5);
+
+    var h = '<div class="pr-hesap-ust">' +
+      '<div><b>🧮 ' + esc(basliklar.join(' + ')) + '</b>' +
+      '<small>' + esc(ilac.ad) + ' kaydındaki doğrulanmış doz kuralları ve KÜB sıvı konsantrasyonlarından otomatik hesaplanır.</small></div>' +
+    '</div>';
+
+    if (kiloKural) {
+      h += '<div class="pr-kilo-kontroller">' +
+        '<div class="pr-kilo-girdi-grup">' +
+          '<label for="prKiloGirdi">Hasta ağırlığı (kg)</label>' +
+          '<div class="pr-kilo-satir">' +
+            '<input type="number" id="prKiloGirdi" min="8" max="110" step="0.5" value="' + sonSecilenKilo + '">' +
+            '<input type="range" id="prKiloSlider" min="10" max="90" step="1" value="' + Math.min(90, Math.max(10, sonSecilenKilo)) + '" aria-label="Hasta kilosu kaydırıcı">' +
+          '</div>' +
+        '</div>' +
+        '<div class="pr-kilo-hazir" aria-label="Hızlı kilo seçimi">' +
+          [15, 22, 30, 45, 60].map(function (k) {
+            return '<button type="button" class="cip' + (sonSecilenKilo === k ? ' aktif' : '') + '" data-kilo="' + k + '">' + k + ' kg</button>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
+      '<div id="prKiloSonucAlan"></div>';
+    }
+
+    if (siviListe) {
+      h += '<div class="pr-sivi-bolum' + (kiloKural ? ' ust-cizgi' : '') + '">' +
+        '<div class="pr-sivi-baslik">💧 Oral Sıvı / Damla Hacim Hesaplayıcı (mg → mL / damla)</div>' +
+        '<div class="pr-sivi-izgara">' +
+          '<div>' +
+            '<label for="prSiviFormSec">Preparat konsantrasyonu</label>' +
+            '<select id="prSiviFormSec">' +
+              siviListe.map(function (sf, idx) {
+                return '<option value="' + idx + '">' + esc(sf.ad) + '</option>';
+              }).join('') +
+            '</select>' +
+          '</div>' +
+          '<div>' +
+            '<label for="prSiviDozMg">Verilecek tek doz (mg)</label>' +
+            '<input type="number" id="prSiviDozMg" min="0.05" max="2000" step="0.25" value="' + varsayilanTekDoz + '">' +
+          '</div>' +
+          '<div class="pr-sivi-cikti" id="prSiviCikti"></div>' +
+        '</div>' +
+      '</div>';
+    }
+
+    h += '<div class="pr-kopya-bar" style="margin-top:10px">' +
+      '<button type="button" class="pr-eylem-btn" id="prHesapKopyaBtn">📋 Doz Hesabını Kopyala</button>' +
+      '<span class="kucuk" id="prHesapKopyaDurum"></span>' +
+    '</div>';
+
+    kutu.innerHTML = h;
+    dozAlan.parentNode.insertBefore(kutu, dozAlan.nextSibling);
+
+    function kiloCiz() {
+      if (!kiloKural) return null;
+      var g = document.getElementById('prKiloGirdi');
+      var kg = Math.max(5, Math.min(130, parseFloat(g && g.value) || 28));
+      sonSecilenKilo = kg;
+      var r = kiloKural(kg);
+      var el = document.getElementById('prKiloSonucAlan');
+      if (el) {
+        el.innerHTML =
+          '<div class="doz-kutular pr-kilo-kutular">' +
+            '<div class="kutu"><div class="ad">' + trSayi(kg) + ' kg için başlangıç</div><div class="deger">' + esc(r.bas) + '</div></div>' +
+            '<div class="kutu vurgulu"><div class="ad">' + trSayi(kg) + ' kg için hedef aralık</div><div class="deger">' + esc(r.hedef) + '</div></div>' +
+            '<div class="kutu"><div class="ad">' + trSayi(kg) + ' kg için üst sınır</div><div class="deger">' + esc(r.maks) + '</div></div>' +
+          '</div>' +
+          '<p class="kucuk pr-kural-not"><b>Esas alınan kural:</b> ' + esc(r.kural) + '</p>';
+      }
+      return r;
+    }
+
+    function siviCiz() {
+      if (!siviListe) return null;
+      var secEl = document.getElementById('prSiviFormSec');
+      var mgEl = document.getElementById('prSiviDozMg');
+      var ciktiEl = document.getElementById('prSiviCikti');
+      if (!secEl || !mgEl || !ciktiEl) return null;
+      var sf = siviListe[+secEl.value] || siviListe[0];
+      var mg = Math.max(0, parseFloat(mgEl.value) || 0);
+      var ml = sf.mgMl > 0 ? (mg / sf.mgMl) : 0;
+      var damlaMetin = sf.damlaMg ? (' · <b>' + trSayi(mg / sf.damlaMg, 1) + ' damla</b>') : '';
+      var olcekIpucu = ml >= 2.5 ? (' (~' + trSayi(ml / 5, 2) + ' ölçek [5 mL])') : ' (oral enjektör ile ölçünüz)';
+      ciktiEl.innerHTML = '<div class="ad">Uygulanacak hacim</div>' +
+        '<div class="deger"><b>' + trSayi(ml, 2) + ' mL</b>' + damlaMetin + '</div>' +
+        '<small>' + trSayi(mg, 2) + ' mg ÷ ' + trSayi(sf.mgMl, 2) + ' mg/mL' + (!sf.damlaMg ? olcekIpucu : '') + '</small>';
+      return { sf: sf, mg: mg, ml: ml };
+    }
+
+    var ilkR = kiloCiz();
+    siviCiz();
+
+    var kGirdi = document.getElementById('prKiloGirdi');
+    var kSlider = document.getElementById('prKiloSlider');
+    if (kGirdi && kSlider) {
+      kGirdi.oninput = function () {
+        var v = parseFloat(kGirdi.value);
+        if (isFinite(v)) kSlider.value = Math.min(90, Math.max(10, v));
+        var r = kiloCiz();
+        var sMg = document.getElementById('prSiviDozMg');
+        if (sMg && r && r.ornekTekDoz) { sMg.value = r.ornekTekDoz; siviCiz(); }
+      };
+      kSlider.oninput = function () {
+        kGirdi.value = kSlider.value;
+        Array.prototype.forEach.call(kutu.querySelectorAll('[data-kilo]'), function (b) { b.classList.toggle('aktif', +b.dataset.kilo === +kSlider.value); });
+        var r = kiloCiz();
+        var sMg = document.getElementById('prSiviDozMg');
+        if (sMg && r && r.ornekTekDoz) { sMg.value = r.ornekTekDoz; siviCiz(); }
+      };
+      kutu.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('[data-kilo]');
+        if (!b) return;
+        kGirdi.value = b.dataset.kilo;
+        kSlider.value = b.dataset.kilo;
+        Array.prototype.forEach.call(kutu.querySelectorAll('[data-kilo]'), function (c) { c.classList.toggle('aktif', c === b); });
+        var r = kiloCiz();
+        var sMg = document.getElementById('prSiviDozMg');
+        if (sMg && r && r.ornekTekDoz) { sMg.value = r.ornekTekDoz; siviCiz(); }
+      });
+    }
+    var sSec = document.getElementById('prSiviFormSec');
+    var sMgIn = document.getElementById('prSiviDozMg');
+    if (sSec) sSec.onchange = siviCiz;
+    if (sMgIn) sMgIn.oninput = siviCiz;
+
+    var kopBtn = document.getElementById('prHesapKopyaBtn');
+    if (kopBtn) kopBtn.onclick = function () {
+      var satirlar = [ilac.ad + ' — Doz Hesaplama Özeti'];
+      if (kiloKural) {
+        var kr = kiloKural(sonSecilenKilo);
+        satirlar.push('Hasta ağırlığı: ' + trSayi(sonSecilenKilo) + ' kg');
+        satirlar.push('Başlangıç: ' + kr.bas + ' | Hedef: ' + kr.hedef + ' | Üst sınır: ' + kr.maks);
+        satirlar.push('Kural: ' + kr.kural);
+      }
+      if (siviListe) {
+        var sr = siviCiz();
+        if (sr) satirlar.push('Sıvı ölçek: ' + trSayi(sr.mg, 2) + ' mg = ' + trSayi(sr.ml, 2) + ' mL (' + sr.sf.ad + ')');
+      }
+      kopyalaMetin(satirlar.join('\n'), document.getElementById('prHesapKopyaDurum'), '✓ Doz hesabı panoya kopyalandı.');
+    };
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     3. FARMAKOKİNETİK KARARLI DURUM (5×t½) & ARINMA (WASHOUT) SVG SİMÜLATÖRÜ
+     ═════════════════════════════════════════════════════════════════════════ */
+  var PK_VARYANTLAR = {
+    fluoksetin: [
+      { etiket: 'Ana bileşik Fluoksetin (t½ ≈ 5 gün)', t12s: 120 },
+      { etiket: 'Aktif metabolit Norfluoksetin (t½ ≈ 10 gün · gerçek arınma belirleyicisi)', t12s: 240 }
+    ],
+    atomoksetin: [
+      { etiket: 'CYP2D6 normal metabolizör (t½ ≈ 5 saat)', t12s: 5 },
+      { etiket: 'CYP2D6 zayıf metabolizör / fluoksetin-paroksetin ile (t½ ≈ 21 saat)', t12s: 21 }
+    ],
+    karbamazepin: [
+      { etiket: 'Otoindüksiyon sonrası sürdürüm (t½ ≈ 15 saat)', t12s: 15 },
+      { etiket: 'İlk haftalar (otoindüksiyon öncesi, t½ ≈ 36 saat)', t12s: 36 }
+    ],
+    lamotrijin: [
+      { etiket: 'Monoterapi (t½ ≈ 29 saat)', t12s: 29 },
+      { etiket: 'Valproat ile birlikte (t½ ≈ 70 saat)', t12s: 70 },
+      { etiket: 'Karbamazepin / enzim indükleyici ile (t½ ≈ 13 saat)', t12s: 13 }
+    ]
+  };
+
+  function sureBirimFormat(saat) {
+    if (!isFinite(saat) || saat <= 0) return '—';
+    if (saat < 48) return trSayi(saat, saat < 10 ? 1 : 0) + ' saat';
+    var gun = saat / 24;
+    if (gun < 21) return trSayi(gun, gun < 5 ? 1 : 0) + ' gün';
+    return trSayi(gun / 7, 1) + ' hafta (' + trSayi(gun, 0) + ' gün)';
+  }
+
+  function pkSvgCiz(t12Saat, mod, seciliOranX, renk) {
+    var W = 560, H = 195, sol = 42, sag = 18, ust = 18, alt = 34;
+    var icW = W - sol - sag, icH = H - ust - alt;
+    var maksKat = 6; // 0 .. 6 × t1/2
+    var noktalar = [];
+    for (var s = 0; s <= 60; s++) {
+      var kat = (s / 60) * maksKat;
+      var yuzde = mod === 'arinma' ? (Math.pow(0.5, kat) * 100) : ((1 - Math.pow(0.5, kat)) * 100);
+      var px = sol + (kat / maksKat) * icW;
+      var py = ust + (1 - yuzde / 100) * icH;
+      noktalar.push(px.toFixed(1) + ',' + py.toFixed(1));
+    }
+    var alanNoktalar = sol + ',' + (ust + icH) + ' ' + noktalar.join(' ') + ' ' + (sol + icW) + ',' + (ust + icH);
+
+    // İşaretli nokta (seciliOranX: 0..6 t1/2 katı)
+    var sKat = Math.max(0, Math.min(maksKat, seciliOranX));
+    var sYuzde = mod === 'arinma' ? (Math.pow(0.5, sKat) * 100) : ((1 - Math.pow(0.5, sKat)) * 100);
+    var sx = sol + (sKat / maksKat) * icW;
+    var sy = ust + (1 - sYuzde / 100) * icH;
+
+    // 5×t1/2 dikey kılavuz çizgisi
+    var x5 = sol + (5 / maksKat) * icW;
+
+    var izgaralar = [0, 25, 50, 75, 100].map(function (yv) {
+      var gy = ust + (1 - yv / 100) * icH;
+      return '<line x1="' + sol + '" y1="' + gy.toFixed(1) + '" x2="' + (sol + icW) + '" y2="' + gy.toFixed(1) + '" stroke="var(--cizgi)" stroke-width="1" stroke-dasharray="' + (yv === 0 || yv === 100 ? 'none' : '3 3') + '"/>' +
+        '<text x="' + (sol - 6) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="var(--soluk)">%' + yv + '</text>';
+    }).join('');
+
+    var xEtiketler = [0, 1, 2, 3, 4, 5, 6].map(function (k) {
+      var gx = sol + (k / maksKat) * icW;
+      var saat = k * t12Saat;
+      var altMet = k === 0 ? '0' : sureBirimFormat(saat);
+      return '<line x1="' + gx.toFixed(1) + '" y1="' + (ust + icH) + '" x2="' + gx.toFixed(1) + '" y2="' + (ust + icH + 4) + '" stroke="var(--eksen)" stroke-width="1"/>' +
+        '<text x="' + gx.toFixed(1) + '" y="' + (H - 16) + '" text-anchor="middle" font-size="10.5" font-weight="' + (k === 5 ? '700' : '500') + '" fill="' + (k === 5 ? 'var(--vurgu)' : 'var(--murekkep-2)') + '">' + k + '×t½</text>' +
+        '<text x="' + gx.toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="9.5" fill="var(--soluk)">' + esc(altMet) + '</text>';
+    }).join('');
+
+    return '<svg class="pr-pk-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Birinci derece farmakokinetik eğri">' +
+      izgaralar +
+      '<line x1="' + x5.toFixed(1) + '" y1="' + ust + '" x2="' + x5.toFixed(1) + '" y2="' + (ust + icH) + '" stroke="var(--vurgu)" stroke-width="1.3" stroke-dasharray="4 3"/>' +
+      '<text x="' + (x5 - 4).toFixed(1) + '" y="' + (ust + 11) + '" text-anchor="end" font-size="10" font-weight="700" fill="var(--vurgu)">' + (mod === 'arinma' ? '%97 arınma (5×t½)' : '%97 kararlı durum (5×t½)') + '</text>' +
+      '<polygon points="' + alanNoktalar + '" fill="' + renk + '" fill-opacity="0.13"/>' +
+      '<polyline points="' + noktalar.join(' ') + '" fill="none" stroke="' + renk + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<line x1="' + sx.toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + sx.toFixed(1) + '" y2="' + (ust + icH) + '" stroke="var(--murekkep)" stroke-width="1.2" stroke-dasharray="2 2"/>' +
+      '<circle cx="' + sx.toFixed(1) + '" cy="' + sy.toFixed(1) + '" r="5" fill="' + renk + '" stroke="var(--yuzey)" stroke-width="2"/>' +
+      xEtiketler +
+    '</svg>';
+  }
+
+  function ilacFarmakokinetikEkle(id) {
+    var ilac = ilacBul(id);
+    if (!ilac || !ilac.t12s) return;
+    var metabSec = document.getElementById('metabolizma');
+    if (!metabSec || document.getElementById('prPkSimKutu')) return;
+
+    var varyantlar = PK_VARYANTLAR[id] || null;
+    var secVarIdx = 0;
+    var mod = 'birikim'; // 'birikim' | 'arinma'
+    var secKat = 5;
+    var sRenk = (window.SINIFLAR && window.SINIFLAR[ilac.sinif]) ? window.SINIFLAR[ilac.sinif].renk : 'var(--vurgu)';
+
+    var kutu = document.createElement('div');
+    kutu.id = 'prPkSimKutu';
+    kutu.className = 'pr-pk-kutu';
+
+    function ciz() {
+      var aktifT12 = varyantlar ? varyantlar[secVarIdx].t12s : ilac.t12s;
+      var secSaat = secKat * aktifT12;
+      var secYuzde = mod === 'arinma' ? (Math.pow(0.5, secKat) * 100) : ((1 - Math.pow(0.5, secKat)) * 100);
+
+      kutu.innerHTML =
+        '<div class="pr-pk-ust">' +
+          '<div>' +
+            '<b>⏱️ Farmakokinetik Kararlı Durum (5×t½) ve Arınma (Washout) Simülatörü</b>' +
+            '<small>Tek kompartmanlı birinci derece kinetik modeli · Kayıtlı t½: <b>' + esc(ilac.t12) + '</b></small>' +
+          '</div>' +
+          '<div class="sekmeler pr-pk-sekmeler" role="tablist">' +
+            '<button type="button" class="' + (mod === 'birikim' ? 'aktif' : '') + '" data-pkmod="birikim">📈 Kararlı Duruma Ulaşım</button>' +
+            '<button type="button" class="' + (mod === 'arinma' ? 'aktif' : '') + '" data-pkmod="arinma">📉 Kesme Sonrası Arınma</button>' +
+          '</div>' +
+        '</div>' +
+        (varyantlar ? '<div class="pr-pk-varyant"><label for="prPkVarSec">Klinik kinetik senaryo:</label><select id="prPkVarSec">' +
+          varyantlar.map(function (v, idx) {
+            return '<option value="' + idx + '"' + (idx === secVarIdx ? ' selected' : '') + '>' + esc(v.etiket) + '</option>';
+          }).join('') + '</select></div>' : '') +
+        '<div class="doz-kutular pr-pk-ozet-kutular">' +
+          '<div class="kutu"><div class="ad">1 × t½ (%50 ' + (mod === 'arinma' ? 'kalan' : 'düzey') + ')</div><div class="deger">' + sureBirimFormat(aktifT12) + '</div></div>' +
+          '<div class="kutu"><div class="ad">3 × t½ (%87,5 ' + (mod === 'arinma' ? 'atılım' : 'düzey') + ')</div><div class="deger">' + sureBirimFormat(aktifT12 * 3) + '</div></div>' +
+          '<div class="kutu vurgulu"><div class="ad">5 × t½ (%97 ' + (mod === 'arinma' ? 'arınma' : 'kararlı durum') + ')</div><div class="deger">' + sureBirimFormat(aktifT12 * 5) + '</div></div>' +
+        '</div>' +
+        pkSvgCiz(aktifT12, mod, secKat, sRenk) +
+        '<div class="pr-pk-kaydir-satir">' +
+          '<label for="prPkKatSlider">Zaman noktası incele: <b>' + trSayi(secKat, 1) + ' × t½ (' + sureBirimFormat(secSaat) + ')</b> → ' +
+            (mod === 'arinma' ? ('Plazmada kalan: <b>%' + trSayi(secYuzde, 1) + '</b>') : ('Kararlı duruma ulaşma: <b>%' + trSayi(secYuzde, 1) + '</b>')) +
+          '</label>' +
+          '<input type="range" id="prPkKatSlider" min="0" max="6" step="0.25" value="' + secKat + '">' +
+        '</div>' +
+        '<p class="kucuk" style="margin:6px 0 0;color:var(--soluk)">' +
+          (mod === 'birikim'
+            ? '<b>Klinik yorum:</b> Sabit doz başlandıktan veya doz artırıldıktan sonra yeni plazma kararlı durumunun ~%97\'sine <b>' + sureBirimFormat(aktifT12 * 5) + '</b> içinde ulaşılır; acil olmayan durumlarda bu süreden önce erken doz artışı birikici yan etki riskini artırabilir (reseptör adaptasyonu ve klinik yanıt ise yarı ömürden bağımsız olarak haftalar alabilir).'
+            : '<b>Klinik yorum:</b> Son dozdan sonra ilacın ~%97\'si <b>' + sureBirimFormat(aktifT12 * 5) + '</b> içinde vücuttan uzaklaşır. Güçlü CYP inhibisyonu veya serotonerjik/MAOİ etkileşim riski bu arınma süresince devam edebilir.') +
+        '</p>';
+
+      kutu.querySelectorAll('[data-pkmod]').forEach(function (b) {
+        b.onclick = function () { mod = b.dataset.pkmod; ciz(); };
+      });
+      var vSec = document.getElementById('prPkVarSec');
+      if (vSec) vSec.onchange = function () { secVarIdx = +vSec.value; ciz(); };
+      var sl = document.getElementById('prPkKatSlider');
+      if (sl) sl.oninput = function () { secKat = parseFloat(sl.value) || 0; ciz(); };
+    }
+
+    ciz();
+    metabSec.appendChild(kutu);
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     4A. GERÇEK TARİHLİ YAZDIRILABİLİR GEÇİŞ TAKVİMİ (#/degisim)
+     ═════════════════════════════════════════════════════════════════════════ */
+  function bugunIso() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var g = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + g;
+  }
+  function gunEkleFormat(isoStr, ekGun) {
+    var parca = String(isoStr || '').split('-');
+    var d = parca.length === 3 ? new Date(+parca[0], +parca[1] - 1, +parca[2]) : new Date();
+    d.setDate(d.getDate() + Math.round(ekGun));
+    return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function sureyiGuneCevir(sureMetni, p) {
+    var s = String(sureMetni || '');
+    var mHf = s.match(/(\d+)\s*[–-]\s*(\d+)\s*hafta/i) || s.match(/(\d+)\s*hafta/i);
+    if (mHf) return (+mHf[1]) * 7;
+    var mGun = s.match(/(\d+)\s*[–-]\s*(\d+)\s*gün/i) || s.match(/(\d+)\s*gün/i);
+    if (mGun) return +mGun[1];
+    if (p && p.tur === 'dogrudan') return 1;
+    return 14;
+  }
+  function egriDeger(noktalar, x) {
+    if (!noktalar || !noktalar.length) return 0;
+    if (x <= noktalar[0][0]) return noktalar[0][1];
+    for (var i = 1; i < noktalar.length; i++) {
+      var x0 = noktalar[i - 1][0], y0 = noktalar[i - 1][1];
+      var x1 = noktalar[i][0], y1 = noktalar[i][1];
+      if (x <= x1) {
+        if (Math.abs(x1 - x0) < 0.0001) return y1;
+        return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
+      }
+    }
+    return noktalar[noktalar.length - 1][1];
+  }
+
+  function tarihliGecisTakvimiBagla() {
+    var sonuc = document.getElementById('degisimSonuc');
+    var aSel = document.getElementById('ilacA');
+    var bSel = document.getElementById('ilacB');
+    if (!sonuc || !aSel || !bSel) return;
+
+    function takvimEkle() {
+      var eskiKutu = document.getElementById('prTarihliTakvimKart');
+      if (eskiKutu) eskiKutu.remove();
+      var a = ilacBul(aSel.value), b = ilacBul(bSel.value);
+      if (!a || !b || a.id === b.id || !window.Degisim) return;
+      var kitle = aktifKitle();
+      var p = window.Degisim.planla(a, b, kitle);
+      if (!p) return;
+
+      var toplamGun = sureyiGuneCevir(p.sure, p);
+      var kart = document.createElement('section');
+      kart.id = 'prTarihliTakvimKart';
+      kart.className = 'kart bolum pr-takvim-kart';
+
+      kart.innerHTML =
+        '<div class="pr-secici-baslik-satir">' +
+          '<div>' +
+            '<h2>📅 Başlangıç Tarihli Yazılı Geçiş Takvimi Oluşturucu</h2>' +
+            '<div class="alt-baslik">Başlangıç gününü ve isteğe bağlı mevcut/hedef mg dozlarını girin; hasta ve aileye yazılı verilebilecek tarihli basamak çizelgesi üretilir.</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pr-takvim-girdiler">' +
+          '<div><label for="prTakvimTarih">Geçiş başlangıç tarihi</label><input type="date" id="prTakvimTarih" value="' + bugunIso() + '"></div>' +
+          '<div><label for="prTakvimSüreGun">Planlanan toplam süre (gün)</label><input type="number" id="prTakvimSüreGun" min="1" max="120" step="1" value="' + toplamGun + '"></div>' +
+          '<div><label for="prTakvimDozA">' + esc(a.ad) + ' mevcut doz (mg, opsiyonel)</label><input type="number" id="prTakvimDozA" min="0" max="3000" step="0.5" placeholder="Örn. 20"></div>' +
+          '<div><label for="prTakvimDozB">' + esc(b.ad) + ' hedef doz (mg, opsiyonel)</label><input type="number" id="prTakvimDozB" min="0" max="3000" step="0.5" placeholder="Örn. 50"></div>' +
+        '</div>' +
+        '<div id="prTakvimTabloAlan"></div>' +
+        '<div class="pr-kopya-bar" style="margin-top:12px">' +
+          '<button type="button" class="pr-eylem-btn ana" id="prTakvimKopyaBtn">📋 Tarihli Takvimi Kopyala</button>' +
+          '<button type="button" class="pr-eylem-btn" id="prTakvimYazdirBtn">🖨️ Geçiş Takvimini Yazdır / PDF</button>' +
+          '<span class="kucuk" id="prTakvimDurum"></span>' +
+        '</div>';
+
+      // İlk bölüm kartından hemen sonrasına yerleştir
+      var ilkKart = sonuc.querySelector('section.kart');
+      if (ilkKart && ilkKart.nextSibling) sonuc.insertBefore(kart, ilkKart.nextSibling);
+      else sonuc.appendChild(kart);
+
+      function tabloUret() {
+        var tStr = (document.getElementById('prTakvimTarih') || {}).value || bugunIso();
+        var gunTop = Math.max(1, Math.min(180, parseInt((document.getElementById('prTakvimSüreGun') || {}).value, 10) || toplamGun));
+        var dozA = parseFloat((document.getElementById('prTakvimDozA') || {}).value);
+        var dozB = parseFloat((document.getElementById('prTakvimDozB') || {}).value);
+
+        // X noktalarını eğrilerden topla (0..100 yüzdelik zaman ekseni)
+        var xSet = [0, 25, 50, 75, 100];
+        if (gunTop <= 3) xSet = [0, 100];
+        else if (gunTop <= 7) xSet = [0, 50, 100];
+        (p.a || []).concat(p.b || []).forEach(function (pt) {
+          if (xSet.every(function (v) { return Math.abs(v - pt[0]) > 6; })) xSet.push(pt[0]);
+        });
+        xSet.sort(function (u, v) { return u - v; });
+
+        var satirlar = xSet.map(function (x, idx) {
+          var gunNo = Math.round((x / 100) * gunTop);
+          var yuzA = Math.round(egriDeger(p.a, x));
+          var yuzB = Math.round(egriDeger(p.b, x));
+          var metA = yuzA <= 0 ? 'Kesildi (0 mg)' : ('%' + yuzA + (isFinite(dozA) && dozA > 0 ? ' (~' + trSayi((dozA * yuzA) / 100, 1) + ' mg)' : ''));
+          var metB = yuzB <= 0 ? 'Henüz başlanmadı (0 mg)' : ('%' + yuzB + (isFinite(dozB) && dozB > 0 ? ' (~' + trSayi((dozB * yuzB) / 100, 1) + ' mg)' : ''));
+          return {
+            basamak: idx + 1,
+            gunNo: gunNo,
+            tarih: gunEkleFormat(tStr, gunNo),
+            eskiMetin: metA,
+            yeniMetin: metB
+          };
+        });
+
+        var tAlan = document.getElementById('prTakvimTabloAlan');
+        if (tAlan) {
+          tAlan.innerHTML =
+            '<div class="pr-takvim-yazdir-alan" id="prGecisYazdirAlan">' +
+              '<div class="pr-takvim-yazdir-baslik">' +
+                '<b>' + esc(a.ad) + ' → ' + esc(b.ad) + ' İlaç Geçiş Takvimi (' + esc(p.strateji.ad) + ')</b>' +
+                '<small>Önerilen şematik süre: ' + esc(p.sure) + ' · Hekiminizin klinik değerlendirmesine göre basamak hızları uyarlanabilir.</small>' +
+              '</div>' +
+              '<div class="matris-sar"><table class="matris pr-takvim-tablo" style="min-width:0">' +
+                '<thead><tr><th style="text-align:left">Tarih / Gün</th><th style="text-align:left">Eski ilaç: ' + esc(a.ad) + '</th><th style="text-align:left">Yeni ilaç: ' + esc(b.ad) + '</th></tr></thead>' +
+                '<tbody>' +
+                  satirlar.map(function (st) {
+                    return '<tr>' +
+                      '<td style="text-align:left"><b>' + esc(st.tarih) + '</b> <span class="kucuk">(' + (st.gunNo + 1) + '. gün)</span></td>' +
+                      '<td style="text-align:left">' + esc(st.eskiMetin) + '</td>' +
+                      '<td style="text-align:left;font-weight:600">' + esc(st.yeniMetin) + '</td>' +
+                    '</tr>';
+                  }).join('') +
+                '</tbody>' +
+              '</table></div>' +
+              '<div class="pr-takvim-adim-ozet"><b>Klinik basamaklar:</b> ' + p.adim.map(function (ad, i) { return (i + 1) + ') ' + esc(ad); }).join(' · ') + '</div>' +
+            '</div>';
+        }
+        return satirlar;
+      }
+
+      tabloUret();
+      ['prTakvimTarih', 'prTakvimSüreGun', 'prTakvimDozA', 'prTakvimDozB'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) { el.oninput = tabloUret; el.onchange = tabloUret; }
+      });
+
+      var kBtn = document.getElementById('prTakvimKopyaBtn');
+      if (kBtn) kBtn.onclick = function () {
+        var satirlar = tabloUret();
+        var metin = a.ad + ' → ' + b.ad + ' Geçiş Takvimi (' + p.strateji.ad + ' · ' + p.sure + ')\n' +
+          satirlar.map(function (s) {
+            return '• ' + s.tarih + ' (' + (s.gunNo + 1) + '. gün): ' + a.ad + ' ' + s.eskiMetin + ' | ' + b.ad + ' ' + s.yeniMetin;
+          }).join('\n') +
+          '\n\nAdımlar:\n' + p.adim.map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n');
+        kopyalaMetin(metin, document.getElementById('prTakvimDurum'), '✓ Tarihli geçiş takvimi panoya kopyalandı.');
+      };
+      var yBtn = document.getElementById('prTakvimYazdirBtn');
+      if (yBtn) yBtn.onclick = function () {
+        document.body.classList.add('pr-takvim-yazdir-modu');
+        window.print();
+        setTimeout(function () { document.body.classList.remove('pr-takvim-yazdir-modu'); }, 400);
+      };
+    }
+
+    takvimEkle();
+    if (!sonuc._prTakvimObs) {
+      sonuc._prTakvimObs = new MutationObserver(function (muts) {
+        var disDegisim = muts.some(function (m) {
+          return Array.prototype.some.call(m.addedNodes, function (n) { return n.id !== 'prTarihliTakvimKart'; });
+        });
+        if (disDegisim) setTimeout(takvimEkle, 0);
+      });
+      sonuc._prTakvimObs.observe(sonuc, { childList: true });
+    }
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     4B. POLİKLİNİK GÜVENLİK HESAPLAYICILARI (#/izlem: QTc, Klozapin MNS, %Kilo)
+     ═════════════════════════════════════════════════════════════════════════ */
+  function izlemHesaplayicilariEkle() {
+    if (document.getElementById('prIzlemHesapKart')) return;
+    var icerik = document.getElementById('icerik');
+    if (!icerik) return;
+    var kartlar = icerik.querySelectorAll('section.kart.bolum');
+    var hedefKart = kartlar[1] || kartlar[0];
+    if (!hedefKart) return;
+
+    var sec = document.createElement('section');
+    sec.id = 'prIzlemHesapKart';
+    sec.className = 'kart bolum pr-izlem-hesap-kart';
+    sec.innerHTML =
+      '<h2>🧮 Poliklinik Güvenlik Hesaplayıcıları (EKG QTc · Klozapin MNS · %Kilo Değişimi)</h2>' +
+      '<div class="alt-baslik">İzlem çizelgesindeki eşik değerleri hasta başı ölçümlerle anında karşılaştırın ve poliklinik notuna kopyalayın.</div>' +
+      '<div class="pr-izlem-hesap-izgara">' +
+
+        /* 1. QTc Bazett + Fridericia */
+        '<div class="pr-ih-kutu">' +
+          '<h3>💓 EKG QTc Hesaplayıcı (Bazett & Fridericia)</h3>' +
+          '<p class="kucuk">Çocuk-ergenlerde ve taşikardide (KH > 90/dk) Bazett (QTcB) olduğundan yüksek ölçer; <b>Fridericia (QTcF)</b> daha güvenilirdir.</p>' +
+          '<div class="pr-ih-alanlar">' +
+            '<div><label for="prQtMs">QT aralığı (ms)</label><input type="number" id="prQtMs" min="200" max="700" step="1" value="380"></div>' +
+            '<div><label for="prKhAtim">Kalp hızı (atım/dk)</label><input type="number" id="prKhAtim" min="35" max="200" step="1" value="84"></div>' +
+            '<div><label for="prBazalQtc">Bazal QTc (ms, opsiyonel)</label><input type="number" id="prBazalQtc" min="250" max="650" step="1" placeholder="Örn. 410"></div>' +
+          '</div>' +
+          '<div id="prQtcSonuc" class="pr-ih-sonuc"></div>' +
+          '<button type="button" class="pr-eylem-btn kucuk-btn" id="prQtcKopya">📋 EKG Notunu Kopyala</button>' +
+        '</div>' +
+
+        /* 2. Klozapin MNS / ANC */
+        '<div class="pr-ih-kutu">' +
+          '<h3>🩸 Klozapin Mutlak Nötrofil Sayısı (MNS / ANC)</h3>' +
+          '<p class="kucuk">MNS = Lökosit (/mm³) × Nötrofil (%) ÷ 100 · Klozapin güvenlik eşikleriyle anlık karşılaştırma.</p>' +
+          '<div class="pr-ih-alanlar iki">' +
+            '<div><label for="prWbc">Lökosit — WBC (/mm³)</label><input type="number" id="prWbc" min="500" max="40000" step="100" value="6200"></div>' +
+            '<div><label for="prNotroYuzde">Nötrofil oranı (%)</label><input type="number" id="prNotroYuzde" min="1" max="99" step="0.5" value="55"></div>' +
+          '</div>' +
+          '<div id="prAncSonuc" class="pr-ih-sonuc"></div>' +
+          '<button type="button" class="pr-eylem-btn kucuk-btn" id="prAncKopya">📋 Hemogram Notunu Kopyala</button>' +
+        '</div>' +
+
+        /* 3. Antipsikotik %Kilo Değişimi */
+        '<div class="pr-ih-kutu">' +
+          '<h3>⚖️ Tedavi İzleminde %Kilo Değişimi</h3>' +
+          '<p class="kucuk">Klinik müdahale eşiği: Çocuk-ergende başlangıca göre <b>≥ %7</b>, erişkinde <b>≥ %5</b> kilo artışı.</p>' +
+          '<div class="pr-ih-alanlar iki">' +
+            '<div><label for="prBazalKilo">Başlangıç kilo (kg)</label><input type="number" id="prBazalKilo" min="8" max="220" step="0.1" value="42"></div>' +
+            '<div><label for="prGuncelKilo">Güncel kilo (kg)</label><input type="number" id="prGuncelKilo" min="8" max="220" step="0.1" value="44.5"></div>' +
+          '</div>' +
+          '<div id="prKiloDegSonuc" class="pr-ih-sonuc"></div>' +
+          '<button type="button" class="pr-eylem-btn kucuk-btn" id="prKiloDegKopya">📋 İzlem Notunu Kopyala</button>' +
+        '</div>' +
+
+      '</div>' +
+      '<span class="kucuk" id="prIzlemHesapDurum" style="display:block;margin-top:8px"></span>';
+
+    hedefKart.parentNode.insertBefore(sec, hedefKart);
+
+    function qtcHesapla() {
+      var qt = parseFloat(document.getElementById('prQtMs').value) || 0;
+      var kh = parseFloat(document.getElementById('prKhAtim').value) || 0;
+      var baz = parseFloat(document.getElementById('prBazalQtc').value);
+      var el = document.getElementById('prQtcSonuc');
+      if (!qt || !kh || kh <= 0) return null;
+      var rr = 60 / kh;
+      var qtcb = Math.round(qt / Math.sqrt(rr));
+      var qtcf = Math.round(qt / Math.cbrt(rr));
+      var referans = kh > 90 ? qtcf : qtcb;
+      var delta = isFinite(baz) && baz > 0 ? (referans - baz) : null;
+
+      var durumSinif = 'iyi', mesaj = 'Normal aralık (< 450 ms)';
+      if (referans > 500 || (delta != null && delta >= 60)) {
+        durumSinif = 'kritik';
+        mesaj = 'KRİTİK EŞİK (> 500 ms veya ΔQTc ≥ +60 ms): İlacı azaltın/kesin, elektrolit bakın, kardiyoloji konsültasyonu.';
+      } else if (referans >= 450) {
+        durumSinif = 'uyari';
+        mesaj = 'Sınırda uzama (450–500 ms): K/Mg kontrolü, ek QT uzatan ilaçları gözden geçirin, EKG tekrarı.';
+      }
+      el.className = 'pr-ih-sonuc ' + durumSinif;
+      el.innerHTML =
+        '<div class="pr-ih-rakamlar">' +
+          '<span>QTcB (Bazett): <b>' + qtcb + ' ms</b></span>' +
+          '<span>QTcF (Fridericia): <b>' + qtcf + ' ms</b>' + (kh > 90 ? ' <em>(KH>90 önerilen)</em>' : '') + '</span>' +
+          (delta != null ? '<span>ΔQTc: <b>' + (delta >= 0 ? '+' : '') + Math.round(delta) + ' ms</b></span>' : '') +
+        '</div>' +
+        '<small>' + esc(mesaj) + '</small>';
+      return 'EKG: KH ' + kh + '/dk, QT ' + qt + ' ms → QTcB ' + qtcb + ' ms, QTcF ' + qtcf + ' ms' + (delta != null ? ' (ΔQTc ' + (delta >= 0 ? '+' : '') + Math.round(delta) + ' ms)' : '') + '. ' + mesaj;
+    }
+
+    function ancHesapla() {
+      var wbc = parseFloat(document.getElementById('prWbc').value) || 0;
+      var ny = parseFloat(document.getElementById('prNotroYuzde').value) || 0;
+      var el = document.getElementById('prAncSonuc');
+      var mns = Math.round((wbc * ny) / 100);
+      var durumSinif = 'iyi', mesaj = 'Yeşil bölge (MNS ≥ 2000/mm³ ve WBC ≥ 3500/mm³): Standart izlem takvimine devam edilebilir.';
+      if (mns < 1500 || wbc < 3000) {
+        durumSinif = 'kritik';
+        mesaj = 'KIRMIZI ALARM (MNS < 1500/mm³ veya WBC < 3000/mm³): Klozapini DERHAL KESİN, günlük hemogram ve hematoloji konsültasyonu!';
+      } else if (mns < 2000 || wbc < 3500) {
+        durumSinif = 'uyari';
+        mesaj = 'SARI UYARI (MNS 1500–1999/mm³): Düzelene dek haftada 2 kez hemogram ve enfeksiyon bulguları açısından yakın izlem.';
+      }
+      el.className = 'pr-ih-sonuc ' + durumSinif;
+      el.innerHTML = '<div class="pr-ih-rakamlar"><span>Mutlak Nötrofil (MNS): <b>' + mns + ' /mm³</b></span><span>Lökosit: <b>' + Math.round(wbc) + ' /mm³</b></span></div><small>' + esc(mesaj) + '</small>';
+      return 'Klozapin hemogram izlemi: WBC ' + Math.round(wbc) + '/mm³, Nötrofil %' + trSayi(ny, 1) + ' → MNS (ANC) ' + mns + '/mm³. ' + mesaj;
+    }
+
+    function kiloDegHesapla() {
+      var b = parseFloat(document.getElementById('prBazalKilo').value) || 0;
+      var g = parseFloat(document.getElementById('prGuncelKilo').value) || 0;
+      var el = document.getElementById('prKiloDegSonuc');
+      if (b <= 0) return null;
+      var fark = g - b;
+      var yuzde = (fark / b) * 100;
+      var eriskin = aktifKitle() === 'eri';
+      var esik = eriskin ? 5 : 7;
+      var asildi = yuzde >= esik;
+      el.className = 'pr-ih-sonuc ' + (asildi ? 'uyari' : 'iyi');
+      el.innerHTML =
+        '<div class="pr-ih-rakamlar">' +
+          '<span>Fark: <b>' + (fark >= 0 ? '+' : '') + trSayi(fark, 1) + ' kg</b></span>' +
+          '<span>Yüzde değişim: <b>' + (yuzde >= 0 ? '+' : '') + trSayi(yuzde, 1) + '%</b></span>' +
+        '</div>' +
+        '<small>' + (asildi
+          ? ('⚠️ ' + (eriskin ? 'Erişkin ≥ %5' : 'Çocuk-ergen ≥ %7') + ' eşiği aşıldı: Beslenme/hareket müdahalesi, metabolik tetkik, düşük riskli ilaca geçiş veya metformin değerlendirin.')
+          : ('Eşik altında (' + (eriskin ? '< %5' : '< %7') + '): Rutin tartı/boy ve metabolik izleme devam edin.')) + '</small>';
+      return 'Kilo izlemi: Başlangıç ' + trSayi(b, 1) + ' kg → Güncel ' + trSayi(g, 1) + ' kg (' + (fark >= 0 ? '+' : '') + trSayi(fark, 1) + ' kg, ' + (yuzde >= 0 ? '+' : '') + trSayi(yuzde, 1) + '%).';
+    }
+
+    qtcHesapla(); ancHesapla(); kiloDegHesapla();
+    ['prQtMs', 'prKhAtim', 'prBazalQtc'].forEach(function (i) { document.getElementById(i).oninput = qtcHesapla; });
+    ['prWbc', 'prNotroYuzde'].forEach(function (i) { document.getElementById(i).oninput = ancHesapla; });
+    ['prBazalKilo', 'prGuncelKilo'].forEach(function (i) { document.getElementById(i).oninput = kiloDegHesapla; });
+
+    var dEl = document.getElementById('prIzlemHesapDurum');
+    document.getElementById('prQtcKopya').onclick = function () { var m = qtcHesapla(); if (m) kopyalaMetin(m, dEl, '✓ EKG QTc notu panoya kopyalandı.'); };
+    document.getElementById('prAncKopya').onclick = function () { var m = ancHesapla(); if (m) kopyalaMetin(m, dEl, '✓ Klozapin MNS notu panoya kopyalandı.'); };
+    document.getElementById('prKiloDegKopya').onclick = function () { var m = kiloDegHesapla(); if (m) kopyalaMetin(m, dEl, '✓ Kilo izlem notu panoya kopyalandı.'); };
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     4C. ONAY YAŞLARI SAYFASI: REÇETE TÜRÜ VE TİTCK EK İZLEM SÜZGEÇLERİ (#/onay)
+     ═════════════════════════════════════════════════════════════════════════ */
+  function onayRegulasyonZenginlestir() {
+    var onayAlan = document.getElementById('onayAlan');
+    var kaynakSec = document.getElementById('onayKaynak');
+    if (!onayAlan || !kaynakSec || document.getElementById('prOnayRegBar')) return;
+
+    var aktifFiltre = 'hepsi';
+    var bar = document.createElement('div');
+    bar.id = 'prOnayRegBar';
+    bar.className = 'pr-onay-reg-bar';
+    bar.innerHTML =
+      '<span class="kucuk" style="font-weight:600">Ruhsat ve reçete süzgeci:</span>' +
+      [
+        ['hepsi', 'Tümü'],
+        ['kirmizi', '🔴 Kırmızı Reçete'],
+        ['yesil', '🟢 Yeşil Reçete'],
+        ['ekizlem', '▼ TİTCK Ek İzlem'],
+        ['fark', '⚖ FDA ≠ Türkiye KÜB Farkı']
+      ].map(function (x) {
+        return '<button type="button" class="cip' + (x[0] === 'hepsi' ? ' aktif' : '') + '" data-reg="' + x[0] + '">' + esc(x[1]) + '</button>';
+      }).join('');
+
+    kaynakSec.parentNode.insertBefore(bar, kaynakSec.nextSibling);
+
+    function uygula() {
+      var kartlar = onayAlan.querySelectorAll('.onay-ilac');
+      Array.prototype.forEach.call(kartlar, function (k) {
+        var a = k.querySelector('a.onay-bas');
+        var id = a ? (a.getAttribute('href') || '').replace(/^#\/ilac\//, '') : '';
+        var il = ilacBul(id);
+        if (!il || aktifFiltre === 'hepsi') { k.hidden = false; return; }
+        var rec = (window.RECETE || {})[id] || {};
+        var ekIz = (window.EK_IZLEM || {})[id];
+        var kub = (window.TR_KUB || {})[id] || {};
+        var fdaVar = il.onay && il.onay.length > 0;
+        var trVar = kub.pediatrik && kub.pediatrik.length > 0;
+        var goster = true;
+        if (aktifFiltre === 'kirmizi') goster = rec.tur === 'kirmizi';
+        else if (aktifFiltre === 'yesil') goster = rec.tur === 'yesil';
+        else if (aktifFiltre === 'ekizlem') goster = !!ekIz;
+        else if (aktifFiltre === 'fark') goster = (fdaVar !== trVar) || !!(kub.fark && kub.fark.ped && kub.fark.ped.length);
+        k.hidden = !goster;
+      });
+    }
+
+    bar.onclick = function (e) {
+      var b = e.target.closest && e.target.closest('[data-reg]');
+      if (!b) return;
+      aktifFiltre = b.dataset.reg;
+      Array.prototype.forEach.call(bar.querySelectorAll('.cip'), function (c) { c.classList.toggle('aktif', c === b); });
+      uygula();
+    };
+
+    if (!onayAlan._prRegObs) {
+      onayAlan._prRegObs = new MutationObserver(function () { uygula(); });
+      onayAlan._prRegObs.observe(onayAlan, { childList: true });
+    }
+  }
+
+  /* ─────────────────────────────────────────────────────────────────────────
+     YAŞAM DÖNGÜSÜ KANCASI (pr:render & #yasSekme)
+     ───────────────────────────────────────────────────────────────────────── */
+  function calistir(detail) {
+    var sayfa = detail && detail.sayfa;
+    var id = detail && detail.id;
+    if (sayfa === 'ilaclar' && location.hash.indexOf('#/ilac/') !== 0) {
+      anaSayfaSeciciSeridiEkle();
+    }
+    if (location.hash.indexOf('#/ilac/') === 0 && id) {
+      ilacHesaplayiciEkle(id);
+      ilacFarmakokinetikEkle(id);
+    }
+    if (sayfa === 'degisim') {
+      tarihliGecisTakvimiBagla();
+    }
+    if (sayfa === 'izlem') {
+      izlemHesaplayicilariEkle();
+    }
+    if (sayfa === 'onay') {
+      onayRegulasyonZenginlestir();
+    }
+  }
+
+  window.PR_ARACLAR = {
+    sayfaSecici: sayfaSecici,
+    KILO_KURALLARI: KILO_KURALLARI,
+    SIVI_FORMLAR: SIVI_FORMLAR,
+    pkSvgCiz: pkSvgCiz
+  };
+
+  window.addEventListener('pr:render', function (e) { calistir(e.detail || {}); });
+  window.addEventListener('pr:kars', function () {
+    if (location.hash.indexOf('#/secici') === 0) seciciSonuclariCiz();
+  });
+
+  // İlk yükleme (app.js zaten pr:render tetiklemişse yakala)
+  var p0 = location.hash.replace(/^#\/?/, '').split('/');
+  if (document.getElementById('icerik') && document.getElementById('icerik').children.length) {
+    calistir({ sayfa: p0[0] || 'ilaclar', id: p0[1] || '' });
+  }
+})();
