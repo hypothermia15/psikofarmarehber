@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'psikofarmarehber-v41';
+const CACHE = 'psikofarmarehber-v42';
 const CORE = [
   './',
   './index.html',
@@ -17,7 +17,7 @@ const CORE = [
   './css/tasarim-bauhaus.css?v=37',
   './css/tasarim-isvicre.css?v=37',
   './css/tasarim-farmakope.css?v=37',
-  './css/ek-klinik.css?v=41',
+  './css/ek-klinik.css?v=42',
   './js/onyukleme.js?v=37',
   './js/veri-temel.js?v=37',
   './js/veri-antidepresan.js?v=37',
@@ -31,9 +31,9 @@ const CORE = [
   './js/veri-turkiye.js?v=37',
   './js/grafik.js?v=37',
   './js/degisim.js?v=37',
-  './js/ek-klinik.js?v=41',
-  './js/ek-klinik-araclar.js?v=41',
-  './js/app.js?v=41'
+  './js/ek-klinik.js?v=42',
+  './js/ek-klinik-araclar.js?v=42',
+  './js/app.js?v=42'
 ];
 
 self.addEventListener('install', event => {

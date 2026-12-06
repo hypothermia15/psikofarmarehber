@@ -1066,8 +1066,9 @@
     var sx = sol + (sKat / maksKat) * icW;
     var sy = ust + (1 - sYuzde / 100) * icH;
 
-    // 5×t1/2 dikey kılavuz çizgisi
+    // 5×t1/2 dikey kılavuz çizgisi (etiketi eğrinin boş bıraktığı yarıya yerleştir)
     var x5 = sol + (5 / maksKat) * icW;
+    var etY5 = mod === 'arinma' ? (ust + 13) : (ust + icH - 8);
 
     var izgaralar = [0, 25, 50, 75, 100].map(function (yv) {
       var gy = ust + (1 - yv / 100) * icH;
@@ -1087,7 +1088,7 @@
     return '<svg class="pr-pk-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Birinci derece farmakokinetik eğri">' +
       izgaralar +
       '<line x1="' + x5.toFixed(1) + '" y1="' + ust + '" x2="' + x5.toFixed(1) + '" y2="' + (ust + icH) + '" stroke="var(--vurgu)" stroke-width="1.3" stroke-dasharray="4 3"/>' +
-      '<text x="' + (x5 - 4).toFixed(1) + '" y="' + (ust + 11) + '" text-anchor="end" font-size="10" font-weight="700" fill="var(--vurgu)">' + (mod === 'arinma' ? '%97 arınma (5×t½)' : '%97 kararlı durum (5×t½)') + '</text>' +
+      '<text x="' + (x5 - 5).toFixed(1) + '" y="' + etY5.toFixed(1) + '" text-anchor="end" font-size="10" font-weight="700" fill="var(--vurgu)">' + (mod === 'arinma' ? '%97 arınma (5×t½)' : '%97 kararlı durum (5×t½)') + '</text>' +
       '<polygon points="' + alanNoktalar + '" fill="' + renk + '" fill-opacity="0.13"/>' +
       '<polyline points="' + noktalar.join(' ') + '" fill="none" stroke="' + renk + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<line x1="' + sx.toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + sx.toFixed(1) + '" y2="' + (ust + icH) + '" stroke="var(--murekkep)" stroke-width="1.2" stroke-dasharray="2 2"/>' +
@@ -1187,18 +1188,80 @@
     if (p && p.tur === 'dogrudan') return 1;
     return 14;
   }
-  function egriDeger(noktalar, x) {
+  function basamakEgrisiDeger(noktalar, gun) {
     if (!noktalar || !noktalar.length) return 0;
-    if (x <= noktalar[0][0]) return noktalar[0][1];
-    for (var i = 1; i < noktalar.length; i++) {
-      var x0 = noktalar[i - 1][0], y0 = noktalar[i - 1][1];
-      var x1 = noktalar[i][0], y1 = noktalar[i][1];
-      if (x <= x1) {
-        if (Math.abs(x1 - x0) < 0.0001) return y1;
-        return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
-      }
+    var son = noktalar[0][1];
+    for (var i = 0; i < noktalar.length; i++) {
+      if (noktalar[i][0] <= gun + 0.001) son = noktalar[i][1];
+      else break;
     }
-    return noktalar[noktalar.length - 1][1];
+    return son;
+  }
+
+  function gecisTakvimSatirlariUret(p, baslangicTarihIso, secilenToplamGun, dozA, dozB) {
+    var egriA = p.egriA || [];
+    var egriB = p.egriB || [];
+    var tum = egriA.concat(egriB);
+    // degisim.js egrileri t0=7. günde değişimi başlatır ([0..7] mevcut bazal şerittir)
+    var pozitifGunler = tum.map(function (pt) { return pt[0]; }).filter(function (g) { return g > 0; });
+    var kayma = pozitifGunler.length ? Math.min.apply(null, pozitifGunler) : 0;
+    var hamSon = tum.length ? Math.max.apply(null, tum.map(function (pt) { return pt[0]; })) : (kayma + 14);
+    var bazSure = Math.max(1, hamSon - kayma);
+    var hedefSure = (isFinite(secilenToplamGun) && secilenToplamGun > 0) ? secilenToplamGun : bazSure;
+    var olcek = bazSure > 0 ? (hedefSure / bazSure) : 1;
+
+    var hamNoktalar = [];
+    tum.forEach(function (pt) {
+      if (pt[0] < kayma) return;
+      if (hamNoktalar.indexOf(pt[0]) < 0) hamNoktalar.push(pt[0]);
+    });
+    if (p.bosluk && p.bosluk.length === 2) {
+      [p.bosluk[0], p.bosluk[1]].forEach(function (bg) {
+        if (bg >= kayma && hamNoktalar.indexOf(bg) < 0) hamNoktalar.push(bg);
+      });
+    }
+    if (!hamNoktalar.length) hamNoktalar = [kayma];
+    hamNoktalar.sort(function (u, v) { return u - v; });
+
+    var satirlar = [
+      {
+        basamak: 0,
+        gunNo: -1,
+        etiketGun: 'Geçiş öncesi (mevcut)',
+        tarih: 'Mevcut tedavi',
+        yuzA: 100,
+        yuzB: 0,
+        eskiMetin: '%100' + (isFinite(dozA) && dozA > 0 ? ' (' + trSayi(dozA, 1) + ' mg)' : ' (mevcut tam doz)'),
+        yeniMetin: '0 mg (henüz başlanmadı)'
+      }
+    ];
+
+    hamNoktalar.forEach(function (hamG, idx) {
+      var takvimGun = Math.round((hamG - kayma) * olcek);
+      var yuzA = Math.round(basamakEgrisiDeger(egriA, hamG));
+      var yuzB = Math.round(basamakEgrisiDeger(egriB, hamG));
+      var arinmada = p.bosluk && hamG >= p.bosluk[0] && hamG < p.bosluk[1] && yuzA === 0 && yuzB === 0;
+
+      var metA = yuzA <= 0
+        ? 'Kesildi (0 mg)'
+        : ('%' + yuzA + (isFinite(dozA) && dozA > 0 ? ' (~' + trSayi((dozA * yuzA) / 100, 1) + ' mg)' : ''));
+      var metB = yuzB <= 0
+        ? (arinmada ? 'İlaçsız arınma aralığı (0 mg)' : 'Henüz başlanmadı (0 mg)')
+        : ('%' + yuzB + (isFinite(dozB) && dozB > 0 ? ' (~' + trSayi((dozB * yuzB) / 100, 1) + ' mg)' : ''));
+
+      satirlar.push({
+        basamak: idx + 1,
+        gunNo: takvimGun,
+        etiketGun: (takvimGun + 1) + '. gün',
+        tarih: gunEkleFormat(baslangicTarihIso, takvimGun),
+        yuzA: yuzA,
+        yuzB: yuzB,
+        eskiMetin: metA,
+        yeniMetin: metB
+      });
+    });
+
+    return { satirlar: satirlar, bazSure: bazSure };
   }
 
   function tarihliGecisTakvimiBagla() {
@@ -1216,7 +1279,8 @@
       var p = window.Degisim.planla(a, b, kitle);
       if (!p) return;
 
-      var toplamGun = sureyiGuneCevir(p.sure, p);
+      var onizleme = gecisTakvimSatirlariUret(p, bugunIso(), null, NaN, NaN);
+      var toplamGun = onizleme.bazSure || sureyiGuneCevir(p.sure, p);
       var kart = document.createElement('section');
       kart.id = 'prTarihliTakvimKart';
       kart.className = 'kart bolum pr-takvim-kart';
@@ -1230,7 +1294,7 @@
         '</div>' +
         '<div class="pr-takvim-girdiler">' +
           '<div><label for="prTakvimTarih">Geçiş başlangıç tarihi</label><input type="date" id="prTakvimTarih" value="' + bugunIso() + '"></div>' +
-          '<div><label for="prTakvimSüreGun">Planlanan toplam süre (gün)</label><input type="number" id="prTakvimSüreGun" min="1" max="120" step="1" value="' + toplamGun + '"></div>' +
+          '<div><label for="prTakvimSüreGun">Planlanan geçiş süresi (gün)</label><input type="number" id="prTakvimSüreGun" min="1" max="120" step="1" value="' + toplamGun + '"></div>' +
           '<div><label for="prTakvimDozA">' + esc(a.ad) + ' mevcut doz (mg, opsiyonel)</label><input type="number" id="prTakvimDozA" min="0" max="3000" step="0.5" placeholder="Örn. 20"></div>' +
           '<div><label for="prTakvimDozB">' + esc(b.ad) + ' hedef doz (mg, opsiyonel)</label><input type="number" id="prTakvimDozB" min="0" max="3000" step="0.5" placeholder="Örn. 50"></div>' +
         '</div>' +
@@ -1252,29 +1316,8 @@
         var dozA = parseFloat((document.getElementById('prTakvimDozA') || {}).value);
         var dozB = parseFloat((document.getElementById('prTakvimDozB') || {}).value);
 
-        // X noktalarını eğrilerden topla (0..100 yüzdelik zaman ekseni)
-        var xSet = [0, 25, 50, 75, 100];
-        if (gunTop <= 3) xSet = [0, 100];
-        else if (gunTop <= 7) xSet = [0, 50, 100];
-        (p.a || []).concat(p.b || []).forEach(function (pt) {
-          if (xSet.every(function (v) { return Math.abs(v - pt[0]) > 6; })) xSet.push(pt[0]);
-        });
-        xSet.sort(function (u, v) { return u - v; });
-
-        var satirlar = xSet.map(function (x, idx) {
-          var gunNo = Math.round((x / 100) * gunTop);
-          var yuzA = Math.round(egriDeger(p.a, x));
-          var yuzB = Math.round(egriDeger(p.b, x));
-          var metA = yuzA <= 0 ? 'Kesildi (0 mg)' : ('%' + yuzA + (isFinite(dozA) && dozA > 0 ? ' (~' + trSayi((dozA * yuzA) / 100, 1) + ' mg)' : ''));
-          var metB = yuzB <= 0 ? 'Henüz başlanmadı (0 mg)' : ('%' + yuzB + (isFinite(dozB) && dozB > 0 ? ' (~' + trSayi((dozB * yuzB) / 100, 1) + ' mg)' : ''));
-          return {
-            basamak: idx + 1,
-            gunNo: gunNo,
-            tarih: gunEkleFormat(tStr, gunNo),
-            eskiMetin: metA,
-            yeniMetin: metB
-          };
-        });
+        var sonucTakvim = gecisTakvimSatirlariUret(p, tStr, gunTop, dozA, dozB);
+        var satirlar = sonucTakvim.satirlar;
 
         var tAlan = document.getElementById('prTakvimTabloAlan');
         if (tAlan) {
@@ -1282,14 +1325,14 @@
             '<div class="pr-takvim-yazdir-alan" id="prGecisYazdirAlan">' +
               '<div class="pr-takvim-yazdir-baslik">' +
                 '<b>' + esc(a.ad) + ' → ' + esc(b.ad) + ' İlaç Geçiş Takvimi (' + esc(p.strateji.ad) + ')</b>' +
-                '<small>Önerilen şematik süre: ' + esc(p.sure) + ' · Hekiminizin klinik değerlendirmesine göre basamak hızları uyarlanabilir.</small>' +
+                '<small>Önerilen şematik süre: ' + esc(p.sure) + ' · Hekiminizin klinik değerlendirmesine göre basamak hızları ve tablet bölme adımları uyarlanır.</small>' +
               '</div>' +
               '<div class="matris-sar"><table class="matris pr-takvim-tablo" style="min-width:0">' +
-                '<thead><tr><th style="text-align:left">Tarih / Gün</th><th style="text-align:left">Eski ilaç: ' + esc(a.ad) + '</th><th style="text-align:left">Yeni ilaç: ' + esc(b.ad) + '</th></tr></thead>' +
+                '<thead><tr><th style="text-align:left">Tarih / Basamak</th><th style="text-align:left">Eski ilaç: ' + esc(a.ad) + '</th><th style="text-align:left">Yeni ilaç: ' + esc(b.ad) + '</th></tr></thead>' +
                 '<tbody>' +
                   satirlar.map(function (st) {
                     return '<tr>' +
-                      '<td style="text-align:left"><b>' + esc(st.tarih) + '</b> <span class="kucuk">(' + (st.gunNo + 1) + '. gün)</span></td>' +
+                      '<td style="text-align:left"><b>' + esc(st.tarih) + '</b> <span class="kucuk">(' + esc(st.etiketGun) + ')</span></td>' +
                       '<td style="text-align:left">' + esc(st.eskiMetin) + '</td>' +
                       '<td style="text-align:left;font-weight:600">' + esc(st.yeniMetin) + '</td>' +
                     '</tr>';
@@ -1313,7 +1356,7 @@
         var satirlar = tabloUret();
         var metin = a.ad + ' → ' + b.ad + ' Geçiş Takvimi (' + p.strateji.ad + ' · ' + p.sure + ')\n' +
           satirlar.map(function (s) {
-            return '• ' + s.tarih + ' (' + (s.gunNo + 1) + '. gün): ' + a.ad + ' ' + s.eskiMetin + ' | ' + b.ad + ' ' + s.yeniMetin;
+            return '• ' + s.tarih + ' (' + s.etiketGun + '): ' + a.ad + ' ' + s.eskiMetin + ' | ' + b.ad + ' ' + s.yeniMetin;
           }).join('\n') +
           '\n\nAdımlar:\n' + p.adim.map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n');
         kopyalaMetin(metin, document.getElementById('prTakvimDurum'), '✓ Tarihli geçiş takvimi panoya kopyalandı.');
@@ -1570,7 +1613,8 @@
     sayfaSecici: sayfaSecici,
     KILO_KURALLARI: KILO_KURALLARI,
     SIVI_FORMLAR: SIVI_FORMLAR,
-    pkSvgCiz: pkSvgCiz
+    pkSvgCiz: pkSvgCiz,
+    gecisTakvimSatirlariUret: gecisTakvimSatirlariUret
   };
 
   window.addEventListener('pr:render', function (e) { calistir(e.detail || {}); });
