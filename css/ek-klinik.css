@@ -1167,7 +1167,7 @@ nav.yol a.aktif-bolum .no { background: var(--vurgu); color: #fff; }
 
 /* 15. Sade Apple Tarzı Giriş Ekranı (#/) & Yalın İlaç Katalogu (#/ilaclar) (v49) */
 .pr-giris-sar {
-  max-width: 860px; margin: 28px auto 16px; display: grid; gap: 30px;
+  max-width: 920px; margin: 28px auto 16px; display: grid; gap: 30px;
 }
 .pr-giris-baslik {
   display: grid; gap: 5px;
@@ -1229,7 +1229,7 @@ nav.yol a.aktif-bolum .no { background: var(--vurgu); color: #fff; }
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
 }
 .pr-giris-arac-kart {
-  padding: 13px 15px; border-radius: 14px; display: flex; align-items: center; gap: 11px;
+  padding: 13px 13px; border-radius: 14px; display: flex; align-items: center; gap: 9px;
   color: var(--murekkep); text-decoration: none;
   border: 1px solid color-mix(in srgb, var(--cizgi) 85%, transparent);
   box-shadow: 0 1px 2px rgba(24, 18, 10, 0.03);
@@ -1241,12 +1241,12 @@ nav.yol a.aktif-bolum .no { background: var(--vurgu); color: #fff; }
   box-shadow: 0 3px 12px rgba(24, 18, 10, 0.06);
 }
 .pr-gak-ikon {
-  width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none;
+  width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none;
   background: var(--yuzey-2); color: var(--vurgu);
 }
 .pr-gak-metin { display: grid; gap: 1px; min-width: 0; flex: 1 1 auto; }
 .pr-gak-metin b {
-  font-size: 13.8px; font-weight: 620; letter-spacing: -0.01em; line-height: 1.25;
+  font-size: 13.3px; font-weight: 620; letter-spacing: -0.012em; line-height: 1.25;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .pr-gak-metin small { font-size: 12px; color: var(--soluk); line-height: 1.25; }
