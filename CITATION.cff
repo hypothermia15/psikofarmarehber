@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+type: software
+message: "Bu etkileşimli karar destek ve eğitim rehberini akademik çalışmalarınızda veya eğitimde kullanırsanız lütfen aşağıdaki gibi atıf yapın."
+title: "Psikofarmakoloji Rehberi — Çocuk-Ergen ve Erişkin Klinik Karar Destek ile Asistan Köşe Taşı Çalışmalar Uyarlaması"
+authors:
+  - alias: "lipsumation"
+    name: "lipsumation"
+  - family-names: "Usta"
+    given-names: "Miraç Barış"
+    affiliation: "Ondokuz Mayıs University, Faculty of Medicine, Department of Child and Adolescent Psychiatry"
+    orcid: "https://orcid.org/0000-0002-1573-3165"
+license: "CC-BY-NC-SA-4.0"
+version: "v47"
+date-released: 2026-12-07
+url: "https://hypothermia15.github.io/psikofarmarehber/"
+repository-code: "https://github.com/hypothermia15/psikofarmarehber"
+abstract: "71 psikiyatrik ilaç ve 8 uzun etkili depo antipsikotik için çocuk-ergen ve erişkin karar destek rehberi. Uyarlamada Klinik İlaç Seçici, pediatrik mg/kg ve oral sıvı/damla hesaplayıcı, 5×t½ kararlı durum/arınma farmakokinetik simülatörü, kümülatif polifarmasi yükü denetçisi, tarihli hasta geçiş takvimi, EKG QTcB/QTcF ve klozapin MNS hesaplayıcıları ile 35 pediatrik köşe taşı çalışmalık asistan eğitim modülü eklenmiştir. Özgün eser: lipsumation; uyarlama ve klinik/eğitsel eklemeler: Doç. Dr. Miraç Barış Usta (CC BY-NC-SA 4.0)."
+keywords:
+  - child-psychiatry
+  - psychopharmacology
+  - clinical-decision-support
+  - medical-education
+  - pharmacokinetics
+  - cyp450
+  - turkish
