@@ -364,102 +364,53 @@
     icerik.innerHTML = h;
   }
 
-  /* ───────────── SAYFA: sade giriş ekranı (#/) ve interaktif ilaç katalogu (#/ilaclar) ───────────── */
+  /* ───────────── SAYFA: sade Apple tarzı giriş ekranı (#/) ve interaktif ilaç katalogu (#/ilaclar) ───────────── */
   var GIRIS_SINIF_IKON = {
     ad: '<path d="M12 3a6 6 0 0 1 6 6c0 4-6 11-6 11S6 13 6 9a6 6 0 0 1 6-6z"/><circle cx="12" cy="9" r="2"/>',
-    dehb: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
-    ap: '<polygon points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5"/><circle cx="12" cy="12" r="2.5"/>',
-    dd: '<path d="M3 12c3-5 6 5 9 0s6 5 9 0"/><line x1="3" y1="12" x2="21" y2="12" stroke-dasharray="2 3"/>',
+    dehb: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.8"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5"/>',
+    ap: '<polygon points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5"/><circle cx="12" cy="12" r="2.4"/>',
+    dd: '<path d="M3 12c3-5 6 5 9 0s6 5 9 0"/>',
     anks: '<path d="M18 12.8A7 7 0 1 1 11.2 6a5.5 5.5 0 0 0 6.8 6.8z"/>',
     diger: '<rect x="4" y="8" width="16" height="8" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/>'
   };
-
-  function sonBakilanlariOku() {
-    try {
-      var d = JSON.parse(localStorage.getItem('pr-son-ilaclar') || '[]');
-      return Array.isArray(d) ? d.filter(function (id) { return !!ILAC[id]; }).slice(0, 5) : [];
-    } catch (e) { return []; }
-  }
+  var GIRIS_ARAC_IKON = {
+    secici: '<line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2"/>',
+    degisim: '<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
+    cyp: '<circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="7" r="2.5"/><circle cx="17.5" cy="17" r="2.5"/><path d="m8.8 10.9 6.4-2.8M8.8 13.1l6.4 2.8"/>',
+    calismalar: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>'
+  };
+  var GIRIS_OK_SVG = '<svg class="pr-gsk-ok" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>';
 
   function sayfaGiris() {
-    var favIdler = (window.PR_FAV && window.PR_FAV.liste) ? window.PR_FAV.liste().filter(function (id) { return !!ILAC[id]; }).slice(0, 6) : [];
-    var sonIdler = sonBakilanlariOku();
-    var hizliEtiket = 'Sık başvurulanlar:';
-    var hizliIdler = ['fluoksetin', 'sertralin', 'metilfenidat', 'atomoksetin', 'risperidon', 'aripiprazol'];
-    if (favIdler.length) {
-      hizliEtiket = '★ Sık kullanılanlarınız:';
-      hizliIdler = favIdler;
-    } else if (sonIdler.length) {
-      hizliEtiket = '🕘 Son inceledikleriniz:';
-      hizliIdler = sonIdler;
-    }
+    var araclar = [
+      ['#/secici', 'secici', 'Klinik Seçici', 'Yan etki süzgeci'],
+      ['#/degisim', 'degisim', 'İlaç Değişimi', 'Geçiş takvimi'],
+      ['#/cyp', 'cyp', 'CYP450 & İzlem', 'Etkileşim ağı'],
+      ['#/calismalar', 'calismalar', 'Köşe Taşı Çalışmalar', '35 çalışma']
+    ];
 
     var h = '<div class="pr-giris-sar">' +
-      '<section class="kart pr-giris-hero">' +
-        '<div class="pr-giris-ust-bar">' +
-          '<div class="pr-giris-kitle" role="group" aria-label="Öne çıkan hasta grubu">' +
-            '<button type="button" class="' + (!eri() ? 'aktif' : '') + '" data-giris-kitle="ped">🧒 Çocuk-ergen modu</button>' +
-            '<button type="button" class="' + (eri() ? 'aktif' : '') + '" data-giris-kitle="eri">🧑 Erişkin modu</button>' +
-          '</div>' +
-          '<span class="pr-giris-kapsam">' + window.ILACLAR.length + ' ilaç · ' + window.DEPOLAR.length + ' depo · 35 köşe taşı çalışma</span>' +
-        '</div>' +
-
-        '<div class="pr-giris-baslik-izgara">' +
-          '<div>' +
-            '<h1>Psikofarmakoloji Rehberi</h1>' +
-            '<p class="pr-giris-aciklama">' +
-              (eri()
-                ? 'İlaç arayın veya bir sınıf seçerek erişkin doz şemalarına, titrasyon ve geçiş planlarına, CYP450 etkileşimlerine ve Türkiye KÜB özetlerine doğrudan geçin.'
-                : 'İlaç arayın veya bir sınıf seçerek çocuk-ergen doz şemalarına, mg/kg hesaplayıcısına, CYP450 etkileşimlerine ve Türkiye KÜB özetlerine doğrudan geçin.') +
-            '</p>' +
-          '</div>' +
-          '<figure class="pr-giris-gorsel"><img src="assets/img/psikofarma-plate.jpg?v=35" alt="Sinaptik iletim, reseptör bağlanması ve CYP450 metabolizması" width="420" height="236" decoding="async"></figure>' +
-        '</div>' +
-
-        '<div class="pr-giris-arama-sar">' +
-          '<div class="pr-giris-arama">' +
-            SIMGE.ara +
-            '<input id="girisArama" type="search" placeholder="İlaç adı, ticari ad (Risperdal, Concerta…), endikasyon veya CYP yazın…" autocomplete="off" spellcheck="false" aria-label="İlaç, ticari ad, endikasyon veya CYP ara">' +
-            '<button type="button" id="girisAramaTemizle" class="pr-giris-temizle" aria-label="Aramayı temizle" hidden>✕</button>' +
-            '<a class="pr-giris-tum-btn" href="#/ilaclar/hepsi">Tüm ' + window.ILACLAR.length + ' İlaç →</a>' +
-          '</div>' +
-          '<div id="girisCanliSonuc" class="pr-giris-sonuc" hidden role="listbox" aria-label="Anlık ilaç sonuçları"></div>' +
-        '</div>' +
-
-        '<div class="pr-giris-hizli">' +
-          '<span class="pr-giris-hizli-etiket">' + hizliEtiket + '</span>' +
-          '<div class="pr-giris-cipler">' +
-            hizliIdler.map(function (id) {
-              var il = ILAC[id];
-              return il ? '<a class="pr-giris-ilac-cip" href="#/ilac/' + esc(il.id) + '" style="--sinif:' + renk(il) + '"><i class="nokta"></i>' + esc(il.ad) + '</a>' : '';
-            }).join('') +
-            (favIdler.length ? '<a class="pr-giris-ilac-cip tum-fav" href="#/ilaclar/fav">Tüm sık kullanılanlar →</a>' : '') +
-          '</div>' +
-        '</div>' +
-      '</section>' +
+      '<header class="pr-giris-baslik">' +
+        '<h1>Psikofarmakoloji Rehberi</h1>' +
+        '<p class="pr-giris-alt">' + (eri() ? 'Erişkin klinik ilaç rehberi' : 'Çocuk ve ergen klinik ilaç rehberi') + ' · ' + window.ILACLAR.length + ' ilaç</p>' +
+      '</header>' +
 
       '<section class="pr-giris-bolum" aria-labelledby="prGirisSinifBaslik">' +
         '<div class="pr-giris-bolum-bas">' +
-          '<h2 id="prGirisSinifBaslik">İlaç Sınıfı Seçerek Başlayın</h2>' +
-          '<a href="#/ilaclar/hepsi">Tüm ilaçları tek listede aç →</a>' +
+          '<h2 id="prGirisSinifBaslik">İlaç Sınıfları</h2>' +
+          '<a href="#/ilaclar/hepsi">Tüm ilaçlar (' + window.ILACLAR.length + ') ›</a>' +
         '</div>' +
         '<div class="pr-giris-sinif-izgara">' +
           SINIF_SIRA.map(function (sk) {
             var S = window.SINIFLAR[sk];
-            var liste = window.ILACLAR.filter(function (i) { return i.sinif === sk; });
-            var pedSay = liste.filter(function (i) { return i.onay && i.onay.length; }).length;
-            var ornekler = liste.slice(0, 4).map(function (i) { return i.ad; }).join(', ') + (liste.length > 4 ? '…' : '');
+            var sayi = window.ILACLAR.filter(function (i) { return i.sinif === sk; }).length;
             return '<a class="kart pr-giris-sinif-kart" href="#/ilaclar/' + esc(sk) + '" style="--sinif:' + S.renk + '">' +
-              '<div class="pr-gsk-ust">' +
-                '<span class="pr-gsk-ikon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (GIRIS_SINIF_IKON[sk] || GIRIS_SINIF_IKON.diger) + '</svg></span>' +
+              '<span class="pr-gsk-ikon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (GIRIS_SINIF_IKON[sk] || GIRIS_SINIF_IKON.diger) + '</svg></span>' +
+              '<span class="pr-gsk-metin">' +
                 '<span class="pr-gsk-baslik">' + esc(S.ad) + '</span>' +
-                '<span class="pr-gsk-sayi">' + liste.length + ' ilaç</span>' +
-              '</div>' +
-              '<p class="pr-gsk-ornek">' + esc(ornekler) + '</p>' +
-              '<div class="pr-gsk-alt">' +
-                '<small>' + (eri() ? 'Başlangıç, titrasyon &amp; KÜB' : ('✓ ' + pedSay + ' pediatrik FDA onaylı')) + '</small>' +
-                '<span class="pr-gsk-git">İlaçları aç →</span>' +
-              '</div>' +
+                '<span class="pr-gsk-sayi">' + sayi + ' ilaç</span>' +
+              '</span>' +
+              GIRIS_OK_SVG +
             '</a>';
           }).join('') +
         '</div>' +
@@ -467,135 +418,29 @@
 
       '<section class="pr-giris-bolum" aria-labelledby="prGirisAracBaslik">' +
         '<div class="pr-giris-bolum-bas">' +
-          '<h2 id="prGirisAracBaslik">Klinik Araçlar ve Eğitim Modülleri</h2>' +
-          '<span>Poliklinik karar destek araçları</span>' +
+          '<h2 id="prGirisAracBaslik">Klinik Araçlar</h2>' +
         '</div>' +
         '<div class="pr-giris-arac-izgara">' +
-          '<div class="kart pr-giris-arac-kart">' +
-            '<a class="pr-gak-ana" href="#/secici">' +
-              '<b>🎯 Klinik İlaç Seçici</b>' +
-              '<p>Kilo, QTc, sedasyon, sıvı/ODT form ve onay yaşına göre ilaçları daraltın.</p>' +
-              '<span class="pr-gsk-git">Seçiciyi aç →</span>' +
-            '</a>' +
-          '</div>' +
-          '<div class="kart pr-giris-arac-kart">' +
-            '<a class="pr-gak-ana" href="#/degisim">' +
-              '<b>🔄 İlaç Değişimi Planlayıcı</b>' +
-              '<p>İki ilaç arasında çapraz titrasyon, arınma ve tarihli geçiş takvimi oluşturun.</p>' +
-              '<span class="pr-gsk-git">Geçiş planla →</span>' +
-            '</a>' +
-            '<div class="pr-gak-ek"><a href="#/depo">💉 8 Uzun Etkili (Depo) Şeması →</a></div>' +
-          '</div>' +
-          '<div class="kart pr-giris-arac-kart">' +
-            '<a class="pr-gak-ana" href="#/cyp">' +
-              '<b>🧬 CYP450 ve Güvenlik İzlemi</b>' +
-              '<p>Polifarmasi etkileşim ağını, EKG QTc ve klozapin MNS hesaplayıcılarını inceleyin.</p>' +
-              '<span class="pr-gsk-git">CYP ağını aç →</span>' +
-            '</a>' +
-            '<div class="pr-gak-ek"><a href="#/izlem">💓 Tetkik ve İzlem Çizelgeleri →</a></div>' +
-          '</div>' +
-          '<div class="kart pr-giris-arac-kart">' +
-            '<a class="pr-gak-ana" href="#/calismalar">' +
-              '<b>📚 35 Köşe Taşı Çalışma</b>' +
-              '<p>MTA, TADS, CAMS, RUPP: 10 sn vizit özeti, PICO, ezber kartları ve vaka sınavı.</p>' +
-              '<span class="pr-gsk-git">Çalışmalara geç →</span>' +
-            '</a>' +
-            '<div class="pr-gak-ek"><a href="#/onay">🧒 Onay Yaşları</a> · <a href="#/ilkeler">📘 Genel İlkeler</a></div>' +
-          '</div>' +
+          araclar.map(function (a) {
+            return '<a class="kart pr-giris-arac-kart" href="' + a[0] + '">' +
+              '<span class="pr-gak-ikon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + GIRIS_ARAC_IKON[a[1]] + '</svg></span>' +
+              '<span class="pr-gak-metin"><b>' + esc(a[2]) + '</b><small>' + esc(a[3]) + '</small></span>' +
+              GIRIS_OK_SVG +
+            '</a>';
+          }).join('') +
         '</div>' +
       '</section>' +
     '</div>';
 
     icerik.innerHTML = h;
+  }
 
-    // Hasta grubu (Çocuk-ergen / Erişkin) tek tık geçiş
-    Array.prototype.forEach.call(icerik.querySelectorAll('[data-giris-kitle]'), function (btn) {
-      btn.onclick = function () {
-        if (btn.dataset.girisKitle !== kitle) kitleUygula(btn.dataset.girisKitle);
-      };
-    });
-
-    // Canlı interaktif ilaç arama kutusu
-    var inp = $('#girisArama');
-    var panel = $('#girisCanliSonuc');
-    var tem = $('#girisAramaTemizle');
-    var aktifIdx = -1;
-    var eslesenler = [];
-
-    function ilacSorguEslesir(i, parcalar) {
-      var enzimler = i.metab ? ['sub', 'inh', 'ind'].map(function (r) { return Object.keys(i.metab[r]).map(function (e) { return window.CYP_AD(e) + ' ' + e; }).join(' '); }).join(' ') : '';
-      var tr = trKub(i);
-      var metin = sade([i.ad, i.altSinif, window.SINIFLAR[i.sinif].ad, (i.onay || []).concat(i.onayEri || []).map(function (o) { return o[0]; }).join(' '),
-        tr && tr.eriskin ? tr.eriskin.concat(tr.pediatrik || []).join(' ') : '', tr && tr.urun ? tr.urun : '', kt(i.mek), enzimler].join(' '));
-      return parcalar.every(function (p) { return metin.indexOf(p) >= 0; });
-    }
-
-    function katalogdaAc(sorgu) {
-      durum.arama = sorgu;
-      durum.sinif = 'hepsi';
-      durum.fav = false;
-      durum.onayli = false;
-      location.hash = '#/ilaclar';
-    }
-
-    function canliSonucCiz() {
-      var ham = (inp.value || '').trim();
-      var q = sade(ham);
-      tem.hidden = !ham;
-      if (!q) {
-        panel.hidden = true;
-        panel.innerHTML = '';
-        eslesenler = [];
-        aktifIdx = -1;
-        return;
-      }
-      var parcalar = q.split(/\s+/);
-      eslesenler = window.ILACLAR.filter(function (i) { return ilacSorguEslesir(i, parcalar); })
-        .sort(function (a, b) {
-          var aBas = sade(a.ad).indexOf(q) === 0 ? 0 : 1;
-          var bBas = sade(b.ad).indexOf(q) === 0 ? 0 : 1;
-          return aBas - bBas || a.ad.localeCompare(b.ad, 'tr');
-        });
-      aktifIdx = eslesenler.length ? 0 : -1;
-      var ilkAlti = eslesenler.slice(0, 6);
-      if (!ilkAlti.length) {
-        panel.innerHTML = '<div class="pr-gs-bos">“<b>' + esc(ham) + '</b>” ile eşleşen ilaç bulunamadı. <a href="#/secici">Klinik İlaç Seçici</a> ile yan etki ve endikasyona göre süzebilirsiniz.</div>';
-        panel.hidden = false;
-        return;
-      }
-      panel.innerHTML = ilkAlti.map(function (il, idx) {
-        var doz = esc(il[kitle].kart || il[kitle].bas);
-        return '<a class="pr-gs-satir' + (idx === 0 ? ' secili' : '') + '" href="#/ilac/' + esc(il.id) + '" data-gs-idx="' + idx + '" style="--sinif:' + renk(il) + '">' +
-          '<div class="pr-gs-sol"><i class="nokta"></i><b>' + esc(il.ad) + '</b><span>' + esc(il.altSinif) + '</span></div>' +
-          '<div class="pr-gs-sag"><small>' + (eri() ? 'Erişkin: ' : 'Çocuk/ergen: ') + doz + '</small><span class="pr-gs-ac">Aç →</span></div>' +
-        '</a>';
-      }).join('') +
-      '<button type="button" class="pr-gs-tumu" id="girisSonucTumu">“' + esc(ham) + '” için eşleşen <b>' + eslesenler.length + ' ilacı</b> katalogda filtrele →</button>';
-      panel.hidden = false;
-      var tumBtn = $('#girisSonucTumu');
-      if (tumBtn) tumBtn.onclick = function () { katalogdaAc(ham); };
-    }
-
-    inp.addEventListener('input', canliSonucCiz);
-    inp.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        if (inp.value) { e.preventDefault(); inp.value = ''; canliSonucCiz(); }
-        return;
-      }
-      var satirlar = panel.querySelectorAll('.pr-gs-satir');
-      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && satirlar.length) {
-        e.preventDefault();
-        aktifIdx = (aktifIdx + (e.key === 'ArrowDown' ? 1 : satirlar.length - 1)) % satirlar.length;
-        Array.prototype.forEach.call(satirlar, function (el, i) { el.classList.toggle('secili', i === aktifIdx); });
-      } else if (e.key === 'Enter') {
-        var ham = (inp.value || '').trim();
-        if (!ham) { location.hash = '#/ilaclar'; return; }
-        e.preventDefault();
-        if (aktifIdx >= 0 && eslesenler[aktifIdx]) location.hash = '#/ilac/' + eslesenler[aktifIdx].id;
-        else katalogdaAc(ham);
-      }
-    });
-    tem.onclick = function () { inp.value = ''; canliSonucCiz(); inp.focus(); };
+  function katalogBaslikGuncelle() {
+    var bEl = $('#prKatalogBaslik');
+    if (!bEl) return;
+    if (durum.fav) bEl.textContent = 'Sık Kullanılanlar';
+    else if (durum.sinif !== 'hepsi' && window.SINIFLAR[durum.sinif]) bEl.textContent = window.SINIFLAR[durum.sinif].ad;
+    else bEl.textContent = 'Tüm İlaçlar';
   }
 
   function sayfaIlaclar(altFiltre) {
@@ -612,19 +457,15 @@
     var h = '<div class="pr-katalog-ust">' +
       '<div class="pr-katalog-sol">' +
         '<a class="geri pr-katalog-geri" href="#/">' + SIMGE.geri + ' Giriş</a>' +
-        '<div><h1>İlaç Katalogu</h1><p class="kucuk" style="margin:2px 0 0">' +
-          (eri() ? 'Erişkin başlangıç dozları ve onaylı endikasyonlar öne çıkarılır.' : 'Çocuk ve ergen başlangıç dozları ile pediatrik onay yaşları öne çıkarılır.') +
-        '</p></div>' +
-      '</div>' +
-      '<div class="pr-katalog-sag">' +
-        '<a class="pr-eylem-btn kucuk-btn" href="#/secici">🎯 Yan Etkiye Göre Klinik Seçici →</a>' +
+        '<h1 id="prKatalogBaslik">Tüm İlaçlar</h1>' +
       '</div>' +
     '</div>';
 
     h += '<div class="arac-cubugu"><div class="arama">' + SIMGE.ara +
-      '<input id="arama" type="search" placeholder="İlaç, ticari ad, sınıf, endikasyon veya CYP ara…" value="' + esc(durum.arama) + '" autocomplete="off"></div>' +
+      '<input id="arama" type="search" placeholder="İlaç veya etken madde ara…" value="' + esc(durum.arama) + '" autocomplete="off"></div>' +
       '<div class="cipler" id="cipler"></div></div><div id="ilacListe"></div>';
     icerik.innerHTML = h;
+    katalogBaslikGuncelle();
     cipleriCiz(); listeyiCiz();
     $('#arama').addEventListener('input', function (e) { durum.arama = e.target.value; listeyiCiz(); });
   }
@@ -648,6 +489,7 @@
         var hedefHash = durum.fav ? '#/ilaclar/fav' : (durum.sinif !== 'hepsi' ? '#/ilaclar/' + durum.sinif : '#/ilaclar');
         history.replaceState(null, '', hedefHash);
       } catch (er) {}
+      katalogBaslikGuncelle();
       cipleriCiz(); listeyiCiz();
     };
   }

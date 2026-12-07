@@ -53,25 +53,28 @@
   function aktifTema() {
     var t = kok.getAttribute('data-theme');
     if (t === 'light' || t === 'sepia' || t === 'dark') return t;
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return 'sepia';
   }
-  function temaGuncelle(t) {
+  function temaDugmeCiz(t) {
     kok.setAttribute('data-theme', t);
-    try { localStorage.setItem('pr-tema', t); } catch (e) {}
     var btn = document.getElementById('temaDugme');
     if (btn) {
       btn.innerHTML = TEMA_SIMGE[t];
-      btn.title = TEMA_AD[t] + ' (değiştirmek için tıklayın: Açık → Sepya → Karanlık)';
+      btn.title = TEMA_AD[t] + ' (değiştirmek için tıklayın: Sepya → Karanlık → Açık)';
       btn.setAttribute('aria-label', TEMA_AD[t] + ', temayı değiştir');
     }
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute('content', TEMA_RENK[t]);
   }
+  function temaGuncelle(t) {
+    try { localStorage.setItem('pr-tema-v2', t); } catch (e) {}
+    temaDugmeCiz(t);
+  }
   var temaBtn = document.getElementById('temaDugme');
   if (temaBtn) {
-    temaGuncelle(aktifTema());
+    temaDugmeCiz(aktifTema());
     temaBtn.onclick = function () {
-      var sira = ['light', 'sepia', 'dark'];
+      var sira = ['sepia', 'dark', 'light'];
       temaGuncelle(sira[(sira.indexOf(aktifTema()) + 1) % sira.length]);
     };
   }

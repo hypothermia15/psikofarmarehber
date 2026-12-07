@@ -2703,14 +2703,14 @@
       fBar.className = 'pr-ana-hizli-bar';
       fBar.innerHTML =
         '<div class="pr-ahb-cipler" id="prAhbCipler">' +
-          '<span class="pr-son-etiket">Hızlı daralt:</span>' +
+          '<span class="pr-son-etiket">Daralt:</span>' +
           [
-            ['sivi', '💧 Sıvı / Damla / ODT'],
-            ['kilo', '⚖️ Kilo dostu (≤1)'],
-            ['qt', '💓 QT = 0'],
-            ['cyp', '🛡️ Düşük CYP'],
-            ['trPed', '🇹🇷 TR Pediatrik KÜB'],
-            ['kanit', '📚 Köşe taşı çalışmalı']
+            ['sivi', 'Sıvı / ODT'],
+            ['kilo', 'Kilo dostu'],
+            ['qt', 'QT = 0'],
+            ['cyp', 'Düşük CYP'],
+            ['trPed', 'TR Pediatrik KÜB'],
+            ['kanit', 'Köşe taşı çalışmalı']
           ].map(function (x) {
             var ak = !!anaHizliFiltre[x[0]];
             return '<button type="button" class="pr-ahb-cip' + (ak ? ' aktif' : '') + '" data-ahf="' + x[0] + '" aria-pressed="' + (ak ? 'true' : 'false') + '">' + esc(x[1]) + '</button>';
