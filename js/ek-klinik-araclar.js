@@ -2078,7 +2078,7 @@
         '</div>' +
         '<div class="pr-ck-sag-ust">' +
           '<button type="button" class="pr-eylem-btn kucuk-btn' + (okundu ? ' aktif' : '') + '" data-calisma-okundu="' + esc(c.id) + '" title="Çalışıldı / öğrenildi olarak işaretle">' + (okundu ? '✓ Çalışıldı' : '☆ İşaretle') + '</button>' +
-          '<a class="pr-eylem-btn kucuk-btn" href="' + esc(c.url) + '" target="_blank" rel="noopener" title="Birincil yayını PubMed / DOI üzerinde aç">' + (c.pmid ? 'PubMed ↗' : 'DOI ↗') + '</a>' +
+          '<a class="pr-eylem-btn kucuk-btn" href="' + esc(c.url) + '" target="_blank" rel="noopener" title="Birincil yayını PubMed üzerinde aç">' + (c.pmid ? 'PubMed ↗' : 'Kaynak ↗') + '</a>' + (c.doi ? '<a class="pr-eylem-btn kucuk-btn" href="https://doi.org/' + esc(c.doi) + '" target="_blank" rel="noopener" title="DOI: ' + esc(c.doi) + '">DOI ↗</a>' : '') +
         '</div>' +
       '</div>' +
 
@@ -2632,7 +2632,7 @@
             return '<div class="pr-ilac-kanit-kart">' +
               '<div class="pr-ikk-ust">' +
                 '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><span class="pr-ck-akronim">' + esc(c.kisaAd) + '</span><span class="pr-ck-yil">' + c.yil + '</span><span class="pr-seviye-rozet ' + sv.sinif + '">' + esc(sv.kisa) + '</span></div>' +
-                '<a class="kucuk" href="' + esc(c.url) + '" target="_blank" rel="noopener">' + (c.pmid ? 'PMID ' + esc(c.pmid) : 'DOI') + ' ↗</a>' +
+                '<span class="kucuk"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + (c.pmid ? 'PMID ' + esc(c.pmid) : 'Kaynak') + ' ↗</a>' + (c.doi ? ' · <a href="https://doi.org/' + esc(c.doi) + '" target="_blank" rel="noopener">DOI ↗</a>' : '') + '</span>' +
               '</div>' +
               '<b>' + esc(c.altBaslik || c.tamAd) + '</b>' +
               '<span class="kucuk" style="color:var(--soluk)">' + esc(c.orneklem) + '</span>' +
