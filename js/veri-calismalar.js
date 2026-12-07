@@ -1384,4 +1384,282 @@
       aciklama: 'Sabit doz çalışması OSB irritabilitesinde 5–10 mg/gün bandının çoğu çocukta yeterli olduğunu, otomatik 15 mg tırmanışının ek yarar yerine yan etkiyi artırabileceğini göstermiştir.'
     }
   ];
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     ASİSTAN HEKİM PEDAGOJİK KATMANI:
+     - 3 Kademeli Asistan Öğrenme Rotası (1. Yıl İlk 10 · 2–3. Yıl · Kıdemli/Sınav)
+     - Her çalışma için "Vizitte 1 Cümlede Söyle" & "Akılda Tutma Anahtarı"
+     - En Sık Karıştırılan 6 Kısaltma Ailesi Rehberi
+     - Vaka Sınavı Düşünme İpuçları
+     ═════════════════════════════════════════════════════════════════════════ */
+  window.ASISTAN_ROTALARI = {
+    1: { kisa: '🌱 1. Yıl İlk 10', ad: '1. Yıl — Poliklinik ve Nöbet Temel 10', aciklama: 'Poliklinikte ilk reçeteyi yazarken ve sabah vizitinde her asistanın mutlaka bilmesi gereken 10 temel çalışma.' },
+    2: { kisa: '🩺 2–3. Yıl Klinik (13)', ad: '2–3. Yıl — Dirençli Olgu ve Özel Durumlar', aciklama: 'İkinci basamak geçişler, okul öncesi yaş, OSB komorbiditesi, uyku ve pediatrik bipolar yönetimini belirleyen 13 çalışma.' },
+    3: { kisa: '🎖️ Kıdemli & Sınav (12)', ad: 'Kıdemli & Uzmanlık Sınavı — İleri Kanıt ve Metodoloji', aciklama: 'Dirençli şizofreni, RIAT metodolojik eleştirisi, kurucu tarihsel RKÇ\'ler ve yeni nesil onay çalışmalarını kapsayan 12 çalışma.' }
+  };
+
+  var ASISTAN_HARITASI = {
+    'mta': {
+      seviye: 1,
+      vizit: 'Yalnızca reçete yazmak (%25) yetmez; aylık öğretmen/aile ölçeğiyle titre edilen metilfenidat (%56) ve kombine tedavi (%68) yanıtı iki katından fazla artırır.',
+      ipucu: 'MTA = Metilfenidat Titrasyonu + Aylık ölçekli izlem (14 ay; 8–16 yılda grup farkı kapanır).'
+    },
+    'cortese-dehb-nma': {
+      seviye: 1,
+      vizit: '133 RKÇ\'lik Lancet ağ meta-analizine göre etkinlik + tolerabilite dengesinde çocuk-ergende birinci basamak metilfenidat, erişkinde ise amfetaminlerdir.',
+      ipucu: 'Cortese 2018 = Çocukta Metilfenidat, Erişkinde Amfetamin 1. sıra.'
+    },
+    'tads': {
+      seviye: 1,
+      vizit: 'Orta-ağır ergen depresyonunda 12 haftada en hızlı ve güvenli yanıt Fluoksetin + BDT kombinasyonundadır (%71); BDT eklenmesi suisidal riski de tamponlar.',
+      ipucu: 'TADS = İlk tedavi ergen MDB → Kombine %71 > Fluoksetin %61 > BDT %43 ≈ Plasebo %35.'
+    },
+    'cipriani-mdd-nma': {
+      seviye: 1,
+      vizit: '14 antidepresanlık Lancet ağ meta-analizinde çocuk-ergen akut depresyonunda plaseboya net üstün tek ajan fluoksetindir; venlafaksin suisidalite riskini artırmıştır.',
+      ipucu: 'Cipriani 2016 = Pediatrik MDB\'de Fluoksetin tek net kazanan; Venlafaksin ve TCA\'dan kaçın.'
+    },
+    'fda-bridge-suisidalite': {
+      seviye: 1,
+      vizit: '5.310 çocukta tamamlanmış intihar sıfırdır; suisidal düşünce artışı NNH ≈ 143 (+%0,7) iken klinik yarar NNT anksiyetede 3, OKB\'de 6, depresyonda 10\'dur.',
+      ipucu: 'Bridge 2007 = NNT 3 (Anks) / 6 (OKB) / 10 (MDB) vs NNH 143 (Suisidal olay).'
+    },
+    'cams': {
+      seviye: 1,
+      vizit: 'Pediatrik anksiyetede Sertralin + BDT %81 yanıtla altın standarttır; ancak 6 yıllık CAMELS izleminde olguların %78\'i dalgalı/kronik seyir göstermiştir.',
+      ipucu: 'CAMS = Anksiyetede Kombine %81 > BDT %60 ≈ Sertralin %55 > Plasebo %24.'
+    },
+    'pots': {
+      seviye: 1,
+      vizit: 'Pediatrik OKB\'de tam remisyonda Sertralin + ERP-BDT (%54) liderdir; SSRI\'a kısmi yanıtta antipsikotik eklemeden önce tam protokol ERP-BDT (%69 yanıt) eklenir.',
+      ipucu: 'POTS I = İlk tedavi (Plasebo %4 çok düşük!) · POTS II = Kısmi yanıtta uzman ERP-BDT güçlendirmesi.'
+    },
+    'rupp-osb-risperidon': {
+      seviye: 1,
+      vizit: 'Otizmde ağır öfke, agresyon ve kendine zarar vermede düşük doz risperidon %69 yanıt verir (plasebo %12); ancak 8 haftada ortalama +2,7 kg aldırır ve çekirdek otizmi düzeltmez.',
+      ipucu: 'RUPP-Risperidon = OSB irritabilitede keskin etki (%69 vs %12), 6. ayda kesilirse %62,5 nüks.'
+    },
+    'satiety': {
+      seviye: 1,
+      vizit: 'Antipsikotik-naif gençte metabolik nötr sanılan ilaçlar bile hızla kilo aldırır: 11 haftada olanzapin +8,5 kg, ketiapin +6,1 kg, risperidon +5,3 kg, aripiprazol +4,4 kg.',
+      ipucu: 'SATIETY = İlk kullanım 11 hf kilo sırası: OLA 8,5 > KET 6,1 > RİS 5,3 > ARİ 4,4 kg.'
+    },
+    'tosca': {
+      seviye: 1,
+      vizit: 'Şiddetli agresyonlu DEHB\'de ilk gün iki ilaç başlanmaz; önce OROS-metilfenidat + ebeveyn eğitimi optimize edilir (%70 yanıt), risperidon yalnız dirençli agresyonda eklenir.',
+      ipucu: 'TOSCA = Basamaklı tedavi: 1) Stimülan + Ebeveyn eğitimi → 2) Sürüyorsa Risperidon ekle.'
+    },
+
+    'tordia': {
+      seviye: 2,
+      vizit: 'İlk SSRI\'a yanıtsız ergen depresyonunda venlafaksin ikinci bir SSRI\'dan üstün değildir ve daha çok yan etki yapar; doğru adım 2. SSRI\'a geçip BDT eklemektir (%55 yanıt).',
+      ipucu: 'TORDIA = Dirençli ergen MDB → 2. SSRI + BDT (Venlafaksin yan etkisi yüksek, ek yararı yok).'
+    },
+    'pats': {
+      seviye: 2,
+      vizit: 'Okul öncesi (3–5,5 yaş) DEHB\'de önce 10 hafta ebeveyn eğitimi şarttır; metilfenidat gerekirse okul çağına göre etkisi daha küçük, huzursuzluk/büyüme yan etkisi daha fazladır.',
+      ipucu: 'PATS = Preschool (3–5,5y) → Önce ebeveyn eğitimi; düşük doz MPH, %11 yan etkiyle bırakma.'
+    },
+    'rupp-osb-mph': {
+      seviye: 2,
+      vizit: 'OSB\'ye eşlik eden hiperaktivitede metilfenidat ~%49 yanıt verir ama çocukların %18\'i irritabilite/ağlama artışı nedeniyle ilacı bırakır; düşük test dozuyla başlanır.',
+      ipucu: 'RUPP-MPH = OSB+DEHB\'de %49 yanıt (nörotipik %75\'ten düşük), %18 irritabilite ile bırakma.'
+    },
+    'staart-sitalopram': {
+      seviye: 2,
+      vizit: 'OSB\'deki stereotipi ve rutin ısrarında sitalopram plasebodan tamamen farksızdır (%33 vs %34) ve dürtüsellik/uykusuzluk aktivasyonunu iki katına çıkarır.',
+      ipucu: 'STAART = Negatif çalışma! OSB tekrarlayıcı davranışında rutin SSRI verilmez.'
+    },
+    'aripiprazol-osb-2009': {
+      seviye: 2,
+      vizit: 'OSB irritabilitesinde aripiprazol 5 mg/gün (%56 yanıt) ile 15 mg/gün (%49 yanıt) benzer etkinliktedir; prolaktini yükseltmez ama sedasyon ve kilo artışı yine izlenir.',
+      ipucu: 'Marcus & Owen 2009 = OSB aripiprazolde 5–10 mg yeterli; 15 mg\'a çıkmak ek yarar sağlamaz.'
+    },
+    'gringras-melatonin-osb': {
+      seviye: 2,
+      vizit: 'OSB\'de gece uyanmalarıyla giden dirençli uykusuzlukta uzatılmış salımlı mini-tablet melatonin toplam uykuyu +57,5 dk uzatır, uykuya dalmayı ~40 dk kısaltır.',
+      ipucu: 'PedPRM 2017 = Slenyto 2–5 mg bütün yutulan mini-tablet → hem dalma hem sürdürüm (+57,5 dk).'
+    },
+    'michelson-atomoksetin': {
+      seviye: 2,
+      vizit: 'Atomoksetinde 0,5 mg/kg başlangıç alıştırma dozudur; tam klinik plato 1,2 mg/kg/gün\'de yakalanır, 1,8 mg/kg\'a çıkmanın ek etkinlik getirisi yoktur.',
+      ipucu: 'Michelson 2001 = Atomoksetin hedef 1,2 mg/kg/gün (tavan min[1,4 mg/kg, 100 mg]).'
+    },
+    'biederman-guanfasin': {
+      seviye: 2,
+      vizit: 'Guanfasin XR tüm sabit dozlarda (2–4 mg) etkilidir ancak gerçek optimum pencere kiloya göre 0,05–0,12 mg/kg/gün bandıdır; asla aniden kesilmez (rebound HT).',
+      ipucu: 'Guanfasin XR = 0,05–0,12 mg/kg/gün; keserken 3–7 günde en fazla 1 mg azalt.'
+    },
+    'teoss': {
+      seviye: 2,
+      vizit: 'Erken başlangıçlı şizofrenide risperidon (%46), molindon (%50) ve olanzapin (%34) eşit etkinlik gösterdi; olanzapin kolu 8 haftada +6,1 kg artışla erken durduruldu.',
+      ipucu: 'TEOSS = Pediatrik psikozda olanzapin ilk basamak seçilmez (güvenlik kurulunca durduruldu).'
+    },
+    'team': {
+      seviye: 2,
+      vizit: 'Çocuk-erken ergen akut manisinde risperidon (%69 yanıt), lityum (%36) ve valproattan (%24) hızlı kontrol sağladı ancak kilo ve prolaktin yükü çok daha yüksekti.',
+      ipucu: 'TEAM 2012 = Akut manide Risperidon %69 > Lityum %36 > Valproat %24 (Geller hızlı döngülü örneklem).'
+    },
+    'colt-lityum': {
+      seviye: 2,
+      vizit: 'CoLT çalışması ≥7 yaş Bipolar I manide lityumun plaseboya üstün (%47 vs %21) ve antipsikotiklerin aksine kilo açısından nötr olduğunu kanıtladı; TSH yakın izlenmelidir.',
+      ipucu: 'CoLT 2015 = Pediatrik Lityum ≥7 yaş FDA onayı; kilo = plasebo, %25 TSH artışı.'
+    },
+    'delbello-lurasidon': {
+      seviye: 2,
+      vizit: 'Ketiapinin plasebodan ayrışamadığı pediatrik Bipolar I depresyonunda (10–17 yaş) lurasidon 20–80 mg akşam yemekle hem etkili (d = 0,45) hem metabolik açıdan nötrdür.',
+      ipucu: 'DelBello 2017 = ≥10y Bipolar depresyonda Lurasidon (≥350 kcal yemekle, düşük kilo/lipid etkisi).'
+    },
+    'scahill-guanfasin-tik': {
+      seviye: 2,
+      vizit: 'DEHB + tik bozukluğu eş tanısında alfa-2 agonist guanfasin öğretmen DEHB puanını %37, YGTSS tik şiddetini %31 azaltarak iki hedefi tek ilaçla toplar.',
+      ipucu: 'Scahill 2001 = Tik + DEHB\'de Guanfasin hem dikkati hem tiki düzeltir.'
+    },
+
+    'study-329-riat': {
+      seviye: 3,
+      vizit: '2001\'de pozitif sunulan Study 329\'un ham verileri 2015 BMJ RIAT analizinde açıldığında paroksetin ve imipraminin plasebodan farksız olduğu ve suisidal zararların gizlendiği kanıtlandı.',
+      ipucu: 'Study 329 RIAT = Ergen depresyonunda Paroksetin ve İmipramin etkisiz + zararlı; makalede ham veriye bak!'
+    },
+    'shaw-klozapin': {
+      seviye: 3,
+      vizit: 'En az 2 antipsikotiğe dirençli çocukluk başlangıçlı şizofrenide klozapin, yüksek doz olanzapine göre özellikle negatif belirtilerde büyük üstünlük (d = 0,89) sağlar.',
+      ipucu: 'Shaw 2006 (NIMH COS) = 2 antipsikotiğe dirençli çocukluk şizofrenisinde 3. standart ilaç değil, Klozapin!'
+    },
+    'adapt': {
+      seviye: 3,
+      vizit: 'Aktif suisidal gençlerin dışlanmadığı İngiltere NHS kliniklerinde, nitelikli aktif uzman bakımı + fluoksetin alan ergenlerde akut dönemde ek BDT fark yaratmadı (%61 vs %57).',
+      ipucu: 'ADAPT 2007 = BDT yoksa tedaviyi geciktirme; iyi yapılandırılmış klinik izlem + fluoksetin güçlüdür.'
+    },
+    'emslie-1997': {
+      seviye: 3,
+      vizit: 'Trisikliklerin tüm pediatrik RKÇ\'lerde başarısız olmasından sonra çocuk-ergen depresyonunda bir SSRI\'ın (fluoksetin %56 vs plasebo %33) işe yaradığını gösteren ilk tarihi çalışmadır.',
+      ipucu: 'Emslie 1997 = ≥8 yaş pediatrik depresyonda Fluoksetin FDA onayının kapısını açan ilk RKÇ.'
+    },
+    'emslie-essitalopram': {
+      seviye: 3,
+      vizit: 'Essitalopram 10–20 mg/gün, 12–17 yaş ergen depresyonunda plaseboya üstünlük göstererek fluoksetin dışında ergen MDB\'de FDA onayı alan ikinci SSRI olmuştur (<12 yaşta kanıt yok).',
+      ipucu: 'Emslie 2009 = Essitalopram ≥12 yaş ergen MDB\'de onaylı (düşük CYP etkileşimli alternatif).'
+    },
+    'strawn-essitalopram-yab': {
+      seviye: 3,
+      vizit: '7–17 yaş yaygın anksiyete bozukluğunda essitalopram 10–20 mg ilk haftalardan başlayan anlamlı düzelme sağlayarak pediatrik YAB\'da FDA onayı alan ilk SSRI olmuştur.',
+      ipucu: 'Strawn 2023 = ≥7 yaş YAB\'da Essitalopram modern FDA onayı.'
+    },
+    'deveaugh-klomipramin': {
+      seviye: 3,
+      vizit: 'Pediatrik OKB\'de plaseboya üstünlüğü (%37 vs %8 CY-BOCS düşüşü) kanıtlanan ilk ilaç klomipramindir; ancak EKG/antikolinerjik riski nedeniyle bugün 2 SSRI + ERP sonrası 3. basamaktır.',
+      ipucu: 'DeVeaugh-Geiss 1992 = Pediatrik OKB\'nin kurucu çalışması; güçlü serotonerjik ama bugün 3. basamak.'
+    },
+    'rupp-anksiyete': {
+      seviye: 3,
+      vizit: 'Ayrılma anksiyetesi, sosyal fobi ve YAB\'lı çocuklarda fluvoksamin 8 haftada %76 yanıt (plasebo %29, NNT ≈ 2,1) vererek non-OKB anksiyetede SSRI çağını başlattı.',
+      ipucu: 'RUPP Anksiyete 2001 = Fluvoksamin %76 vs %29 (çok güçlü etki; CYP1A2/2C19 inhibisyonuna dikkat!).'
+    },
+    'rupp-osb-ebeveyn': {
+      seviye: 3,
+      vizit: 'OSB ağır davranış sorunlarında risperidona RUBI ebeveyn eğitimi eklenmesi daha düşük risperidon dozuyla (1,98 vs 2,26 mg) daha yüksek günlük uyum sağladı.',
+      ipucu: 'RUPP-RUBI 2009 = İlaç krizi yatıştırır, ABC temelli ebeveyn eğitimi dozu düşürür ve beceri kazandırır.'
+    },
+    'biederman-ldx': {
+      seviye: 3,
+      vizit: 'Ön-ilaç tasarımlı lisdeksamfetamin (30–70 mg tek sabah dozu) eritrositlerde d-amfetamine dönüşerek akşam 18:00\'e dek düzgün etki sağlar; kapsül suya/yoğurda açılabilir.',
+      ipucu: 'Biederman 2007 = Lisdeksamfetamin prodrug (L-lizin + d-amfetamin), güçlü etki ama iştah/uyku izlemi.'
+    },
+    'nasser-viloksazin': {
+      seviye: 3,
+      vizit: 'Serotonin-noradrenalin modülatörü viloksazin ER (100–200 mg) çocuk DEHB\'sinde 1. haftadan itibaren plasebodan ayrışan yeni non-stimülandır; güçlü CYP1A2 inhibitörüdür.',
+      ipucu: 'Nasser 2020 = Viloksazin ER (yeni non-stimülan, kapsül serpilebilir, güçlü CYP1A2 inhibitörü!).'
+    },
+    'sallee-aripiprazol-tourette': {
+      seviye: 3,
+      vizit: 'Pediatrik Tourette bozukluğunda kiloya göre düşük doz aripiprazol (<50 kg: 5 mg, ≥50 kg: 10 mg) %69 yanıtla haloperidol/pimozide göre çok daha güvenli FDA onaylı seçenektir.',
+      ipucu: 'Sallee 2017 = Tourette\'te kilo bandı (<50 kg: 5 mg, ≥50 kg: 10 mg) aripiprazol çoğu olguda yeterli.'
+    }
+  };
+
+  (window.KOSE_TASI_CALISMALAR || []).forEach(function (c) {
+    var m = ASISTAN_HARITASI[c.id] || { seviye: 2, vizit: c.klinikIlke, ipucu: c.kisaAd + ' (' + c.yil + ')' };
+    c.seviye = m.seviye;
+    c.vizitCumlesi = m.vizit;
+    c.ezberIpucu = m.ipucu;
+  });
+
+  window.KARISTIRILAN_CALISMALAR = [
+    {
+      baslik: '1. Ergen Depresyonu Üçlüsü: TADS vs TORDIA vs ADAPT',
+      ipucu: 'İlk basamak mı, SSRI\'a dirençli 2. basamak mı, yoksa gerçek yaşam NHS bakımı mı?',
+      ogeler: [
+        { id: 'tads', etiket: 'TADS (2004)', rol: 'İlk basamak orta-ağır ergen MDB', fark: 'Fluoksetin + BDT (%71) > Yalnız Fluoksetin (%61) > BDT (%43) ≈ Plasebo (%35). BDT suisidaliteye karşı koruyucu.' },
+        { id: 'tordia', etiket: 'TORDIA (2008)', rol: 'İlk SSRI\'a DİRENÇLİ ergen MDB', fark: '2. SSRI + BDT (%55) > Yalnız ilaç geçişi (%41). Venlafaksin 2. SSRI\'dan üstün değil ama KV/cilt yan etkisi fazla!' },
+        { id: 'adapt', etiket: 'ADAPT (2007)', rol: 'Gerçek yaşam NHS CAMHS (suisidal olgular dahil)', fark: 'Yapılandırılmış aktif klinik bakım + Fluoksetin zaten %61 yanıt verdi; akut dönemde ek BDT fark yaratmadı (%57).' }
+      ]
+    },
+    {
+      baslik: '2. Anksiyete ve OKB Üçlüsü: CAMS vs POTS I vs POTS II',
+      ipucu: 'Non-OKB anksiyete üçlüsü mü, OKB ilk tedavi mi, yoksa SSRI\'a kısmi yanıtlı OKB güçlendirmesi mi?',
+      ogeler: [
+        { id: 'cams', etiket: 'CAMS (2008)', rol: 'Non-OKB Anksiyete (AAB, YAB, Sosyal Fobi)', fark: 'Sertralin + Coping Cat BDT %81! Yalnız BDT (%60) ≈ Yalnız Sertralin (%55) > Plasebo (%24). (6 yıl izlemi: CAMELS).' },
+        { id: 'pots', etiket: 'POTS I (2004)', rol: 'Pediatrik OKB — İlk Tedavi', fark: 'Plasebo yanıtı çok düşük (%4)! Tam remisyonda Sertralin + ERP-BDT (%54) ve Yalnız ERP (%39) > Yalnız Sertralin (%21).' },
+        { id: 'pots', etiket: 'POTS II (2011)', rol: 'Pediatrik OKB — SSRI\'a Kısmi Yanıt', fark: 'SSRI yanına tam protokol uzman ERP-BDT eklemek %68,6 yanıt verir; ilaç vizitinde kısa BDT önerisi (%34) işe yaramaz.' }
+      ]
+    },
+    {
+      baslik: '3. DEHB Yaş ve Eş Tanı Üçlüsü: MTA vs PATS vs RUPP-MPH',
+      ipucu: 'Aynı ilaç (metilfenidat) okul çağında, okul öncesinde ve otizmde nasıl farklı davranır?',
+      ogeler: [
+        { id: 'mta', etiket: 'MTA (1999)', rol: 'Okul Çağı (7–9,9 yaş) Bileşik Tip DEHB', fark: 'Algoritmik titrasyonlu MPH (%56) ve Kombine (%68) >> Toplum olağan bakımı (%25). Aylık ölçekli izlem belirleyici.' },
+        { id: 'pats', etiket: 'PATS (2006)', rol: 'Okul Öncesi (3–5,5 yaş) Ağır DEHB', fark: 'Önce 10 hf ebeveyn eğitimi! MPH etkisi okul çağından daha küçük, huzursuzluk/iştah/büyüme yan etkisi (%11 bırakma) daha fazla.' },
+        { id: 'rupp-osb-mph', etiket: 'RUPP-MPH (2005)', rol: 'Otizm (5–14 yaş) + Hiperaktivite', fark: 'Yanıt oranı ~%49\'a düşer, irritabilite/ağlama artışı nedeniyle bırakma %18\'e çıkar → çok düşük test dozuyla başla!' }
+      ]
+    },
+    {
+      baslik: '4. Pediatrik Bipolar Üçlüsü: TEAM vs CoLT vs DelBello Lurasidon',
+      ipucu: 'Akut manide karşılaştırma mı, lityumun plasebo kanıtı mı, yoksa bipolar depresyon mu?',
+      ogeler: [
+        { id: 'team', etiket: 'TEAM (2012)', rol: '6–15 yaş Akut Mani/Karma — Baş Başa Karşılaştırma', fark: 'Risperidon (%68,5) >> Lityum (%35,6) ve Valproat (%24), ancak risperidonda kilo ve prolaktin artışı ağır.' },
+        { id: 'colt-lityum', etiket: 'CoLT (2015)', rol: '7–17 yaş Akut Mani — Lityum vs Plasebo', fark: 'Lityum plasebodan üstün (%47 vs %21 → ≥7y FDA onayı) ve kilo artışı plasebodan farksız! TSH (%25 artış) izlenmeli.' },
+        { id: 'delbello-lurasidon', etiket: 'DelBello (2017)', rol: '10–17 yaş Bipolar I DEPRESYON', fark: 'Ketiapin pediatrik bipolar depresyonda başarısızken Lurasidon (20–80 mg yemekle) etkili (d = 0,45) ve metabolik nötr.' }
+      ]
+    },
+    {
+      baslik: '5. Antipsikotik ve Psikoz Üçlüsü: TEOSS vs Shaw COS vs SATIETY',
+      ipucu: 'İlk basamak erken psikoz mu, dirençli şizofreni mi, yoksa antipsikotik-naif metabolik kohort mu?',
+      ogeler: [
+        { id: 'teoss', etiket: 'TEOSS (2008)', rol: '8–19 yaş Erken Başlangıçlı Şizofreni — İlk Basamak', fark: 'Molindon (%50), Risperidon (%46), Olanzapin (%34) eşit etkili; Olanzapin kolu +6,1 kg artışla erken durduruldu!' },
+        { id: 'shaw-klozapin', etiket: 'Shaw COS (2006)', rol: '7–16 yaş En Az 2 İlaca DİRENÇLİ Çocukluk Şizofrenisi', fark: 'Klozapin (%66), yüksek doz olanzapine (%33) özellikle negatif belirtilerde (d = 0,89) net üstün.' },
+        { id: 'satiety', etiket: 'SATIETY (2009)', rol: '4–19 yaş Antipsikotik-Naif İlk 11 Hafta Metabolik Risk', fark: 'Olanzapin +8,5 kg, Ketiapin +6,1 kg, Risperidon +5,3 kg, Aripiprazol +4,4 kg (aripiprazolde lipid artışı yok).' }
+      ]
+    },
+    {
+      baslik: '6. Otizm ve Yıkıcı Davranış Üçlüsü: RUPP-Risperidon vs STAART vs TOSCA',
+      ipucu: 'OSB irritabilitesi mi, OSB stereotipisi mi, yoksa DEHB + şiddetli fiziksel agresyon mu?',
+      ogeler: [
+        { id: 'rupp-osb-risperidon', etiket: 'RUPP-Risp (2002)', rol: 'OSB + Ağır Öfke, Agresyon, Kendine Zarar Verme', fark: 'Risperidon %69 vs Plasebo %12 (çok güçlü pozitif etki, +2,7 kg kilo artışı; çekirdek sosyal belirtiyi değiştirmez).' },
+        { id: 'staart-sitalopram', etiket: 'STAART (2009)', rol: 'OSB + Tekrarlayıcı / Stereotipik Davranışlar', fark: 'Sitalopram %33 vs Plasebo %34 (tamamen NEGATİF!) + 2 kat davranışsal aktivasyon/dürtüsellik.' },
+        { id: 'tosca', etiket: 'TOSCA (2014)', rol: 'DEHB + KOKGB/DB + Şiddetli Fiziksel Agresyon', fark: 'Önce OROS-MPH + ebeveyn eğitimi (%70 yanıt!); risperidon yalnız 3. haftada hâlâ süren agresyonda eklenir.' }
+      ]
+    }
+  ];
+
+  var SINAV_IPUCLARI = {
+    s1: 'TORDIA 2×2 tasarımını hatırla: BDT eklemek ne yaptı, venlafaksin ikinci SSRI\'ı geçebildi mi?',
+    s2: 'OSB\'deki aynılık ısrarı = OKB kompülsiyonu mudur? NIH STAART ağının serotonerjik aktivasyon bulgusunu düşün.',
+    s3: 'Üç ilaç da ~%34–50 bandında yanıt verdi ama bir kolda 8 haftada >6 kg ağırlık sıçraması oldu.',
+    s4: 'POTS I\'de plasebo yanıtı sadece %3,6 idi; POTS II ise kısmi yanıtta "ayaküstü öneri" ile "tam protokol ERP"yi kıyasladı.',
+    s5: 'Toplum kolu yılda 1–2 kez kısa kontrole giderken MTA ilaç kolunda aylık öğretmen ölçeği ve günde 3 doz kapsama vardı.',
+    s6: 'Plasebo yanıtı hangi bozuklukta %45–50\'ye çıkarak ilaç-plasebo makasını daraltır (NNT\'yi büyütür)?',
+    s7: 'En yüksek H1/5-HT2C blokajı yapan ajandan parsiyel agoniste doğru sırala; naif gençte en düşüğü bile +4,4 kg idi.',
+    s8: 'TOSCA "polifarmasiye hemen başla" çalışması değil, "önce tekli stimülan + ebeveyn eğitimini optimize et" çalışmasıdır.',
+    s9: 'RIAT girişimi ham klinik çalışma raporlarındaki "emosyonel labilite" kodlarının altında ne buldu?',
+    s10: 'NICE kılavuzunun da benimsediği yaş ayrımı: çocukta tolerabiliteyle öne çıkan stimülan hangisi, erişkinde hangisi?',
+    s11: 'Erişkin bipolar depresyonda çok kullanılan ketiapin çocuklarda yüksek plasebo yanıtını aşamadı; 2017\'de ≥10 yaş onayı alan yemekle alınan ajan hangisi?',
+    s12: 'Akut %81 başarı harikadır ama 6 yıllık CAMELS izleminde kesintisiz remisyonda kalan oran dörtte birden bile azdı.',
+    s13: '0,5 mg/kg başlangıç basamağıdır; 1,8 mg/kg ile arasında fark olmayan hedef mg/kg basamağını düşün.',
+    s14: 'İkinci kuşak antipsikotiklerden farklı olarak lityum metabolik açıdan rahattır ama hangi endokrin testi (%25 artış) ister?',
+    s15: 'Marcus 2009 sabit doz çalışmasında doz yükseldikçe yanıt çizgisi düzleşti (plato); yüksek doz akatizi/sedasyonu artırır.'
+  };
+  (window.KOSE_TASI_SINAV || []).forEach(function (s) {
+    s.ipucu = SINAV_IPUCLARI[s.id] || '';
+  });
 })();

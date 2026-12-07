@@ -1610,6 +1610,7 @@
 
   var CALISILAN_KEY = 'pr-calisilan-rkc';
   var SINAV_KEY = 'pr-calisma-sinav';
+  var YOGUNLUK_KEY = 'pr-calisma-yogunluk';
 
   function calisilanOku() {
     try {
@@ -1624,6 +1625,13 @@
     try { localStorage.setItem(CALISILAN_KEY, JSON.stringify(liste)); } catch (e) {}
     return idx < 0;
   }
+  function calisilanIsaretle(id) {
+    var liste = calisilanOku();
+    if (liste.indexOf(id) < 0) {
+      liste.push(id);
+      try { localStorage.setItem(CALISILAN_KEY, JSON.stringify(liste)); } catch (e) {}
+    }
+  }
   function sinavYanitOku() {
     try {
       var d = JSON.parse(localStorage.getItem(SINAV_KEY) || '{}');
@@ -1633,16 +1641,37 @@
   function sinavYanitKaydet(obj) {
     try { localStorage.setItem(SINAV_KEY, JSON.stringify(obj)); } catch (e) {}
   }
+  function yogunlukOku() {
+    try {
+      var v = localStorage.getItem(YOGUNLUK_KEY);
+      return v === 'detay' ? 'detay' : 'vizit';
+    } catch (e) { return 'vizit'; }
+  }
 
   var calismaDurum = {
+    seviye: 0, // 0: tümü, 1: 1. Yıl İlk 10, 2: 2-3. Yıl, 3: Kıdemli & Sınav
+    yogunluk: yogunlukOku(), // 'vizit' (10 sn özet) | 'detay' (tam akademik)
     alan: 'hepsi',
     tur: 'hepsi', // 'hepsi' | 'negatif' | 'meta' | 'calisilmayan'
     ilac: '',
     arama: '',
-    gorunum: 'kart', // 'kart' | 'soru' | 'tablo' | 'zaman' | 'sinav'
+    gorunum: 'kart', // 'kart' | 'karisik' | 'ezber' | 'soru' | 'sinav' | 'tablo' | 'zaman'
+    tabloAltMod: 'tablo', // 'tablo' | 'zaman'
     tabloSirala: 'alan', // 'alan' | 'yilYeni' | 'yilEski'
+    ezberDeste: '1', // '1' (1. Yıl İlk 10) | 'kalan' | 'tumu'
+    ezberIdx: 0,
+    ezberArka: false,
+    sinavTekMod: true,
+    sinavAktifIdx: 0,
+    sinavIpucuAcik: {},
     sentezAcik: false,
     vurguluId: ''
+  };
+
+  var SEVIYE_ROZET = {
+    1: { kisa: '🌱 1. Yıl Temel', sinif: 'sev1' },
+    2: { kisa: '🩺 2–3. Yıl', sinif: 'sev2' },
+    3: { kisa: '🎖️ Kıdemli/Sınav', sinif: 'sev3' }
   };
 
   function kanitSentezSvgPanoUret() {
@@ -1701,6 +1730,8 @@
     var alanlar = window.CALISMA_ALANLAR || {};
     var sorular = window.KLINIK_SORU_REHBERI || [];
     var sinavSorulari = window.KOSE_TASI_SINAV || [];
+    var karisiklar = window.KARISTIRILAN_CALISMALAR || [];
+    var rotalar = window.ASISTAN_ROTALARI || {};
 
     calismaDurum.vurguluId = '';
     if (altParam) {
@@ -1708,10 +1739,25 @@
         calismaDurum.gorunum = 'soru';
       } else if (altParam === 'sinav') {
         calismaDurum.gorunum = 'sinav';
+      } else if (altParam === 'karistirilanlar' || altParam === 'karisik') {
+        calismaDurum.gorunum = 'karisik';
+      } else if (altParam === 'ezber' || altParam === 'flashcard') {
+        calismaDurum.gorunum = 'ezber';
+      } else if (altParam === 'tablo') {
+        calismaDurum.gorunum = 'tablo';
+        calismaDurum.tabloAltMod = 'tablo';
+      } else if (altParam === 'kronoloji' || altParam === 'zaman') {
+        calismaDurum.gorunum = 'tablo';
+        calismaDurum.tabloAltMod = 'zaman';
+      } else if (altParam === 'ilk10') {
+        calismaDurum.seviye = 1;
+        calismaDurum.gorunum = 'kart';
       } else if (alanlar[altParam]) {
         calismaDurum.alan = altParam;
-        if (calismaDurum.gorunum === 'soru' || calismaDurum.gorunum === 'sinav') calismaDurum.gorunum = 'kart';
+        calismaDurum.seviye = 0;
+        calismaDurum.gorunum = 'kart';
       } else if (tum.some(function (c) { return c.id === altParam; })) {
+        calismaDurum.seviye = 0;
         calismaDurum.alan = 'hepsi';
         calismaDurum.tur = 'hepsi';
         calismaDurum.ilac = '';
@@ -1719,10 +1765,11 @@
         calismaDurum.gorunum = 'kart';
         calismaDurum.vurguluId = altParam;
       } else if (ilacBul(altParam)) {
+        calismaDurum.seviye = 0;
         calismaDurum.alan = 'hepsi';
         calismaDurum.tur = 'hepsi';
         calismaDurum.ilac = altParam;
-        if (calismaDurum.gorunum === 'soru' || calismaDurum.gorunum === 'sinav') calismaDurum.gorunum = 'kart';
+        calismaDurum.gorunum = 'kart';
       }
     }
 
@@ -1737,56 +1784,92 @@
       .filter(function (x) { return !!x.ilac; })
       .sort(function (a, b) { return b.sayi - a.sayi || a.ilac.ad.localeCompare(b.ilac.ad, 'tr'); });
 
-    var calisilanSayi = calisilanOku().filter(function (id) { return tum.some(function (c) { return c.id === id; }); }).length;
+    var okunanSet = calisilanOku();
+    var calisilanSayi = okunanSet.filter(function (id) { return tum.some(function (c) { return c.id === id; }); }).length;
     var negatifSayi = tum.filter(function (c) { return c.tur === 'negatif'; }).length;
     var metaSayi = tum.filter(function (c) { return c.tur === 'meta'; }).length;
+
+    function seviyeSayilari(sv) {
+      var alt = sv === 0 ? tum : tum.filter(function (c) { return c.seviye === sv; });
+      var ok = alt.filter(function (c) { return okunanSet.indexOf(c.id) >= 0; }).length;
+      return { top: alt.length, ok: ok };
+    }
+
+    var filtreGoster = (calismaDurum.gorunum === 'kart' || calismaDurum.gorunum === 'tablo');
 
     var h = '<section class="kart bolum pr-calisma-ust">' +
       '<div class="pr-secici-baslik-satir">' +
         '<div>' +
-          '<h2>Çocuk ve Ergen Psikofarmakolojisinde Köşe Taşı Çalışmalar Atlası</h2>' +
-          '<div class="alt-baslik">1992–2023 arasında pediatrik doz, kombinasyon, basamaklı tedavi ve güvenlik ilkelerini şekillendiren <b>' + tum.length + ' temel RKÇ, kohort, RIAT analizi ve ağ meta-analizi</b>.</div>' +
+          '<h2>Çocuk ve Ergen Psikofarmakolojisi — Asistan Köşe Taşı Rehberi</h2>' +
+          '<div class="alt-baslik">Sabah viziti, poliklinik, makale saati ve uzmanlık sınavı için kademelendirilmiş <b>' + tum.length + ' temel klinik çalışma</b> (1992–2023 · PubMed/DOI doğrulamalı).</div>' +
         '</div>' +
-        '<div class="pr-calisma-ilerleme-rozet" id="prCalismaIlerlemeRozet" title="Kartlardaki Çalışıldı düğmesiyle ilerlemenizi takip edin">' +
-          '<span>✓ Çalışılan: <b id="prCalisilanSayac">' + calisilanSayi + '</b> / ' + tum.length + '</span>' +
-          '<i class="pr-ilerleme-cubuk"><em id="prCalisilanBar" style="width:' + Math.round((calisilanSayi / Math.max(1, tum.length)) * 100) + '%"></em></i>' +
+        '<div class="pr-calisma-sag-araclar">' +
+          '<div class="pr-yogunluk-anahtar" id="prYogunlukAnahtar" role="group" aria-label="Kart okuma yoğunluğu"' + (calismaDurum.gorunum !== 'kart' ? ' hidden' : '') + '>' +
+            '<button type="button" class="' + (calismaDurum.yogunluk === 'vizit' ? 'aktif' : '') + '" data-yog="vizit" title="10 saniyede vizit cümlesi, akılda tutma anahtarı ve grafik">⚡ Vizit Özeti</button>' +
+            '<button type="button" class="' + (calismaDurum.yogunluk === 'detay' ? 'aktif' : '') + '" data-yog="detay" title="Tam bulgu, güvenlik, uzun dönem izlem ve metodolojik eleştiri">📖 Tam Kart</button>' +
+          '</div>' +
+          '<div class="pr-calisma-ilerleme-rozet" id="prCalismaIlerlemeRozet" title="Kartlardaki ve ezber destesindeki Çalışıldı düğmesiyle ilerlemenizi takip edin">' +
+            '<span>✓ Öğrenilen: <b id="prCalisilanSayac">' + calisilanSayi + '</b> / ' + tum.length + '</span>' +
+            '<i class="pr-ilerleme-cubuk"><em id="prCalisilanBar" style="width:' + Math.round((calisilanSayi / Math.max(1, tum.length)) * 100) + '%"></em></i>' +
+          '</div>' +
         '</div>' +
       '</div>' +
 
-      '<div class="sekmeler pr-calisma-gorunum-sec" id="prCalismaGorunum" role="tablist" aria-label="Köşe taşı çalışmalar mod seçimi" style="margin-bottom:12px">' +
-        '<button type="button" class="' + (calismaDurum.gorunum === 'kart' ? 'aktif' : '') + '" data-gor="kart">📋 Klinik Kartlar (' + tum.length + ')</button>' +
-        '<button type="button" class="' + (calismaDurum.gorunum === 'soru' ? 'aktif' : '') + '" data-gor="soru">🧭 Klinik Soru → Kanıt (' + sorular.length + ')</button>' +
-        '<button type="button" class="' + (calismaDurum.gorunum === 'tablo' ? 'aktif' : '') + '" data-gor="tablo">📊 Karşılaştırma Tablosu</button>' +
-        '<button type="button" class="' + (calismaDurum.gorunum === 'zaman' ? 'aktif' : '') + '" data-gor="zaman">⏳ Kronolojik Evrim (1992→2023)</button>' +
-        '<button type="button" class="' + (calismaDurum.gorunum === 'sinav' ? 'aktif' : '') + '" data-gor="sinav">🎯 Kendini Sına (' + sinavSorulari.length + ' Vaka)</button>' +
+      /* 6 Asistan Odaklı Mod Sekmesi */
+      '<div class="sekmeler pr-calisma-gorunum-sec" id="prCalismaGorunum" role="tablist" aria-label="Asistan çalışma modu seçimi" style="margin-bottom:12px">' +
+        '<button type="button" class="' + (calismaDurum.gorunum === 'kart' ? 'aktif' : '') + '" data-gor="kart">📋 Çalışma Kartları</button>' +
+        '<button type="button" class="' + (calismaDurum.gorunum === 'karisik' ? 'aktif' : '') + '" data-gor="karisik">🔀 Karıştırılanlar (' + karisiklar.length + ')</button>' +
+        '<button type="button" class="' + (calismaDurum.gorunum === 'ezber' ? 'aktif' : '') + '" data-gor="ezber">🃏 Ezber Kartları</button>' +
+        '<button type="button" class="' + (calismaDurum.gorunum === 'soru' ? 'aktif' : '') + '" data-gor="soru">🧭 Poliklinik Soruları (' + sorular.length + ')</button>' +
+        '<button type="button" class="' + (calismaDurum.gorunum === 'sinav' ? 'aktif' : '') + '" data-gor="sinav">🎯 Vaka Sınavı (' + sinavSorulari.length + ')</button>' +
+        '<button type="button" class="' + (calismaDurum.gorunum === 'tablo' ? 'aktif' : '') + '" data-gor="tablo">📊 Tablo & Kronoloji</button>' +
       '</div>' +
 
-      '<details class="pr-sentez-detay"' + (calismaDurum.sentezAcik ? ' open' : '') + ' id="prSentezDetay">' +
-        '<summary>📊 Görsel Kanıt Sentezi: Pediatrik Plasebo/NNT Paradoksu ve İlaç + Psikoterapi Sinerjisi Grafikleri</summary>' +
-        kanitSentezSvgPanoUret() +
-      '</details>' +
+      /* 3 Kademeli Asistan Öğrenme Rotası (Kart ve Tablo modlarında etkin) */
+      '<div id="prCalismaFiltreBlok"' + (!filtreGoster ? ' hidden' : '') + '>' +
+        '<div class="pr-asistan-rota-izgara" id="prAsistanRotaBar" role="group" aria-label="Asistan kıdem seviyesine göre çalışma rotası">' +
+          [
+            { sv: 0, bas: '📚 Tüm Çalışmalar', alt: '1992–2023 tam kanıt atlası' },
+            { sv: 1, bas: '🌱 1. Yıl İlk 10', alt: 'Poliklinikte ilk bilinecek 10 temel' },
+            { sv: 2, bas: '🩺 2–3. Yıl Klinik', alt: 'Dirençli olgu, okul öncesi & OSB' },
+            { sv: 3, bas: '🎖️ Kıdemli & Sınav', alt: 'İleri kanıt, RIAT & yeni onaylar' }
+          ].map(function (r) {
+            var st = seviyeSayilari(r.sv);
+            var ak = calismaDurum.seviye === r.sv;
+            return '<button type="button" class="pr-rota-kart' + (ak ? ' aktif' : '') + '" data-seviye="' + r.sv + '" aria-pressed="' + (ak ? 'true' : 'false') + '">' +
+              '<div class="pr-rk-ust"><b>' + esc(r.bas) + '</b><span class="pr-rk-sayi" data-rota-say="' + r.sv + '">' + st.ok + '/' + st.top + '</span></div>' +
+              '<small>' + esc(r.alt) + '</small></button>';
+          }).join('') +
+        '</div>' +
+        (calismaDurum.seviye > 0 && rotalar[calismaDurum.seviye]
+          ? '<div class="pr-rota-aciklama">' + esc(rotalar[calismaDurum.seviye].aciklama) + '</div>'
+          : '') +
 
-      '<div id="prCalismaFiltreBlok"' + ((calismaDurum.gorunum === 'soru' || calismaDurum.gorunum === 'sinav') ? ' hidden' : '') + '>' +
-        '<div class="cipler" id="prCalismaAlanCip" style="margin:12px 0 8px">' +
-          '<button type="button" class="cip' + (calismaDurum.alan === 'hepsi' ? ' aktif' : '') + '" data-alan="hepsi">Tüm Alanlar (' + tum.length + ')</button>' +
+        '<details class="pr-sentez-detay"' + (calismaDurum.sentezAcik ? ' open' : '') + ' id="prSentezDetay">' +
+          '<summary>📊 Görsel Kanıt Özeti: Neden Anksiyetede NNT=3 iken Depresyonda NNT=10? & İlaç+BDT Sinerjisi</summary>' +
+          kanitSentezSvgPanoUret() +
+        '</details>' +
+
+        '<div class="cipler" id="prCalismaAlanCip" style="margin:10px 0 8px">' +
+          '<button type="button" class="cip' + (calismaDurum.alan === 'hepsi' ? ' aktif' : '') + '" data-alan="hepsi">Tüm Tanı Alanları</button>' +
           Object.keys(alanlar).map(function (ak) {
             var a = alanlar[ak];
             var n = tum.filter(function (c) { return c.alan === ak; }).length;
-            return '<button type="button" class="cip' + (calismaDurum.alan === ak ? ' aktif' : '') + '" data-alan="' + esc(ak) + '" style="--sinif:' + a.renk + '"><i class="nokta"></i>' + esc(a.ad) + ' (' + n + ')</button>';
+            return '<button type="button" class="cip' + (calismaDurum.alan === ak ? ' aktif' : '') + '" data-alan="' + esc(ak) + '" style="--sinif:' + a.renk + '"><i class="nokta"></i>' + esc(a.kisa) + ' (' + n + ')</button>';
           }).join('') +
         '</div>' +
 
         '<div class="pr-calisma-tur-bar" id="prCalismaTurBar">' +
-          '<span class="pr-son-etiket">Kanıt türü:</span>' +
+          '<span class="pr-son-etiket">Hızlı süz:</span>' +
           '<button type="button" class="pr-ahb-cip' + (calismaDurum.tur === 'hepsi' ? ' aktif' : '') + '" data-ctur="hepsi">Tümü</button>' +
-          '<button type="button" class="pr-ahb-cip' + (calismaDurum.tur === 'meta' ? ' aktif' : '') + '" data-ctur="meta">🌐 Ağ Meta-Analizleri (' + metaSayi + ')</button>' +
-          '<button type="button" class="pr-ahb-cip' + (calismaDurum.tur === 'negatif' ? ' aktif' : '') + '" data-ctur="negatif">⚠️ Negatif / Metodolojik Dersler (' + negatifSayi + ')</button>' +
-          '<button type="button" class="pr-ahb-cip' + (calismaDurum.tur === 'calisilmayan' ? ' aktif' : '') + '" data-ctur="calisilmayan">☆ Henüz Çalışmadıklarım</button>' +
+          '<button type="button" class="pr-ahb-cip' + (calismaDurum.tur === 'meta' ? ' aktif' : '') + '" data-ctur="meta">🌐 Lancet Ağ Meta-Analizleri (' + metaSayi + ')</button>' +
+          '<button type="button" class="pr-ahb-cip' + (calismaDurum.tur === 'negatif' ? ' aktif' : '') + '" data-ctur="negatif">⚠️ Negatif / Uyarıcı Dersler (' + negatifSayi + ')</button>' +
+          '<button type="button" class="pr-ahb-cip' + (calismaDurum.tur === 'calisilmayan' ? ' aktif' : '') + '" data-ctur="calisilmayan">☆ Henüz Öğrenmediklerim</button>' +
         '</div>' +
 
         '<div class="pr-calisma-filtre-satir" style="margin-top:10px">' +
           '<div class="pr-calisma-arama-kutu">' +
-            '<input type="search" id="prCalismaArama" placeholder="Çalışma kısaltması (MTA, TADS, TORDIA, CAMS, POTS, SATIETY, Study 329, CoLT…), ilaç veya kavram ara…" value="' + esc(calismaDurum.arama) + '" autocomplete="off">' +
+            '<input type="search" id="prCalismaArama" placeholder="Kısaltma (TADS, TORDIA, MTA, SATIETY…), ilaç veya klinik kavram ara…" value="' + esc(calismaDurum.arama) + '" autocomplete="off">' +
           '</div>' +
           '<div class="pr-calisma-ilac-sec">' +
             '<select id="prCalismaIlacSec" aria-label="İlaç süzgeci">' +
@@ -1808,13 +1891,32 @@
     var sentezDet = document.getElementById('prSentezDetay');
     if (sentezDet) sentezDet.ontoggle = function () { calismaDurum.sentezAcik = sentezDet.open; };
 
+    var yogBar = document.getElementById('prYogunlukAnahtar');
+    if (yogBar) yogBar.onclick = function (e) {
+      var b = e.target.closest && e.target.closest('[data-yog]');
+      if (!b) return;
+      calismaDurum.yogunluk = b.dataset.yog;
+      try { localStorage.setItem(YOGUNLUK_KEY, calismaDurum.yogunluk); } catch (er) {}
+      Array.prototype.forEach.call(yogBar.querySelectorAll('button'), function (c) { c.classList.toggle('aktif', c === b); });
+      calismalariCiz();
+    };
+
+    var rotaBar = document.getElementById('prAsistanRotaBar');
+    if (rotaBar) rotaBar.onclick = function (e) {
+      var b = e.target.closest && e.target.closest('[data-seviye]');
+      if (!b) return;
+      calismaDurum.seviye = +b.dataset.seviye;
+      sayfaCalismalar();
+    };
+
     document.getElementById('prCalismaGorunum').onclick = function (e) {
       var b = e.target.closest && e.target.closest('[data-gor]');
       if (!b) return;
       calismaDurum.gorunum = b.dataset.gor;
       Array.prototype.forEach.call(this.querySelectorAll('button'), function (c) { c.classList.toggle('aktif', c === b); });
       var fb = document.getElementById('prCalismaFiltreBlok');
-      if (fb) fb.hidden = (calismaDurum.gorunum === 'soru' || calismaDurum.gorunum === 'sinav');
+      if (fb) fb.hidden = !(calismaDurum.gorunum === 'kart' || calismaDurum.gorunum === 'tablo');
+      if (yogBar) yogBar.hidden = calismaDurum.gorunum !== 'kart';
       calismalariCiz();
     };
     document.getElementById('prCalismaAlanCip').onclick = function (e) {
@@ -1836,6 +1938,7 @@
     var ilSel = document.getElementById('prCalismaIlacSec');
     ilSel.onchange = function () { calismaDurum.ilac = ilSel.value; calismalariCiz(); };
     document.getElementById('prCalismaSifirla').onclick = function () {
+      calismaDurum.seviye = 0;
       calismaDurum.alan = 'hepsi';
       calismaDurum.tur = 'hepsi';
       calismaDurum.ilac = '';
@@ -1853,11 +1956,19 @@
 
   function ilerlemeRozetGuncelle() {
     var tum = window.KOSE_TASI_CALISMALAR || [];
-    var n = calisilanOku().filter(function (id) { return tum.some(function (c) { return c.id === id; }); }).length;
+    var okunan = calisilanOku();
+    var n = okunan.filter(function (id) { return tum.some(function (c) { return c.id === id; }); }).length;
     var sEl = document.getElementById('prCalisilanSayac');
     var bEl = document.getElementById('prCalisilanBar');
     if (sEl) sEl.textContent = String(n);
     if (bEl) bEl.style.width = Math.round((n / Math.max(1, tum.length)) * 100) + '%';
+    [0, 1, 2, 3].forEach(function (sv) {
+      var el = document.querySelector('[data-rota-say="' + sv + '"]');
+      if (!el) return;
+      var alt = sv === 0 ? tum : tum.filter(function (c) { return c.seviye === sv; });
+      var ok = alt.filter(function (c) { return okunan.indexOf(c.id) >= 0; }).length;
+      el.textContent = ok + '/' + alt.length;
+    });
   }
 
   function calismaFiltrele() {
@@ -1866,6 +1977,7 @@
     var q = sadeMetin(calismaDurum.arama.trim());
     var parcalar = q ? q.split(/\s+/) : [];
     var suz = tum.filter(function (c) {
+      if (calismaDurum.seviye > 0 && c.seviye !== calismaDurum.seviye) return false;
       if (calismaDurum.alan !== 'hepsi' && c.alan !== calismaDurum.alan) return false;
       if (calismaDurum.tur === 'negatif' && c.tur !== 'negatif') return false;
       if (calismaDurum.tur === 'meta' && c.tur !== 'meta') return false;
@@ -1873,12 +1985,12 @@
       if (calismaDurum.ilac && (c.ilaclar || []).indexOf(calismaDurum.ilac) < 0) return false;
       if (parcalar.length) {
         var ilacAdlari = (c.ilaclar || []).map(function (id) { var il = ilacBul(id); return il ? il.ad : id; }).join(' ');
-        var saman = sadeMetin([c.kisaAd, c.yil, c.turEtiket, c.etkiOzeti, c.tamAd, c.altBaslik, c.kaynak, c.orneklem, c.bulgu, c.klinikIlke, c.guvenlikNotu, c.uzunDonem, c.metodoloji, ilacAdlari].join(' '));
+        var saman = sadeMetin([c.kisaAd, c.yil, c.turEtiket, c.etkiOzeti, c.tamAd, c.altBaslik, c.kaynak, c.orneklem, c.vizitCumlesi, c.ezberIpucu, c.bulgu, c.klinikIlke, c.guvenlikNotu, c.uzunDonem, c.metodoloji, ilacAdlari].join(' '));
         if (!parcalar.every(function (p) { return saman.indexOf(p) >= 0; })) return false;
       }
       return true;
     });
-    if (calismaDurum.gorunum === 'zaman') {
+    if (calismaDurum.gorunum === 'tablo' && calismaDurum.tabloAltMod === 'zaman') {
       suz.sort(function (a, b) { return a.yil - b.yil || a.kisaAd.localeCompare(b.kisaAd, 'tr'); });
     } else if (calismaDurum.gorunum === 'tablo') {
       if (calismaDurum.tabloSirala === 'yilYeni') suz.sort(function (a, b) { return b.yil - a.yil; });
@@ -1887,10 +1999,29 @@
     return suz;
   }
 
+  function picoMetniUret(c) {
+    var kolYazi = (c.kollar || []).map(function (k) {
+      return k[0] + ': ' + trSayi(k[1], k[1] % 1 === 0 ? 0 : 1) + (c.barBirim == null ? '%' : c.barBirim);
+    }).join(' | ');
+    return '🎤 MAKALE SAATİ (JOURNAL CLUB) SUNUM ÖZETİ — ' + c.kisaAd + ' (' + c.yil + ')\n' +
+      'Başlık: ' + c.tamAd + '\n' +
+      'Kaynak: ' + c.kaynak + ' (' + c.url + ')\n\n' +
+      '• P (Katılımcılar): ' + c.orneklem + '\n' +
+      '• I / C (Tasarım ve Kollar): ' + c.tasarim + ' → ' + kolYazi + '\n' +
+      '• O (Birincil Sonlanım): ' + c.barBaslik + ' (' + (c.etkiOzeti || '') + ')\n' +
+      '• Vizit Ana Mesajı: ' + duzYildizsiz(c.vizitCumlesi || c.klinikIlke) + '\n' +
+      '• Güvenlilik ve İzlem: ' + duzYildizsiz(c.guvenlikNotu) + '\n' +
+      (c.uzunDonem ? '• Uzun Dönem İzlem: ' + duzYildizsiz(c.uzunDonem) + '\n' : '') +
+      (c.metodoloji ? '• Eleştirel Okuma / Metodoloji: ' + duzYildizsiz(c.metodoloji) : '');
+  }
+
   function calismaKartHtml(c) {
     var alanBilgi = (window.CALISMA_ALANLAR || {})[c.alan] || { ad: c.alan, kisa: c.alan, renk: 'var(--vurgu)' };
     var vurgulu = calismaDurum.vurguluId === c.id;
     var okundu = calisilanOku().indexOf(c.id) >= 0;
+    var vizitModu = calismaDurum.yogunluk === 'vizit' && !vurgulu;
+    var sevBilgi = SEVIYE_ROZET[c.seviye] || SEVIYE_ROZET[2];
+
     var ilacBaglar = (c.ilaclar || []).map(function (id) {
       var il = ilacBul(id);
       return il ? '<a class="pr-calisma-ilac-cip" href="#/ilac/' + esc(id) + '">💊 ' + esc(il.ad) + '</a>' : '';
@@ -1906,43 +2037,69 @@
     }).join('');
 
     var turSinif = c.tur === 'negatif' ? ' negatif' : (c.tur === 'meta' ? ' meta' : '');
+    var kolOzetHtml = (c.kollar || []).map(function (k) {
+      return '<li><b>' + esc(k[0]) + ':</b> ' + trSayi(k[1], k[1] % 1 === 0 ? 0 : 1) + esc(c.barBirim == null ? '%' : c.barBirim) + '</li>';
+    }).join('');
+
+    var detayBlok =
+      '<div class="pr-ck-metinler">' +
+        '<p><b>Temel bulgu:</b> ' + zenginEsc(c.bulgu) + '</p>' +
+        '<div class="pr-ck-ilke"><b>💡 Poliklinik pratiğine yansıyan ilke:</b> ' + zenginEsc(c.klinikIlke) + '</div>' +
+        '<p class="pr-ck-guvenlik"><b>⚠️ Güvenlilik ve izlem dersi:</b> ' + zenginEsc(c.guvenlikNotu) + '</p>' +
+        ((c.uzunDonem || c.metodoloji)
+          ? '<div class="pr-ck-derin-ic" style="padding-top:4px;border-top:1px dashed var(--cizgi)">' +
+              (c.uzunDonem ? '<p><b>⏳ Uzun dönem izlem:</b> ' + zenginEsc(c.uzunDonem) + '</p>' : '') +
+              (c.metodoloji ? '<p><b>🧭 Metodolojik kritik:</b> ' + zenginEsc(c.metodoloji) + '</p>' : '') +
+            '</div>'
+          : '') +
+      '</div>';
+
+    var picoDetay =
+      '<details class="pr-ck-pico">' +
+        '<summary>🎤 Makale Saati (PICO) Sunum Şablonu</summary>' +
+        '<div class="pr-pico-govde">' +
+          '<div><b>P (Örneklem):</b> ' + esc(c.orneklem) + '</div>' +
+          '<div><b>I / C (Tasarım & Kollar):</b> ' + esc(c.tasarim) + '<ul>' + kolOzetHtml + '</ul></div>' +
+          '<div><b>O (Birincil Sonlanım):</b> ' + esc(c.barBaslik) + ' (' + esc(c.etkiOzeti || '') + ')</div>' +
+          (c.metodoloji ? '<div><b>⚖️ Eleştirel Okuma Notu:</b> ' + zenginEsc(c.metodoloji) + '</div>' : '') +
+          '<button type="button" class="pr-eylem-btn kucuk-btn" data-pico-kopya="' + esc(c.id) + '">📋 Sunum Şablonunu Kopyala</button>' +
+        '</div>' +
+      '</details>';
 
     return '<article class="kart pr-calisma-kart' + (vurgulu ? ' vurgulu-calisma' : '') + (c.tur === 'negatif' ? ' negatif-kart' : '') + '" id="calisma-' + esc(c.id) + '" style="--sinif:' + alanBilgi.renk + '">' +
       '<div class="pr-ck-ust">' +
         '<div class="pr-ck-rozetler">' +
           '<span class="pr-ck-akronim">' + esc(c.kisaAd) + '</span>' +
           '<span class="pr-ck-yil">' + c.yil + '</span>' +
+          '<span class="pr-seviye-rozet ' + sevBilgi.sinif + '">' + esc(sevBilgi.kisa) + '</span>' +
           '<span class="etiket"><i class="nokta"></i>' + esc(alanBilgi.kisa) + '</span>' +
-          (c.turEtiket ? '<span class="pr-ck-tur-rozet' + turSinif + '">' + esc(c.turEtiket) + '</span>' : '') +
+          (c.tur === 'negatif' || c.tur === 'meta' ? '<span class="pr-ck-tur-rozet' + turSinif + '">' + esc(c.turEtiket) + '</span>' : '') +
           (c.etkiOzeti ? '<span class="pr-ck-etki-rozet">' + esc(c.etkiOzeti) + '</span>' : '') +
         '</div>' +
         '<div class="pr-ck-sag-ust">' +
           '<button type="button" class="pr-eylem-btn kucuk-btn' + (okundu ? ' aktif' : '') + '" data-calisma-okundu="' + esc(c.id) + '" title="Çalışıldı / öğrenildi olarak işaretle">' + (okundu ? '✓ Çalışıldı' : '☆ İşaretle') + '</button>' +
-          '<a class="pr-eylem-btn kucuk-btn" href="' + esc(c.url) + '" target="_blank" rel="noopener" title="Birincil yayını PubMed / DOI üzerinde aç">' + (c.pmid ? 'PubMed ' + esc(c.pmid) + ' ↗' : 'DOI ↗') + '</a>' +
+          '<a class="pr-eylem-btn kucuk-btn" href="' + esc(c.url) + '" target="_blank" rel="noopener" title="Birincil yayını PubMed / DOI üzerinde aç">' + (c.pmid ? 'PubMed ↗' : 'DOI ↗') + '</a>' +
         '</div>' +
       '</div>' +
+
       '<div>' +
-        '<h3>' + esc(c.tamAd) + '</h3>' +
-        '<div class="pr-ck-orneklem" style="margin-top:2px">' + esc(c.orneklem) + ' · ' + esc(c.tasarim) + '</div>' +
+        '<h3>' + esc(c.altBaslik) + '</h3>' +
+        '<div class="pr-ck-orneklem" style="margin-top:3px">' + esc(c.tamAd) + ' · <b>' + esc(c.orneklem) + '</b></div>' +
       '</div>' +
-      '<p class="pr-ck-altbaslik">' + esc(c.altBaslik) + '</p>' +
+
+      /* Asistan Vizit Kutusu (Her iki modda da en üstte net spot!) */
+      '<div class="pr-vizit-spot">' +
+        '<div class="pr-vs-cumle"><b>💬 Vizitte 1 cümlede:</b> ' + esc(c.vizitCumlesi || '') + '</div>' +
+        (c.ezberIpucu ? '<div class="pr-vs-ipucu"><b>🧠 Akılda tut:</b> ' + esc(c.ezberIpucu) + '</div>' : '') +
+      '</div>' +
 
       (barlar ? '<div class="pr-ck-grafik"><div class="pr-ck-grafik-baslik">' + esc(c.barBaslik) + '</div>' + barlar + '</div>' : '') +
 
-      '<div class="pr-ck-metinler">' +
-        '<p><b>Temel bulgu:</b> ' + zenginEsc(c.bulgu) + '</p>' +
-        '<div class="pr-ck-ilke"><b>💡 Poliklinik pratiğine yansıyan ilke:</b> ' + zenginEsc(c.klinikIlke) + '</div>' +
-        '<p class="pr-ck-guvenlik"><b>⚠️ Güvenlilik ve izlem dersi:</b> ' + zenginEsc(c.guvenlikNotu) + '</p>' +
-        ((c.uzunDonem || c.metodoloji)
-          ? '<details class="pr-ck-derin"' + (vurgulu ? ' open' : '') + '>' +
-              '<summary>🔬 Uzun dönem izlem dersi ve metodolojik eleştiri (uzmanlık notu)</summary>' +
-              '<div class="pr-ck-derin-ic">' +
-                (c.uzunDonem ? '<p><b>⏳ Uzun dönem izlem:</b> ' + zenginEsc(c.uzunDonem) + '</p>' : '') +
-                (c.metodoloji ? '<p><b>🧭 Metodolojik kritik:</b> ' + zenginEsc(c.metodoloji) + '</p>' : '') +
-              '</div>' +
-            '</details>'
-          : '') +
-      '</div>' +
+      (vizitModu
+        ? '<details class="pr-ck-derin"><summary>📖 Tam bulgu, güvenlik, uzun dönem izlem ve metodoloji notunu aç</summary><div style="margin-top:8px">' + detayBlok + '</div></details>'
+        : detayBlok) +
+
+      picoDetay +
 
       '<div class="pr-ck-alt">' +
         '<div class="pr-ck-ilaclar">' + ilacBaglar + '</div>' +
@@ -1954,11 +2111,115 @@
     '</article>';
   }
 
+  function karistirilanlarHtml() {
+    var gruplar = window.KARISTIRILAN_CALISMALAR || [];
+    return '<div class="pr-secici-ozet-bar">' +
+        '<span><b>🔀 Asistanların En Sık Karıştırdığı 6 Kısaltma Üçlüsü</b> — Vizit ve sınav öncesi hızlı ayırt etme rehberi</span>' +
+        '<span class="kucuk">Kısaltmaya tıklayarak tam çalışma kartına geçebilirsiniz.</span>' +
+      '</div>' +
+      '<div class="pr-karisik-liste">' +
+        gruplar.map(function (g) {
+          return '<section class="kart bolum pr-karisik-grup">' +
+            '<h3>' + esc(g.baslik) + '</h3>' +
+            '<p class="kucuk" style="margin:2px 0 12px;color:var(--soluk)">' + esc(g.ipucu) + '</p>' +
+            '<div class="pr-karisik-uclu">' +
+              g.ogeler.map(function (o) {
+                return '<div class="pr-karisik-hucre">' +
+                  '<div class="pr-kh-ust">' +
+                    '<button type="button" class="pr-soru-calisma-btn" data-calisma-ac="' + esc(o.id) + '">' + esc(o.etiket) + ' →</button>' +
+                    '<span class="pr-kh-rol">' + esc(o.rol) + '</span>' +
+                  '</div>' +
+                  '<p>' + esc(o.fark) + '</p>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</section>';
+        }).join('') +
+      '</div>';
+  }
+
+  function ezberDesteListe() {
+    var tum = window.KOSE_TASI_CALISMALAR || [];
+    var okunan = calisilanOku();
+    if (calismaDurum.ezberDeste === '1') return tum.filter(function (c) { return c.seviye === 1; });
+    if (calismaDurum.ezberDeste === 'kalan') return tum.filter(function (c) { return okunan.indexOf(c.id) < 0; });
+    return tum;
+  }
+
+  function ezberKartlariHtml() {
+    var deste = ezberDesteListe();
+    var tum = window.KOSE_TASI_CALISMALAR || [];
+    var okunan = calisilanOku();
+    var kalanSayi = tum.filter(function (c) { return okunan.indexOf(c.id) < 0; }).length;
+
+    var ustBar = '<div class="pr-secici-ozet-bar">' +
+      '<div class="pr-ezber-deste-sec"><span><b>🃏 Çevirmeli Ezber Kartları:</b></span>' +
+        [
+          ['1', '🌱 1. Yıl İlk 10'],
+          ['kalan', '☆ Henüz Öğrenmediklerim (' + kalanSayi + ')'],
+          ['tumu', '📚 Tüm 35 Çalışma']
+        ].map(function (d) {
+          return '<button type="button" class="cip' + (calismaDurum.ezberDeste === d[0] ? ' aktif' : '') + '" data-ezdeste="' + d[0] + '">' + esc(d[1]) + '</button>';
+        }).join('') +
+      '</div>' +
+      '<span class="kucuk">Karta dokunun veya <kbd>Boşluk</kbd> ile çevirin · <kbd>←</kbd> <kbd>→</kbd> ile geçin</span>' +
+    '</div>';
+
+    if (!deste.length) {
+      return ustBar + '<div class="kart bos">🎉 Bu destedeki tüm çalışmaları öğrenildi olarak işaretlediniz! Yukarıdan <b>Tüm 35 Çalışma</b> destesine geçebilirsiniz.</div>';
+    }
+
+    if (calismaDurum.ezberIdx >= deste.length) calismaDurum.ezberIdx = 0;
+    if (calismaDurum.ezberIdx < 0) calismaDurum.ezberIdx = deste.length - 1;
+    var c = deste[calismaDurum.ezberIdx];
+    var alanBilgi = (window.CALISMA_ALANLAR || {})[c.alan] || { ad: c.alan, kisa: c.alan, renk: 'var(--vurgu)' };
+    var sevBilgi = SEVIYE_ROZET[c.seviye] || SEVIYE_ROZET[2];
+    var okundu = okunan.indexOf(c.id) >= 0;
+
+    return ustBar +
+      '<div class="pr-ezber-sahne">' +
+        '<div class="kart pr-ezber-kart' + (calismaDurum.ezberArka ? ' arka-acik' : '') + '" id="prEzberKart" tabindex="0" role="button" aria-label="Ezber kartını çevirmek için tıklayın" style="--sinif:' + alanBilgi.renk + '">' +
+          '<div class="pr-ek-ust-bilgi">' +
+            '<span>Kart <b>' + (calismaDurum.ezberIdx + 1) + ' / ' + deste.length + '</b> · <span class="pr-seviye-rozet ' + sevBilgi.sinif + '">' + esc(sevBilgi.kisa) + '</span></span>' +
+            '<span class="etiket"><i class="nokta"></i>' + esc(alanBilgi.ad) + '</span>' +
+          '</div>' +
+
+          (!calismaDurum.ezberArka
+            ? '<div class="pr-ek-on">' +
+                '<span class="pr-ek-buyuk-akronim">' + esc(c.kisaAd) + ' (' + c.yil + ')</span>' +
+                '<h3>' + esc(c.tamAd) + '</h3>' +
+                '<p class="pr-ek-soru-istem">Bu çalışmanın <b>örneklemi</b>, <b>karşılaştırdığı kollar</b> ve <b>vizitte söyleyeceğiniz 1 cümlelik klinik mesajı</b> nedir?</p>' +
+                '<span class="pr-ek-ipucu-etiket">👆 Yanıtı görmek için karta dokunun</span>' +
+              '</div>'
+            : '<div class="pr-ek-arka">' +
+                '<div class="pr-ek-arka-bas"><b>' + esc(c.kisaAd) + ' (' + c.yil + ')</b> · <span>' + esc(c.orneklem) + '</span></div>' +
+                '<div class="pr-vizit-spot">' +
+                  '<div class="pr-vs-cumle"><b>💬 Vizitte 1 cümlede:</b> ' + esc(c.vizitCumlesi) + '</div>' +
+                  '<div class="pr-vs-ipucu"><b>🧠 Akılda tut:</b> ' + esc(c.ezberIpucu) + '</div>' +
+                '</div>' +
+                '<div class="pr-ek-arka-kollar">' +
+                  (c.kollar || []).map(function (k) {
+                    return '<span class="pr-secici-rozet' + (k[2] ? ' iyi' : '') + '">' + esc(k[0]) + ': <b>' + trSayi(k[1], k[1] % 1 === 0 ? 0 : 1) + esc(c.barBirim == null ? '%' : c.barBirim) + '</b></span>';
+                  }).join('') +
+                '</div>' +
+                '<p class="kucuk" style="margin:0"><b>⚠️ Güvenlilik:</b> ' + zenginEsc(c.guvenlikNotu) + '</p>' +
+              '</div>') +
+        '</div>' +
+
+        '<div class="pr-ezber-kontroller">' +
+          '<button type="button" class="pr-eylem-btn" id="prEzberOnceki">← Önceki</button>' +
+          '<button type="button" class="pr-eylem-btn" id="prEzberCevir">' + (calismaDurum.ezberArka ? '↺ Soruya Dön' : '🔄 Kartı Çevir') + '</button>' +
+          '<button type="button" class="pr-eylem-btn ana" id="prEzberOgrendim">' + (okundu ? '✓ Öğrenildi · Sonraki →' : '✓ Öğrendim & Sonraki →') + '</button>' +
+          '<button type="button" class="pr-eylem-btn" id="prEzberSonraki">Atla →</button>' +
+        '</div>' +
+      '</div>';
+  }
+
   function klinikSoruRehberiHtml() {
     var sorular = window.KLINIK_SORU_REHBERI || [];
     var tum = window.KOSE_TASI_CALISMALAR || [];
     return '<div class="pr-secici-ozet-bar">' +
-        '<span><b>12 Sık Poliklinik İkilemi</b> — Klinik sorudan doğrudan kanıt çalışmasına ve ilgili ilaçlara geçiş</span>' +
+        '<span><b>🧭 Nöbet ve Poliklinikte Sık Sorulan 12 Klinik Karar Sorusu</b></span>' +
         '<span class="kucuk">Çalışma rozetlerine tıklayarak tam karta geçebilirsiniz.</span>' +
       '</div>' +
       '<div class="pr-soru-izgara">' +
@@ -1980,6 +2241,50 @@
       '</div>';
   }
 
+  function tekSinavKartiHtml(s, idx, toplam, yanitlar, alanlar, tum, tekMod) {
+    var secilen = Object.prototype.hasOwnProperty.call(yanitlar, s.id) ? yanitlar[s.id] : null;
+    var aBilgi = alanlar[s.alan] || { kisa: s.alan, renk: 'var(--vurgu)' };
+    var c = tum.find(function (x) { return x.id === s.calismaId; });
+    var ipucuAcik = !!calismaDurum.sinavIpucuAcik[s.id];
+
+    return '<article class="kart pr-sinav-kart" style="--sinif:' + aBilgi.renk + '">' +
+      '<div class="pr-sk-ust-meta">' +
+        '<span class="etiket"><i class="nokta"></i>Vaka ' + (idx + 1) + ' / ' + toplam + ' · ' + esc(aBilgi.kisa) + '</span>' +
+        '<div style="display:flex;align-items:center;gap:6px">' +
+          (secilen === null && s.ipucu
+            ? '<button type="button" class="pr-eylem-btn kucuk-btn" data-sinav-ipucu="' + esc(s.id) + '">' + (ipucuAcik ? '💡 İpucunu Gizle' : '💡 İpucu Göster') + '</button>'
+            : '') +
+          (secilen !== null ? (secilen === s.dogru ? '<span class="pr-sinav-durum dogru">✓ Doğru yanıt</span>' : '<span class="pr-sinav-durum yanlis">✕ Yanlış yanıt</span>') : '<span class="kucuk">Bir seçenek işaretleyin</span>') +
+        '</div>' +
+      '</div>' +
+      '<p class="pr-sinav-soru">' + esc(s.soru) + '</p>' +
+      (ipucuAcik && secilen === null && s.ipucu
+        ? '<div class="pr-sinav-ipucu-kutu"><b>💡 Düşünme ipucu:</b> ' + esc(s.ipucu) + '</div>'
+        : '') +
+      '<div class="pr-sinav-secenekler">' +
+        s.secenekler.map(function (secMetin, sIdx) {
+          var sinifEk = '';
+          if (secilen !== null) {
+            if (sIdx === s.dogru) sinifEk = ' dogru';
+            else if (sIdx === secilen) sinifEk = ' yanlis';
+          }
+          var harf = ['A', 'B', 'C', 'D'][sIdx] || String(sIdx + 1);
+          return '<button type="button" class="pr-sinav-secenek' + sinifEk + '" data-sinav-soru="' + esc(s.id) + '" data-sinav-sec="' + sIdx + '">' +
+            '<span class="pr-ss-harf">' + harf + '</span><span>' + esc(secMetin) + '</span></button>';
+        }).join('') +
+      '</div>' +
+      (secilen !== null
+        ? '<div class="pr-sinav-aciklama ' + (secilen === s.dogru ? 'dogru' : 'yanlis') + '">' +
+            '<p><b>Uzmanlık açıklaması:</b> ' + esc(s.aciklama) + '</p>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
+              (c ? '<button type="button" class="pr-soru-calisma-btn" data-calisma-ac="' + esc(c.id) + '">📚 ' + esc(c.kisaAd) + ' (' + c.yil + ') kartını aç →</button>' : '') +
+              (tekMod && idx < toplam - 1 ? '<button type="button" class="pr-eylem-btn ana kucuk-btn" data-sinav-git="' + (idx + 1) + '">Sonraki Vaka (' + (idx + 2) + ') →</button>' : '') +
+            '</div>' +
+          '</div>'
+        : '') +
+    '</article>';
+  }
+
   function sinavModuHtml() {
     var sorular = window.KOSE_TASI_SINAV || [];
     var tum = window.KOSE_TASI_CALISMALAR || [];
@@ -1992,45 +2297,32 @@
         if (yanitlar[s.id] === s.dogru) dogruSayi++;
       }
     });
+    if (calismaDurum.sinavAktifIdx >= sorular.length) calismaDurum.sinavAktifIdx = 0;
 
     var h = '<div class="pr-secici-ozet-bar">' +
-      '<span><b>🎯 Pediatrik Köşe Taşı Çalışmalar Uzmanlık Mini Sınavı</b> · Yanıtlanan: <b>' + cevaplanan + ' / ' + sorular.length + '</b> · Doğru: <b>' + dogruSayi + '</b>' + (cevaplanan ? ' (%' + Math.round((dogruSayi / cevaplanan) * 100) + ')' : '') + '</span>' +
-      '<button type="button" class="pr-eylem-btn kucuk-btn" id="prSinavSifirla">↺ Sınavı Sıfırla</button>' +
-    '</div>' +
-    '<div class="pr-sinav-liste">';
+      '<span><b>🎯 Asistan Vaka Sınavı</b> · Yanıtlanan: <b>' + cevaplanan + ' / ' + sorular.length + '</b> · Doğru: <b>' + dogruSayi + '</b>' + (cevaplanan ? ' (%' + Math.round((dogruSayi / cevaplanan) * 100) + ')' : '') + '</span>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+        '<button type="button" class="pr-eylem-btn kucuk-btn" id="prSinavModDegistir">' + (calismaDurum.sinavTekMod ? '📜 Tümünü Alt Alta Göster' : '🎯 Tek Soru Odaklı Görünüm') + '</button>' +
+        '<button type="button" class="pr-eylem-btn kucuk-btn" id="prSinavSifirla">↺ Sıfırla</button>' +
+      '</div>' +
+    '</div>';
 
-    sorular.forEach(function (s, idx) {
-      var secilen = Object.prototype.hasOwnProperty.call(yanitlar, s.id) ? yanitlar[s.id] : null;
-      var aBilgi = alanlar[s.alan] || { kisa: s.alan, renk: 'var(--vurgu)' };
-      var c = tum.find(function (x) { return x.id === s.calismaId; });
-      h += '<article class="kart pr-sinav-kart" style="--sinif:' + aBilgi.renk + '">' +
-        '<div class="pr-sk-ust-meta">' +
-          '<span class="etiket"><i class="nokta"></i>Soru ' + (idx + 1) + ' · ' + esc(aBilgi.kisa) + '</span>' +
-          (secilen !== null ? (secilen === s.dogru ? '<span class="pr-sinav-durum dogru">✓ Doğru yanıt</span>' : '<span class="pr-sinav-durum yanlis">✕ Yanlış yanıt</span>') : '<span class="kucuk">Bir seçenek işaretleyin</span>') +
-        '</div>' +
-        '<p class="pr-sinav-soru">' + esc(s.soru) + '</p>' +
-        '<div class="pr-sinav-secenekler">' +
-          s.secenekler.map(function (secMetin, sIdx) {
-            var sinifEk = '';
-            if (secilen !== null) {
-              if (sIdx === s.dogru) sinifEk = ' dogru';
-              else if (sIdx === secilen) sinifEk = ' yanlis';
-            }
-            var harf = ['A', 'B', 'C', 'D'][sIdx] || String(sIdx + 1);
-            return '<button type="button" class="pr-sinav-secenek' + sinifEk + '" data-sinav-soru="' + esc(s.id) + '" data-sinav-sec="' + sIdx + '">' +
-              '<span class="pr-ss-harf">' + harf + '</span><span>' + esc(secMetin) + '</span></button>';
-          }).join('') +
-        '</div>' +
-        (secilen !== null
-          ? '<div class="pr-sinav-aciklama ' + (secilen === s.dogru ? 'dogru' : 'yanlis') + '">' +
-              '<p><b>Açıklama:</b> ' + esc(s.aciklama) + '</p>' +
-              (c ? '<button type="button" class="pr-soru-calisma-btn" data-calisma-ac="' + esc(c.id) + '">📚 ' + esc(c.kisaAd) + ' (' + c.yil + ') çalışma kartını aç →</button>' : '') +
-            '</div>'
-          : '') +
-      '</article>';
-    });
-
-    h += '</div>';
+    if (calismaDurum.sinavTekMod && sorular.length) {
+      h += '<div class="pr-sinav-numaralar" role="tablist" aria-label="Vaka sorusu seç">' +
+        sorular.map(function (s, i) {
+          var y = Object.prototype.hasOwnProperty.call(yanitlar, s.id) ? yanitlar[s.id] : null;
+          var dr = y === null ? '' : (y === s.dogru ? ' dogru' : ' yanlis');
+          return '<button type="button" class="pr-sn-nokta' + (i === calismaDurum.sinavAktifIdx ? ' aktif' : '') + dr + '" data-sinav-git="' + i + '">' + (i + 1) + '</button>';
+        }).join('') +
+      '</div>' +
+      tekSinavKartiHtml(sorular[calismaDurum.sinavAktifIdx], calismaDurum.sinavAktifIdx, sorular.length, yanitlar, alanlar, tum, true);
+    } else {
+      h += '<div class="pr-sinav-liste">' +
+        sorular.map(function (s, idx) {
+          return tekSinavKartiHtml(s, idx, sorular.length, yanitlar, alanlar, tum, false);
+        }).join('') +
+      '</div>';
+    }
     return h;
   }
 
@@ -2039,68 +2331,79 @@
     if (!alan) return;
     var alanlar = window.CALISMA_ALANLAR || {};
 
-    if (calismaDurum.gorunum === 'soru') {
+    if (calismaDurum.gorunum === 'karisik') {
+      alan.innerHTML = karistirilanlarHtml();
+    } else if (calismaDurum.gorunum === 'ezber') {
+      alan.innerHTML = ezberKartlariHtml();
+    } else if (calismaDurum.gorunum === 'soru') {
       alan.innerHTML = klinikSoruRehberiHtml();
     } else if (calismaDurum.gorunum === 'sinav') {
       alan.innerHTML = sinavModuHtml();
     } else {
       var liste = calismaFiltrele();
       if (!liste.length) {
-        alan.innerHTML = '<div class="kart bos">Seçilen arama, tür veya ilaç süzgeciyle eşleşen köşe taşı çalışma bulunamadı.</div>';
+        alan.innerHTML = '<div class="kart bos">Seçilen asistan seviyesi, arama veya ilaç süzgeciyle eşleşen köşe taşı çalışma bulunamadı.</div>';
         return;
       }
 
       var h = '<div class="pr-secici-ozet-bar">' +
-        '<span>Gösterilen: <b>' + liste.length + '</b> / ' + (window.KOSE_TASI_CALISMALAR || []).length + ' köşe taşı çalışma</span>' +
-        '<span class="kucuk" id="prCalismaKopyaDurum">Her kartta uzun dönem izlem & metodolojik eleştiri kutusunu açabilirsiniz.</span>' +
+        '<span>Gösterilen: <b>' + liste.length + '</b> / ' + (window.KOSE_TASI_CALISMALAR || []).length + ' köşe taşı çalışma' + (calismaDurum.seviye > 0 ? ' · <b>' + esc((SEVIYE_ROZET[calismaDurum.seviye] || {}).kisa || '') + '</b>' : '') + '</span>' +
+        '<span class="kucuk" id="prCalismaKopyaDurum">' + (calismaDurum.yogunluk === 'vizit' ? '⚡ Vizit Özeti modu etkin (10 sn okuma) · Sağ üstten Tam Kart moduna geçebilirsiniz.' : '📖 Tam Akademik Kart modu etkin.') + '</span>' +
       '</div>';
 
       if (calismaDurum.gorunum === 'tablo') {
-        h += '<section class="kart bolum" style="padding:14px 16px">' +
-          '<div class="pr-tablo-ust-arac">' +
-            '<div class="pr-tablo-sirala"><span>Sıralama:</span>' +
-              [['alan', 'Klinik alana göre'], ['yilEski', 'Kronolojik (1992 → 2023)'], ['yilYeni', 'En yeniden eskiye (2023 → 1992)']].map(function (sr) {
-                return '<button type="button" class="cip' + (calismaDurum.tabloSirala === sr[0] ? ' aktif' : '') + '" data-tsirala="' + sr[0] + '">' + esc(sr[1]) + '</button>';
-              }).join('') +
-            '</div>' +
-            '<button type="button" class="pr-eylem-btn kucuk-btn" id="prTabloKopyaBtn">📋 Tablo Özetini Kopyala</button>' +
-          '</div>' +
-          '<div class="matris-sar"><table class="matris pr-calisma-tablo">' +
-          '<thead><tr><th style="text-align:left">Çalışma (Yıl)</th><th style="text-align:left">Tür & Etki Özeti</th><th style="text-align:left">Örneklem</th><th style="text-align:left">İlgili İlaçlar</th><th style="text-align:left">Pratiğe Yansıyan Klinik İlke</th><th style="text-align:left">Kaynak</th></tr></thead><tbody>' +
-          liste.map(function (c) {
-            var aBilgi = alanlar[c.alan] || { kisa: c.alan, renk: 'var(--vurgu)' };
-            var ilacAdlar = (c.ilaclar || []).map(function (id) {
-              var il = ilacBul(id);
-              return il ? '<a href="#/ilac/' + esc(id) + '">' + esc(il.ad) + '</a>' : '';
-            }).filter(Boolean).join(', ');
-            return '<tr style="--sinif:' + aBilgi.renk + '">' +
-              '<td style="text-align:left;white-space:nowrap"><button type="button" class="pr-tablo-calisma-link" data-calisma-ac="' + esc(c.id) + '">' + esc(c.kisaAd) + '</button> <span class="kucuk">(' + c.yil + ')</span><br><span class="etiket" style="margin-top:3px"><i class="nokta"></i>' + esc(aBilgi.kisa) + '</span></td>' +
-              '<td style="text-align:left"><span class="kucuk"><b>' + esc(c.turEtiket || '') + '</b></span><br><span class="pr-ck-etki-rozet" style="margin-top:3px;display:inline-block">' + esc(c.etkiOzeti || '') + '</span></td>' +
-              '<td style="text-align:left"><span class="kucuk">' + esc(c.orneklem) + '</span></td>' +
-              '<td style="text-align:left">' + ilacAdlar + '</td>' +
-              '<td style="text-align:left;max-width:390px">' + zenginEsc(c.klinikIlke) + '</td>' +
-              '<td style="text-align:left;white-space:nowrap"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + (c.pmid ? 'PMID ' + esc(c.pmid) : 'DOI') + ' ↗</a></td>' +
-            '</tr>';
-          }).join('') +
-          '</tbody></table></div></section>';
-      } else if (calismaDurum.gorunum === 'zaman') {
-        var donemler = window.CALISMA_DONEMLER || [];
-        var basilanDonemler = {};
-        h += '<div class="pr-zaman-cizelgesi">' +
-          liste.map(function (c) {
-            var donemHtml = '';
-            var d = donemler.find(function (dn) { return c.yil >= dn.min && c.yil <= dn.max; });
-            if (d && !basilanDonemler[d.baslik]) {
-              basilanDonemler[d.baslik] = true;
-              donemHtml = '<div class="kart pr-donem-baslik"><h3>' + esc(d.baslik) + '</h3><p>' + esc(d.aciklama) + '</p></div>';
-            }
-            var aBilgi = alanlar[c.alan] || { kisa: c.alan, renk: 'var(--vurgu)' };
-            return donemHtml + '<div class="pr-zaman-adim" style="--sinif:' + aBilgi.renk + '">' +
-              '<div class="pr-zaman-yil"><b>' + c.yil + '</b><span>' + esc(aBilgi.kisa) + '</span></div>' +
-              '<div class="pr-zaman-icerik">' + calismaKartHtml(c) + '</div>' +
-            '</div>';
-          }).join('') +
+        h += '<div class="pr-tablo-altmod-bar">' +
+          '<button type="button" class="cip' + (calismaDurum.tabloAltMod === 'tablo' ? ' aktif' : '') + '" data-taltmod="tablo">📊 Hızlı Karşılaştırma Matrisi</button>' +
+          '<button type="button" class="cip' + (calismaDurum.tabloAltMod === 'zaman' ? ' aktif' : '') + '" data-taltmod="zaman">⏳ 4 Dönemli Kronolojik Evrim (1992 → 2023)</button>' +
         '</div>';
+
+        if (calismaDurum.tabloAltMod === 'zaman') {
+          var donemler = window.CALISMA_DONEMLER || [];
+          var basilanDonemler = {};
+          h += '<div class="pr-zaman-cizelgesi">' +
+            liste.map(function (c) {
+              var donemHtml = '';
+              var d = donemler.find(function (dn) { return c.yil >= dn.min && c.yil <= dn.max; });
+              if (d && !basilanDonemler[d.baslik]) {
+                basilanDonemler[d.baslik] = true;
+                donemHtml = '<div class="kart pr-donem-baslik"><h3>' + esc(d.baslik) + '</h3><p>' + esc(d.aciklama) + '</p></div>';
+              }
+              var aBilgi = alanlar[c.alan] || { kisa: c.alan, renk: 'var(--vurgu)' };
+              return donemHtml + '<div class="pr-zaman-adim" style="--sinif:' + aBilgi.renk + '">' +
+                '<div class="pr-zaman-yil"><b>' + c.yil + '</b><span>' + esc(aBilgi.kisa) + '</span></div>' +
+                '<div class="pr-zaman-icerik">' + calismaKartHtml(c) + '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>';
+        } else {
+          h += '<section class="kart bolum" style="padding:14px 16px">' +
+            '<div class="pr-tablo-ust-arac">' +
+              '<div class="pr-tablo-sirala"><span>Sıralama:</span>' +
+                [['alan', 'Klinik alana göre'], ['yilEski', 'Kronolojik (1992 → 2023)'], ['yilYeni', 'En yeniden eskiye']].map(function (sr) {
+                  return '<button type="button" class="cip' + (calismaDurum.tabloSirala === sr[0] ? ' aktif' : '') + '" data-tsirala="' + sr[0] + '">' + esc(sr[1]) + '</button>';
+                }).join('') +
+              '</div>' +
+              '<button type="button" class="pr-eylem-btn kucuk-btn" id="prTabloKopyaBtn">📋 Vizit Tablosunu Kopyala</button>' +
+            '</div>' +
+            '<div class="matris-sar"><table class="matris pr-calisma-tablo">' +
+            '<thead><tr><th style="text-align:left">Çalışma (Yıl)</th><th style="text-align:left">Seviye & Etki</th><th style="text-align:left">İlgili İlaçlar</th><th style="text-align:left">Vizitte 1 Cümlede Mesaj</th><th style="text-align:left">Kaynak</th></tr></thead><tbody>' +
+            liste.map(function (c) {
+              var aBilgi = alanlar[c.alan] || { kisa: c.alan, renk: 'var(--vurgu)' };
+              var sevB = SEVIYE_ROZET[c.seviye] || SEVIYE_ROZET[2];
+              var ilacAdlar = (c.ilaclar || []).map(function (id) {
+                var il = ilacBul(id);
+                return il ? '<a href="#/ilac/' + esc(id) + '">' + esc(il.ad) + '</a>' : '';
+              }).filter(Boolean).join(', ');
+              return '<tr style="--sinif:' + aBilgi.renk + '">' +
+                '<td style="text-align:left;white-space:nowrap"><button type="button" class="pr-tablo-calisma-link" data-calisma-ac="' + esc(c.id) + '">' + esc(c.kisaAd) + '</button> <span class="kucuk">(' + c.yil + ')</span><br><span class="etiket" style="margin-top:3px"><i class="nokta"></i>' + esc(aBilgi.kisa) + '</span></td>' +
+                '<td style="text-align:left"><span class="pr-seviye-rozet ' + sevB.sinif + '">' + esc(sevB.kisa) + '</span><br><span class="pr-ck-etki-rozet" style="margin-top:3px;display:inline-block">' + esc(c.etkiOzeti || '') + '</span></td>' +
+                '<td style="text-align:left">' + ilacAdlar + '</td>' +
+                '<td style="text-align:left;max-width:410px">' + esc(c.vizitCumlesi || '') + '</td>' +
+                '<td style="text-align:left;white-space:nowrap"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + (c.pmid ? 'PMID ' + esc(c.pmid) : 'DOI') + ' ↗</a></td>' +
+              '</tr>';
+            }).join('') +
+            '</tbody></table></div></section>';
+        }
       } else {
         h += '<div class="pr-calisma-izgara">' + liste.map(calismaKartHtml).join('') + '</div>';
       }
@@ -2125,6 +2428,18 @@
         sayfaCalismalar(hedefId);
         return;
       }
+      var picoBtn = e.target.closest && e.target.closest('[data-pico-kopya]');
+      if (picoBtn) {
+        var pc = (window.KOSE_TASI_CALISMALAR || []).find(function (x) { return x.id === picoBtn.dataset.picoKopya; });
+        if (pc) kopyalaMetin(picoMetniUret(pc), document.getElementById('prCalismaKopyaDurum'), '✓ ' + pc.kisaAd + ' Makale Saati (PICO) şablonu kopyalandı.');
+        return;
+      }
+      var tAlt = e.target.closest && e.target.closest('[data-taltmod]');
+      if (tAlt) {
+        calismaDurum.tabloAltMod = tAlt.dataset.taltmod;
+        calismalariCiz();
+        return;
+      }
       var tsBtn = e.target.closest && e.target.closest('[data-tsirala]');
       if (tsBtn) {
         calismaDurum.tabloSirala = tsBtn.dataset.tsirala;
@@ -2134,9 +2449,68 @@
       if (e.target.id === 'prTabloKopyaBtn') {
         var l = calismaFiltrele();
         var tMetin = l.map(function (c) {
-          return '• ' + c.kisaAd + ' (' + c.yil + ', ' + (c.etkiOzeti || '') + '): ' + duzYildizsiz(c.klinikIlke);
+          return '• ' + c.kisaAd + ' (' + c.yil + ', ' + (c.etkiOzeti || '') + '): ' + (c.vizitCumlesi || duzYildizsiz(c.klinikIlke));
         }).join('\n');
-        kopyalaMetin(tMetin, document.getElementById('prCalismaKopyaDurum'), '✓ ' + l.length + ' çalışmalık tablo özeti panoya kopyalandı.');
+        kopyalaMetin(tMetin, document.getElementById('prCalismaKopyaDurum'), '✓ ' + l.length + ' çalışmalık vizit özeti panoya kopyalandı.');
+        return;
+      }
+
+      /* Ezber kartı (Flashcard) etkileşimleri */
+      var ezDesteBtn = e.target.closest && e.target.closest('[data-ezdeste]');
+      if (ezDesteBtn) {
+        calismaDurum.ezberDeste = ezDesteBtn.dataset.ezdeste;
+        calismaDurum.ezberIdx = 0;
+        calismaDurum.ezberArka = false;
+        calismalariCiz();
+        return;
+      }
+      if (e.target.id === 'prEzberCevir' || (e.target.closest && e.target.closest('#prEzberKart') && !e.target.closest('a'))) {
+        calismaDurum.ezberArka = !calismaDurum.ezberArka;
+        calismalariCiz();
+        return;
+      }
+      if (e.target.id === 'prEzberOnceki') {
+        calismaDurum.ezberIdx--;
+        calismaDurum.ezberArka = false;
+        calismalariCiz();
+        return;
+      }
+      if (e.target.id === 'prEzberSonraki') {
+        calismaDurum.ezberIdx++;
+        calismaDurum.ezberArka = false;
+        calismalariCiz();
+        return;
+      }
+      if (e.target.id === 'prEzberOgrendim') {
+        var dL = ezberDesteListe();
+        var akKart = dL[calismaDurum.ezberIdx];
+        if (akKart) {
+          calisilanIsaretle(akKart.id);
+          ilerlemeRozetGuncelle();
+        }
+        if (calismaDurum.ezberDeste !== 'kalan') calismaDurum.ezberIdx++;
+        calismaDurum.ezberArka = false;
+        calismalariCiz();
+        return;
+      }
+
+      /* Vaka Sınavı etkileşimleri */
+      var ipBtn = e.target.closest && e.target.closest('[data-sinav-ipucu]');
+      if (ipBtn) {
+        var sid = ipBtn.dataset.sinavIpucu;
+        calismaDurum.sinavIpucuAcik[sid] = !calismaDurum.sinavIpucuAcik[sid];
+        calismalariCiz();
+        return;
+      }
+      var gitBtn = e.target.closest && e.target.closest('[data-sinav-git]');
+      if (gitBtn) {
+        calismaDurum.sinavAktifIdx = +gitBtn.dataset.sinavGit;
+        calismalariCiz();
+        return;
+      }
+      if (e.target.id === 'prSinavModDegistir') {
+        calismaDurum.sinavTekMod = !calismaDurum.sinavTekMod;
+        calismalariCiz();
         return;
       }
       var sSec = e.target.closest && e.target.closest('[data-sinav-soru]');
@@ -2149,6 +2523,8 @@
       }
       if (e.target.id === 'prSinavSifirla') {
         sinavYanitKaydet({});
+        calismaDurum.sinavIpucuAcik = {};
+        calismaDurum.sinavAktifIdx = 0;
         calismalariCiz();
         return;
       }
@@ -2157,15 +2533,40 @@
         var c = (window.KOSE_TASI_CALISMALAR || []).find(function (x) { return x.id === kb.dataset.calismaKopya; });
         if (!c) return;
         var ozet = c.kisaAd + ' (' + c.yil + ') — ' + c.tamAd + '\n' +
+          '• Vizitte 1 cümle: ' + (c.vizitCumlesi || '') + '\n' +
           '• Örneklem: ' + c.orneklem + ' (' + (c.etkiOzeti || '') + ')\n' +
-          '• Bulgu: ' + duzYildizsiz(c.bulgu) + '\n' +
-          '• Klinik ilke: ' + duzYildizsiz(c.klinikIlke) + '\n' +
           '• Güvenlilik: ' + duzYildizsiz(c.guvenlikNotu) + '\n' +
-          (c.uzunDonem ? '• Uzun dönem izlem: ' + duzYildizsiz(c.uzunDonem) + '\n' : '') +
           '• Kaynak: ' + c.kaynak + ' (' + c.url + ')';
         kopyalaMetin(ozet, document.getElementById('prCalismaKopyaDurum'), '✓ ' + c.kisaAd + ' çalışma özeti panoya kopyalandı.');
       }
     };
+  }
+
+  /* Ezber kartları için klavye kısayolları (Boşluk: çevir, Sol/Sağ ok: önceki/sonraki) */
+  if (!window._prEzberKeyBagli) {
+    window._prEzberKeyBagli = true;
+    document.addEventListener('keydown', function (e) {
+      if (location.hash.indexOf('#/calismalar') !== 0 || calismaDurum.gorunum !== 'ezber') return;
+      var t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+      var modalAcik = document.querySelector('.pr-modal-arka:not([hidden])');
+      if (modalAcik) return;
+      if (e.key === ' ' || e.code === 'Space') {
+        e.preventDefault();
+        calismaDurum.ezberArka = !calismaDurum.ezberArka;
+        calismalariCiz();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        calismaDurum.ezberIdx++;
+        calismaDurum.ezberArka = false;
+        calismalariCiz();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        calismaDurum.ezberIdx--;
+        calismaDurum.ezberArka = false;
+        calismalariCiz();
+      }
+    });
   }
 
   /* İlaç sayfasına (#/ilac/:id) ilgili köşe taşı çalışmaları bağla */
@@ -2226,16 +2627,17 @@
           '<a class="pr-eylem-btn kucuk-btn" href="#/calismalar/' + esc(id) + '">Tüm çalışmaları gör →</a>' +
         '</div>' +
         '<div class="pr-ilac-kanit-izgara">' +
-          calismalar.map(function (c) {
+          calismalar.slice().sort(function (a, b) { return (a.seviye || 2) - (b.seviye || 2) || a.yil - b.yil; }).map(function (c) {
+            var sv = SEVIYE_ROZET[c.seviye] || SEVIYE_ROZET[2];
             return '<div class="pr-ilac-kanit-kart">' +
               '<div class="pr-ikk-ust">' +
-                '<div><span class="pr-ck-akronim">' + esc(c.kisaAd) + '</span> <span class="pr-ck-yil">' + c.yil + '</span></div>' +
+                '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><span class="pr-ck-akronim">' + esc(c.kisaAd) + '</span><span class="pr-ck-yil">' + c.yil + '</span><span class="pr-seviye-rozet ' + sv.sinif + '">' + esc(sv.kisa) + '</span></div>' +
                 '<a class="kucuk" href="' + esc(c.url) + '" target="_blank" rel="noopener">' + (c.pmid ? 'PMID ' + esc(c.pmid) : 'DOI') + ' ↗</a>' +
               '</div>' +
-              '<b>' + esc(c.tamAd) + '</b>' +
+              '<b>' + esc(c.altBaslik || c.tamAd) + '</b>' +
               '<span class="kucuk" style="color:var(--soluk)">' + esc(c.orneklem) + '</span>' +
-              '<p>' + zenginEsc(c.klinikIlke) + '</p>' +
-              '<a class="kucuk" style="font-weight:650" href="#/calismalar/' + esc(c.id) + '">Yanıt oranları ve çalışma ayrıntısı →</a>' +
+              '<p><b>💬 Vizitte:</b> ' + esc(c.vizitCumlesi || duzYildizsiz(c.klinikIlke)) + '</p>' +
+              '<a class="kucuk" style="font-weight:650" href="#/calismalar/' + esc(c.id) + '">Yanıt grafiği, PICO ve tam çalışma kartı →</a>' +
             '</div>';
           }).join('') +
         '</div>';
