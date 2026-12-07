@@ -1069,6 +1069,7 @@
     else if (p[0] === 'depo') { sayfa = 'depo'; sayfaDepo(); }
     else if (p[0] === 'cyp') { sayfa = 'cyp'; sayfaCyp(p[1]); }
     else if (p[0] === 'onay') { sayfa = 'onay'; sayfaOnay(); }
+    else if (p[0] === 'calismalar') { sayfa = 'calismalar'; if (window.PR_ARACLAR && window.PR_ARACLAR.sayfaCalismalar) window.PR_ARACLAR.sayfaCalismalar(p[1]); }
     else sayfaIlaclar();
     Array.prototype.forEach.call(document.querySelectorAll('#gezinti a'), function (a) { a.classList.toggle('aktif', a.dataset.sayfa === sayfa); });
     var gz = $('#gezinti'), ak = $('#gezinti a.aktif');

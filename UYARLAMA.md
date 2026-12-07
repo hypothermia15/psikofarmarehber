@@ -238,7 +238,11 @@ Gebelik bölümüne üç satır eklendi: sertralin, fluoksetin (emc, 6/2026) ve 
   - Her ilacın kayıtlı `t12s` yarı ömür değerinden tek kompartmanlı birinci derece kinetik denklemleriyle ($1 - 0{,}5^{t/t_{1/2}}$ ve $0{,}5^{t/t_{1/2}}$) kararlı duruma ulaşma ve kesme sonrası arınma eğrisini çizer (fluoksetin/norfluoksetin, atomoksetin CYP2D6, karbamazepin otoindüksiyon ve lamotrijin eş-ilaç yarı ömür varyantları dahil).
 - **Tarihli Geçiş Takvimi (`#/degisim`), Poliklinik Güvenlik Hesaplayıcıları (`#/izlem`) ve Ruhsat Süzgeçleri (`#/onay`):**
   - `#/degisim` sayfasında seçilen başlangıç tarihine göre yazdırılabilir/kopyalanabilir gün/basamak çizelgesi; `#/izlem` sayfasında EKG QTc (`Bazett` ve `Fridericia` + `ΔQTc`), klozapin mutlak nötrofil sayısı (`MNS = Lökosit × %Nötrofil ÷ 100`) ve antipsikotik `%kilo değişimi` hesaplayıcıları; `#/onay` sayfasında kırmızı/yeşil reçete, TİTCK ek izlem ve FDA–Türkiye KÜB fark süzgeçleri.
-- **Çevrimdışı PWA Desteği (`sw.js`, `manifest.webmanifest`):** Tüm varlıkları önbellekleyen hizmet çalışanı (`psikofarmarehber-v41`).
+- **Çocuk ve Ergen Psikofarmakolojisinde Köşe Taşı Çalışmalar (`#/calismalar`, `js/veri-calismalar.js`):**
+  - Üst gezintinin son sekmesi olarak; pediatrik psikofarmakoloji pratiğini şekillendiren 23 temel RKÇ, kohort ve meta-analizi (`MTA`, `PATS`, `Michelson Atomoksetin`, `Biederman Guanfasin XR`, `RUPP Otizm-MPH`, `Emslie 1997`, `TADS`, `ADAPT`, `TORDIA`, `FDA/Bridge Suisidalite Meta-Analizi`, `DeVeaugh-Geiss Klomipramin`, `RUPP Anksiyete`, `POTS I–II`, `CAMS`, `RUPP Otizm-Risperidon`, `RUPP İlaç+Ebeveyn Eğitimi`, `Aripiprazol OSB RKÇ'leri`, `Shaw Klozapin vs Olanzapin`, `TEOSS`, `SATIETY`, `TEAM`, `Scahill Guanfasin Tik+DEHB`, `TOSCA`) PubMed/DOI bağlantıları, yanıt çubukları, karşılaştırma tablosu ve kronolojik görünümle sunar; ilgili 19 ilacın monografi sayfasına da `#kanit` bölümü olarak bağlanır. Özgün ilaç kayıtlarındaki doz ve KÜB verilerini değiştirmez.
+- **Kullanıcı Deneyimi İyileştirmeleri (`js/ek-klinik-araclar.js`):**
+  - Ana sayfada son incelenen ilaçlar şeridi (`localStorage`), tek tık hızlı özellik filtreleri + canlı ilaç sayacı, arama temizleme düğmesi; ilaç sayfalarında aktif bölüm takipçisi (`IntersectionObserver`) ve aynı sınıftaki önceki/sonraki ilaca hızlı geçiş çubuğu.
+- **Çevrimdışı PWA Desteği (`sw.js`, `manifest.webmanifest`):** Tüm varlıkları önbellekleyen hizmet çalışanı (`psikofarmarehber-v43`).
 
 ## Özgün depodan güncelleme alma
 

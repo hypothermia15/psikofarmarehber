@@ -1585,6 +1585,554 @@
     }
   }
 
+  /* ═════════════════════════════════════════════════════════════════════════
+     5. KÖŞE TAŞI PEDİATRİK ÇALIŞMALAR SEKMESİ (#/calismalar) VE KANIT ENTEGRASYONU
+     ═════════════════════════════════════════════════════════════════════════ */
+  function sadeMetin(s) {
+    return String(s || '').toLocaleLowerCase('tr')
+      .replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u')
+      .replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c')
+      .replace(/[âîû]/g, function (m) { return { 'â': 'a', 'î': 'i', 'û': 'u' }[m] || m; });
+  }
+
+  function ilacinCalismalari(ilacId) {
+    return (window.KOSE_TASI_CALISMALAR || []).filter(function (c) {
+      return (c.ilaclar || []).indexOf(ilacId) >= 0;
+    });
+  }
+
+  var calismaDurum = {
+    alan: 'hepsi',
+    ilac: '',
+    arama: '',
+    gorunum: 'kart', // 'kart' | 'tablo' | 'zaman'
+    vurguluId: ''
+  };
+
+  function sayfaCalismalar(altParam) {
+    var icerik = document.getElementById('icerik');
+    if (!icerik) return;
+    var tum = window.KOSE_TASI_CALISMALAR || [];
+    var alanlar = window.CALISMA_ALANLAR || {};
+
+    calismaDurum.vurguluId = '';
+    if (altParam) {
+      if (alanlar[altParam]) {
+        calismaDurum.alan = altParam;
+      } else if (tum.some(function (c) { return c.id === altParam; })) {
+        calismaDurum.alan = 'hepsi';
+        calismaDurum.ilac = '';
+        calismaDurum.arama = '';
+        calismaDurum.gorunum = 'kart';
+        calismaDurum.vurguluId = altParam;
+      } else if (ilacBul(altParam)) {
+        calismaDurum.alan = 'hepsi';
+        calismaDurum.ilac = altParam;
+      }
+    }
+
+    // Çalışmalarda geçen ilaçları sayılarıyla topla
+    var ilacSayac = {};
+    tum.forEach(function (c) {
+      (c.ilaclar || []).forEach(function (id) {
+        ilacSayac[id] = (ilacSayac[id] || 0) + 1;
+      });
+    });
+    var calismaIlaclari = Object.keys(ilacSayac)
+      .map(function (id) { return { id: id, ilac: ilacBul(id), sayi: ilacSayac[id] }; })
+      .filter(function (x) { return !!x.ilac; })
+      .sort(function (a, b) { return b.sayi - a.sayi || a.ilac.ad.localeCompare(b.ilac.ad, 'tr'); });
+
+    var h = '<section class="kart bolum pr-calisma-ust">' +
+      '<div class="pr-secici-baslik-satir">' +
+        '<div>' +
+          '<h2>Çocuk ve Ergen Psikofarmakolojisinde Köşe Taşı Çalışmalar</h2>' +
+          '<div class="alt-baslik">Pediatrik doz, kombinasyon, basamaklı tedavi ve güvenlik ilkelerini şekillendiren ' + tum.length + ' temel RKÇ, kohort ve meta-analiz.</div>' +
+        '</div>' +
+        '<div class="sekmeler pr-calisma-gorunum-sec" id="prCalismaGorunum" role="tablist" aria-label="Görünüm biçimi">' +
+          '<button type="button" class="' + (calismaDurum.gorunum === 'kart' ? 'aktif' : '') + '" data-gor="kart">📋 Klinik Kartlar</button>' +
+          '<button type="button" class="' + (calismaDurum.gorunum === 'tablo' ? 'aktif' : '') + '" data-gor="tablo">📊 Karşılaştırma Tablosu</button>' +
+          '<button type="button" class="' + (calismaDurum.gorunum === 'zaman' ? 'aktif' : '') + '" data-gor="zaman">⏳ Kronolojik (1992→2014)</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cagri bilgi" style="margin-bottom:14px">' +
+        '<div><b>Akademik kaynak notu:</b> Her çalışma PubMed / DOI birincil yayınıyla bağlantılandırılmıştır. Yanıt yüzdeleri ilgili çalışmanın birincil sonlanım ölçütünü (ör. CGI-I ≤ 2, CY-BOCS remisyonu veya KMRS yanıtı) gösterir; farklı çalışmaların oranları doğrudan birbiriyle kıyaslanmamalıdır.</div>' +
+      '</div>' +
+
+      '<div class="cipler" id="prCalismaAlanCip" style="margin-bottom:12px">' +
+        '<button type="button" class="cip' + (calismaDurum.alan === 'hepsi' ? ' aktif' : '') + '" data-alan="hepsi">Tümü (' + tum.length + ')</button>' +
+        Object.keys(alanlar).map(function (ak) {
+          var a = alanlar[ak];
+          var n = tum.filter(function (c) { return c.alan === ak; }).length;
+          return '<button type="button" class="cip' + (calismaDurum.alan === ak ? ' aktif' : '') + '" data-alan="' + esc(ak) + '" style="--sinif:' + a.renk + '"><i class="nokta"></i>' + esc(a.ad) + ' (' + n + ')</button>';
+        }).join('') +
+      '</div>' +
+
+      '<div class="pr-calisma-filtre-satir">' +
+        '<div class="pr-calisma-arama-kutu">' +
+          '<input type="search" id="prCalismaArama" placeholder="Çalışma kısaltması (MTA, TADS, TORDIA, CAMS, POTS, SATIETY, TEAM…), ilaç veya kavram ara…" value="' + esc(calismaDurum.arama) + '" autocomplete="off">' +
+        '</div>' +
+        '<div class="pr-calisma-ilac-sec">' +
+          '<select id="prCalismaIlacSec" aria-label="İlaç süzgeci">' +
+            '<option value="">İlaç süzgeci: Tüm ilaçlar</option>' +
+            calismaIlaclari.map(function (x) {
+              return '<option value="' + esc(x.id) + '"' + (calismaDurum.ilac === x.id ? ' selected' : '') + '>' + esc(x.ilac.ad) + ' (' + x.sayi + ' çalışma)</option>';
+            }).join('') +
+          '</select>' +
+        '</div>' +
+        '<button type="button" class="pr-eylem-btn" id="prCalismaSifirla">Sıfırla</button>' +
+      '</div>' +
+    '</section>' +
+    '<div id="prCalismaListeAlan" aria-live="polite"></div>';
+
+    icerik.innerHTML = h;
+    calismalariCiz();
+
+    document.getElementById('prCalismaGorunum').onclick = function (e) {
+      var b = e.target.closest && e.target.closest('[data-gor]');
+      if (!b) return;
+      calismaDurum.gorunum = b.dataset.gor;
+      Array.prototype.forEach.call(this.querySelectorAll('button'), function (c) { c.classList.toggle('aktif', c === b); });
+      calismalariCiz();
+    };
+    document.getElementById('prCalismaAlanCip').onclick = function (e) {
+      var b = e.target.closest && e.target.closest('[data-alan]');
+      if (!b) return;
+      calismaDurum.alan = b.dataset.alan;
+      Array.prototype.forEach.call(this.querySelectorAll('.cip'), function (c) { c.classList.toggle('aktif', c === b); });
+      calismalariCiz();
+    };
+    var arInp = document.getElementById('prCalismaArama');
+    arInp.oninput = function () { calismaDurum.arama = arInp.value; calismalariCiz(); };
+    var ilSel = document.getElementById('prCalismaIlacSec');
+    ilSel.onchange = function () { calismaDurum.ilac = ilSel.value; calismalariCiz(); };
+    document.getElementById('prCalismaSifirla').onclick = function () {
+      calismaDurum = { alan: 'hepsi', ilac: '', arama: '', gorunum: calismaDurum.gorunum, vurguluId: '' };
+      history.replaceState(null, '', '#/calismalar');
+      sayfaCalismalar();
+    };
+
+    if (calismaDurum.vurguluId) {
+      var vEl = document.getElementById('calisma-' + calismaDurum.vurguluId);
+      if (vEl) setTimeout(function () { vEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
+    }
+  }
+
+  function calismaFiltrele() {
+    var tum = (window.KOSE_TASI_CALISMALAR || []).slice();
+    var q = sadeMetin(calismaDurum.arama.trim());
+    var parcalar = q ? q.split(/\s+/) : [];
+    var suz = tum.filter(function (c) {
+      if (calismaDurum.alan !== 'hepsi' && c.alan !== calismaDurum.alan) return false;
+      if (calismaDurum.ilac && (c.ilaclar || []).indexOf(calismaDurum.ilac) < 0) return false;
+      if (parcalar.length) {
+        var ilacAdlari = (c.ilaclar || []).map(function (id) { var il = ilacBul(id); return il ? il.ad : id; }).join(' ');
+        var saman = sadeMetin([c.kisaAd, c.yil, c.tamAd, c.altBaslik, c.kaynak, c.orneklem, c.bulgu, c.klinikIlke, c.guvenlikNotu, ilacAdlari].join(' '));
+        if (!parcalar.every(function (p) { return saman.indexOf(p) >= 0; })) return false;
+      }
+      return true;
+    });
+    if (calismaDurum.gorunum === 'zaman') {
+      suz.sort(function (a, b) { return a.yil - b.yil || a.kisaAd.localeCompare(b.kisaAd, 'tr'); });
+    }
+    return suz;
+  }
+
+  function calismaKartHtml(c) {
+    var alanBilgi = (window.CALISMA_ALANLAR || {})[c.alan] || { ad: c.alan, kisa: c.alan, renk: 'var(--vurgu)' };
+    var vurgulu = calismaDurum.vurguluId === c.id;
+    var ilacBaglar = (c.ilaclar || []).map(function (id) {
+      var il = ilacBul(id);
+      return il ? '<a class="pr-calisma-ilac-cip" href="#/ilac/' + esc(id) + '">💊 ' + esc(il.ad) + '</a>' : '';
+    }).join('');
+
+    var barlar = (c.kollar || []).map(function (kol) {
+      var yuzdeGenislik = Math.min(100, Math.max(3, (kol[1] / (c.barMaks || 100)) * 100));
+      var degerYazi = trSayi(kol[1], kol[1] % 1 === 0 ? 0 : 1) + (c.barBirim || '%');
+      return '<div class="pr-ck-kol' + (kol[2] ? ' one-cikan' : '') + '">' +
+        '<div class="pr-ck-kol-ust"><span>' + esc(kol[0]) + '</span><b>' + esc(degerYazi) + '</b></div>' +
+        '<div class="pr-ck-cubuk-ray"><i style="width:' + yuzdeGenislik.toFixed(1) + '%"></i></div>' +
+      '</div>';
+    }).join('');
+
+    return '<article class="kart pr-calisma-kart' + (vurgulu ? ' vurgulu-calisma' : '') + '" id="calisma-' + esc(c.id) + '" style="--sinif:' + alanBilgi.renk + '">' +
+      '<div class="pr-ck-ust">' +
+        '<div class="pr-ck-rozetler">' +
+          '<span class="pr-ck-akronim">' + esc(c.kisaAd) + '</span>' +
+          '<span class="pr-ck-yil">' + c.yil + '</span>' +
+          '<span class="etiket"><i class="nokta"></i>' + esc(alanBilgi.kisa) + '</span>' +
+          '<span class="pr-ck-orneklem">' + esc(c.orneklem) + '</span>' +
+        '</div>' +
+        '<a class="pr-eylem-btn kucuk-btn" href="' + esc(c.url) + '" target="_blank" rel="noopener" title="Birincil yayını PubMed / DOI üzerinde aç">' + (c.pmid ? 'PubMed ' + esc(c.pmid) + ' ↗' : 'DOI ↗') + '</a>' +
+      '</div>' +
+      '<h3>' + esc(c.tamAd) + '</h3>' +
+      '<p class="pr-ck-altbaslik">' + esc(c.altBaslik) + '</p>' +
+
+      (barlar ? '<div class="pr-ck-grafik"><div class="pr-ck-grafik-baslik">' + esc(c.barBaslik) + '</div>' + barlar + '</div>' : '') +
+
+      '<div class="pr-ck-metinler">' +
+        '<p><b>Temel bulgu:</b> ' + esc(c.bulgu) + '</p>' +
+        '<div class="pr-ck-ilke"><b>💡 Poliklinik pratiğine yansıyan ilke:</b> ' + esc(c.klinikIlke) + '</div>' +
+        '<p class="pr-ck-guvenlik"><b>⚠️ Güvenlilik ve izlem dersi:</b> ' + esc(c.guvenlikNotu) + '</p>' +
+      '</div>' +
+
+      '<div class="pr-ck-alt">' +
+        '<div class="pr-ck-ilaclar">' + ilacBaglar + '</div>' +
+        '<div class="pr-ck-kaynak-satir">' +
+          '<small>' + esc(c.kaynak) + '</small>' +
+          '<button type="button" class="pr-eylem-btn kucuk-btn" data-calisma-kopya="' + esc(c.id) + '">📋 Özeti Kopyala</button>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function calismalariCiz() {
+    var alan = document.getElementById('prCalismaListeAlan');
+    if (!alan) return;
+    var liste = calismaFiltrele();
+    var alanlar = window.CALISMA_ALANLAR || {};
+
+    if (!liste.length) {
+      alan.innerHTML = '<div class="kart bos">Seçilen arama veya ilaç süzgeciyle eşleşen köşe taşı çalışma bulunamadı.</div>';
+      return;
+    }
+
+    var h = '<div class="pr-secici-ozet-bar"><span>Gösterilen: <b>' + liste.length + '</b> köşe taşı çalışma</span><span class="kucuk" id="prCalismaKopyaDurum">İlaç etiketlerine tıklayarak doğrudan monografiye geçebilirsiniz.</span></div>';
+
+    if (calismaDurum.gorunum === 'tablo') {
+      h += '<section class="kart bolum" style="padding:14px 16px"><div class="matris-sar"><table class="matris pr-calisma-tablo">' +
+        '<thead><tr><th style="text-align:left">Çalışma (Yıl)</th><th style="text-align:left">Örneklem & Alan</th><th style="text-align:left">İlgili İlaçlar</th><th style="text-align:left">Pratiğe Yansıyan Klinik İlke</th><th style="text-align:left">Kaynak</th></tr></thead><tbody>' +
+        liste.map(function (c) {
+          var aBilgi = alanlar[c.alan] || { kisa: c.alan, renk: 'var(--vurgu)' };
+          var ilacAdlar = (c.ilaclar || []).map(function (id) {
+            var il = ilacBul(id);
+            return il ? '<a href="#/ilac/' + esc(id) + '">' + esc(il.ad) + '</a>' : '';
+          }).filter(Boolean).join(', ');
+          return '<tr style="--sinif:' + aBilgi.renk + '">' +
+            '<td style="text-align:left;white-space:nowrap"><b>' + esc(c.kisaAd) + '</b> <span class="kucuk">(' + c.yil + ')</span></td>' +
+            '<td style="text-align:left"><span class="etiket" style="margin-bottom:3px"><i class="nokta"></i>' + esc(aBilgi.kisa) + '</span><br><span class="kucuk">' + esc(c.orneklem) + '</span></td>' +
+            '<td style="text-align:left">' + ilacAdlar + '</td>' +
+            '<td style="text-align:left;max-width:420px">' + esc(c.klinikIlke) + '</td>' +
+            '<td style="text-align:left;white-space:nowrap"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + (c.pmid ? 'PMID ' + esc(c.pmid) : 'DOI') + ' ↗</a></td>' +
+          '</tr>';
+        }).join('') +
+        '</tbody></table></div></section>';
+    } else if (calismaDurum.gorunum === 'zaman') {
+      h += '<div class="pr-zaman-cizelgesi">' +
+        liste.map(function (c) {
+          var aBilgi = alanlar[c.alan] || { kisa: c.alan, renk: 'var(--vurgu)' };
+          return '<div class="pr-zaman-adim" style="--sinif:' + aBilgi.renk + '">' +
+            '<div class="pr-zaman-yil"><b>' + c.yil + '</b><span>' + esc(aBilgi.kisa) + '</span></div>' +
+            '<div class="pr-zaman-icerik">' + calismaKartHtml(c) + '</div>' +
+          '</div>';
+        }).join('') +
+      '</div>';
+    } else {
+      h += '<div class="pr-calisma-izgara">' + liste.map(calismaKartHtml).join('') + '</div>';
+    }
+
+    alan.innerHTML = h;
+    alan.onclick = function (e) {
+      var kb = e.target.closest && e.target.closest('[data-calisma-kopya]');
+      if (!kb) return;
+      var c = (window.KOSE_TASI_CALISMALAR || []).find(function (x) { return x.id === kb.dataset.calismaKopya; });
+      if (!c) return;
+      var ozet = c.kisaAd + ' (' + c.yil + ') — ' + c.tamAd + '\n' +
+        '• Örneklem: ' + c.orneklem + '\n' +
+        '• Bulgu: ' + c.bulgu + '\n' +
+        '• Klinik ilke: ' + c.klinikIlke + '\n' +
+        '• Güvenlilik: ' + c.guvenlikNotu + '\n' +
+        '• Kaynak: ' + c.kaynak + ' (' + c.url + ')';
+      kopyalaMetin(ozet, document.getElementById('prCalismaKopyaDurum'), '✓ ' + c.kisaAd + ' çalışma özeti panoya kopyalandı.');
+    };
+  }
+
+  /* İlaç sayfasına (#/ilac/:id) ilgili köşe taşı çalışmaları bağla */
+  function ilacCalismaKanitiEkle(id) {
+    var ilac = ilacBul(id);
+    if (!ilac || document.getElementById('kanit')) return;
+    var calismalar = ilacinCalismalari(id);
+    if (!calismalar.length) return;
+
+    var gecisSec = document.getElementById('gecis');
+    var yolNav = document.querySelector('#icerik nav.yol');
+    var ustSatir = document.querySelector('#icerik .ilac-bas .ust-satir');
+    var sRenk = (window.SINIFLAR && window.SINIFLAR[ilac.sinif]) ? window.SINIFLAR[ilac.sinif].renk : 'var(--vurgu)';
+
+    // 1. Üst satıra hızlı rozet
+    if (ustSatir && !document.getElementById('prIlacKanitRozet')) {
+      var roz = document.createElement('a');
+      roz.id = 'prIlacKanitRozet';
+      roz.href = '#kanit';
+      roz.className = 'etiket pr-kanit-ust-rozet';
+      roz.textContent = '📚 ' + calismalar.length + ' pediatrik köşe taşı çalışma';
+      roz.onclick = function (e) {
+        e.preventDefault();
+        var kEl = document.getElementById('kanit');
+        if (kEl) kEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      var favBtn = document.getElementById('favDetayDugme');
+      if (favBtn) ustSatir.insertBefore(roz, favBtn);
+      else ustSatir.appendChild(roz);
+    }
+
+    // 2. Yapışkan .yol çubuğuna 8. adım ekle
+    if (yolNav && !yolNav.querySelector('[data-kaydir="kanit"]')) {
+      var a8 = document.createElement('a');
+      a8.href = '#kanit';
+      a8.dataset.kaydir = 'kanit';
+      a8.innerHTML = '<span class="no">8</span>Kanıt (' + calismalar.length + ')';
+      a8.onclick = function (e) {
+        e.preventDefault();
+        var kEl = document.getElementById('kanit');
+        if (kEl) kEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      yolNav.appendChild(a8);
+    }
+
+    // 3. 8. Bölüm olarak Pediatrik Köşe Taşı Çalışmalar kartı ekle
+    if (gecisSec && gecisSec.parentNode) {
+      var sec = document.createElement('section');
+      sec.className = 'kart bolum';
+      sec.id = 'kanit';
+      sec.style.setProperty('--sinif', sRenk);
+      sec.innerHTML =
+        '<div class="pr-secici-baslik-satir">' +
+          '<div>' +
+            '<h2><span class="no">8</span>Pediatrik köşe taşı çalışmalar (' + esc(ilac.ad) + ')</h2>' +
+            '<div class="alt-baslik">Çocuk ve ergen psikofarmakolojisinde ' + esc(ilac.ad) + ' kullanım ilkelerini şekillendiren temel klinik araştırmalar.</div>' +
+          '</div>' +
+          '<a class="pr-eylem-btn kucuk-btn" href="#/calismalar/' + esc(id) + '">Tüm çalışmaları gör →</a>' +
+        '</div>' +
+        '<div class="pr-ilac-kanit-izgara">' +
+          calismalar.map(function (c) {
+            return '<div class="pr-ilac-kanit-kart">' +
+              '<div class="pr-ikk-ust">' +
+                '<div><span class="pr-ck-akronim">' + esc(c.kisaAd) + '</span> <span class="pr-ck-yil">' + c.yil + '</span></div>' +
+                '<a class="kucuk" href="' + esc(c.url) + '" target="_blank" rel="noopener">' + (c.pmid ? 'PMID ' + esc(c.pmid) : 'DOI') + ' ↗</a>' +
+              '</div>' +
+              '<b>' + esc(c.tamAd) + '</b>' +
+              '<span class="kucuk" style="color:var(--soluk)">' + esc(c.orneklem) + '</span>' +
+              '<p>' + esc(c.klinikIlke) + '</p>' +
+              '<a class="kucuk" style="font-weight:650" href="#/calismalar/' + esc(c.id) + '">Yanıt oranları ve çalışma ayrıntısı →</a>' +
+            '</div>';
+          }).join('') +
+        '</div>';
+      gecisSec.parentNode.insertBefore(sec, gecisSec.nextSibling);
+    }
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     6. KULLANICI DOSTU DENEYİM (UX) KATMANI:
+        - Son İncelenen İlaçlar Şeridi (#/)
+        - Ana Sayfa Anlık Hızlı Filtreler + Arama Temizleme (✕) + Canlı Sayaç
+        - İlaç Sayfası Aktif Bölüm Takipçisi (Scroll-Spy) + Sınıf İçi Önceki/Sonraki İlaç
+     ═════════════════════════════════════════════════════════════════════════ */
+  var SON_ILAC_KEY = 'pr-son-ilaclar';
+  function sonIlaclariOku() {
+    try {
+      var d = JSON.parse(localStorage.getItem(SON_ILAC_KEY) || '[]');
+      return Array.isArray(d) ? d.filter(function (id) { return !!ilacBul(id); }).slice(0, 6) : [];
+    } catch (e) { return []; }
+  }
+  function sonIlacKaydet(id) {
+    if (!ilacBul(id)) return;
+    var liste = sonIlaclariOku().filter(function (x) { return x !== id; });
+    liste.unshift(id);
+    try { localStorage.setItem(SON_ILAC_KEY, JSON.stringify(liste.slice(0, 6))); } catch (e) {}
+  }
+
+  var anaHizliFiltre = { sivi: false, kilo: false, qt: false, cyp: false, trPed: false, kanit: false };
+
+  function anaSayfaKullaniciDostuEkler() {
+    var aracCubugu = document.querySelector('#icerik .arac-cubugu');
+    var aramaInp = document.getElementById('arama');
+    var ilacListe = document.getElementById('ilacListe');
+    if (!aracCubugu || !aramaInp || !ilacListe) return;
+
+    // 1. Son incelenen ilaçlar şeridi
+    var sonlar = sonIlaclariOku();
+    var mevcutSonBar = document.getElementById('prSonIlaclarBar');
+    if (sonlar.length && !mevcutSonBar) {
+      var sBar = document.createElement('div');
+      sBar.id = 'prSonIlaclarBar';
+      sBar.className = 'pr-son-ilaclar-bar';
+      sBar.innerHTML = '<span class="pr-son-etiket">🕘 Son incelenenler:</span>' +
+        '<div class="pr-son-cipler">' +
+          sonlar.map(function (id) {
+            var il = ilacBul(id);
+            var sr = (window.SINIFLAR && window.SINIFLAR[il.sinif]) ? window.SINIFLAR[il.sinif].renk : 'var(--vurgu)';
+            return '<a class="pr-son-cip" href="#/ilac/' + esc(id) + '" style="--sinif:' + sr + '"><i class="nokta"></i>' + esc(il.ad) + '</a>';
+          }).join('') +
+        '</div>' +
+        '<button type="button" class="pr-son-temizle" id="prSonTemizle" title="Son incelenenler geçmişini temizle">Temizle</button>';
+      aracCubugu.parentNode.insertBefore(sBar, aracCubugu);
+      document.getElementById('prSonTemizle').onclick = function () {
+        try { localStorage.removeItem(SON_ILAC_KEY); } catch (e) {}
+        sBar.remove();
+      };
+    }
+
+    // 2. Arama kutusuna tek tık ✕ temizle düğmesi
+    var aramaKap = aramaInp.parentNode;
+    if (aramaKap && !document.getElementById('prAramaTemizle')) {
+      aramaKap.style.position = 'relative';
+      var temBtn = document.createElement('button');
+      temBtn.type = 'button';
+      temBtn.id = 'prAramaTemizle';
+      temBtn.className = 'pr-arama-temizle';
+      temBtn.setAttribute('aria-label', 'Aramayı temizle');
+      temBtn.textContent = '✕';
+      temBtn.hidden = !aramaInp.value;
+      aramaKap.appendChild(temBtn);
+      temBtn.onclick = function () {
+        aramaInp.value = '';
+        temBtn.hidden = true;
+        aramaInp.dispatchEvent(new Event('input'));
+        aramaInp.focus();
+      };
+      aramaInp.addEventListener('input', function () {
+        temBtn.hidden = !aramaInp.value;
+      });
+    }
+
+    // 3. Ana sayfa hızlı klinik özellik yongaları + canlı ilaç sayacı
+    if (!document.getElementById('prAnaHizliFiltreBar')) {
+      var fBar = document.createElement('div');
+      fBar.id = 'prAnaHizliFiltreBar';
+      fBar.className = 'pr-ana-hizli-bar';
+      fBar.innerHTML =
+        '<div class="pr-ahb-cipler" id="prAhbCipler">' +
+          '<span class="pr-son-etiket">Hızlı daralt:</span>' +
+          [
+            ['sivi', '💧 Sıvı / Damla / ODT'],
+            ['kilo', '⚖️ Kilo dostu (≤1)'],
+            ['qt', '💓 QT = 0'],
+            ['cyp', '🛡️ Düşük CYP'],
+            ['trPed', '🇹🇷 TR Pediatrik KÜB'],
+            ['kanit', '📚 Köşe taşı çalışmalı']
+          ].map(function (x) {
+            var ak = !!anaHizliFiltre[x[0]];
+            return '<button type="button" class="pr-ahb-cip' + (ak ? ' aktif' : '') + '" data-ahf="' + x[0] + '" aria-pressed="' + (ak ? 'true' : 'false') + '">' + esc(x[1]) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="pr-ahb-sayac"><span id="prAnaSayacMetin"></span><button type="button" class="pr-son-temizle" id="prAhbSifirla" hidden>Filtreyi kaldır</button></div>';
+      aracCubugu.appendChild(fBar);
+
+      document.getElementById('prAhbCipler').onclick = function (e) {
+        var b = e.target.closest && e.target.closest('[data-ahf]');
+        if (!b) return;
+        var k = b.dataset.ahf;
+        anaHizliFiltre[k] = !anaHizliFiltre[k];
+        b.classList.toggle('aktif', anaHizliFiltre[k]);
+        b.setAttribute('aria-pressed', anaHizliFiltre[k] ? 'true' : 'false');
+        anaHizliFiltreUygula();
+      };
+      document.getElementById('prAhbSifirla').onclick = function () {
+        Object.keys(anaHizliFiltre).forEach(function (k) { anaHizliFiltre[k] = false; });
+        Array.prototype.forEach.call(document.querySelectorAll('#prAhbCipler .pr-ahb-cip'), function (c) {
+          c.classList.remove('aktif'); c.setAttribute('aria-pressed', 'false');
+        });
+        anaHizliFiltreUygula();
+      };
+    }
+
+    function anaHizliFiltreUygula() {
+      var aktifVar = Object.keys(anaHizliFiltre).some(function (k) { return anaHizliFiltre[k]; });
+      var toplamGorunen = 0;
+      var izgaralar = ilacListe.querySelectorAll('.ilac-izgara');
+      Array.prototype.forEach.call(izgaralar, function (izg) {
+        var baslik = izg.previousElementSibling;
+        var grupSay = 0;
+        Array.prototype.forEach.call(izg.querySelectorAll('.ilac-kart'), function (kart) {
+          var id = (kart.getAttribute('href') || '').replace(/^#\/ilac\//, '');
+          var il = ilacBul(id);
+          if (!il) return;
+          var uygun = true;
+          if (aktifVar) {
+            if (anaHizliFiltre.sivi && !ilacFormOzellikleri(il).kolayYutma) uygun = false;
+            if (uygun && anaHizliFiltre.kilo && ((il.profil && il.profil.kilo) || 0) > 1) uygun = false;
+            if (uygun && anaHizliFiltre.qt && ((il.profil && il.profil.qt) || 0) > 0) uygun = false;
+            if (uygun && anaHizliFiltre.cyp && !dusukCypRiskiMi(il)) uygun = false;
+            if (uygun && anaHizliFiltre.trPed) {
+              var kub = (window.TR_KUB || {})[id] || {};
+              if (!(kub.pediatrik && kub.pediatrik.length)) uygun = false;
+            }
+            if (uygun && anaHizliFiltre.kanit && ilacinCalismalari(id).length === 0) uygun = false;
+          }
+          kart.hidden = !uygun;
+          if (uygun) { grupSay++; toplamGorunen++; }
+        });
+        izg.hidden = grupSay === 0;
+        if (baslik && baslik.classList.contains('grup-baslik')) {
+          baslik.hidden = grupSay === 0;
+          var sayiEl = baslik.querySelector('.sayi');
+          if (sayiEl) sayiEl.textContent = String(grupSay);
+        }
+      });
+
+      var sayEl = document.getElementById('prAnaSayacMetin');
+      if (sayEl) sayEl.innerHTML = 'Gösterilen: <b>' + toplamGorunen + '</b> / ' + (window.ILACLAR || []).length + ' ilaç';
+      var sifEl = document.getElementById('prAhbSifirla');
+      if (sifEl) sifEl.hidden = !aktifVar;
+    }
+
+    anaHizliFiltreUygula();
+    if (!ilacListe._prAhfObs) {
+      ilacListe._prAhfObs = new MutationObserver(function () { anaHizliFiltreUygula(); });
+      ilacListe._prAhfObs.observe(ilacListe, { childList: true });
+    }
+  }
+
+  var aktifScrollObs = null;
+  function ilacKullaniciDostuEkler(id) {
+    var ilac = ilacBul(id);
+    if (!ilac) return;
+    sonIlacKaydet(id);
+
+    // 1. Yapışkan .yol çubuğunda aktif bölümü vurgula (Scroll-Spy)
+    if (aktifScrollObs) { try { aktifScrollObs.disconnect(); } catch (e) {} aktifScrollObs = null; }
+    var yolBaglar = document.querySelectorAll('#icerik nav.yol a[data-kaydir]');
+    if (yolBaglar.length && window.IntersectionObserver) {
+      aktifScrollObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (ent) {
+          if (!ent.isIntersecting) return;
+          var hedefId = ent.target.id;
+          Array.prototype.forEach.call(yolBaglar, function (a) {
+            a.classList.toggle('aktif-bolum', a.dataset.kaydir === hedefId);
+          });
+        });
+      }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
+
+      Array.prototype.forEach.call(yolBaglar, function (a) {
+        var sec = document.getElementById(a.dataset.kaydir);
+        if (sec) aktifScrollObs.observe(sec);
+      });
+    }
+
+    // 2. Sayfa sonuna Sınıf İçi Önceki / Sonraki İlaç hızlı geçiş çubuğu ekle
+    var icerik = document.getElementById('icerik');
+    if (icerik && !document.getElementById('prSinifGezinti')) {
+      var ayniSinif = (window.ILACLAR || []).filter(function (x) { return x.sinif === ilac.sinif; });
+      var idx = ayniSinif.findIndex(function (x) { return x.id === id; });
+      if (ayniSinif.length > 1 && idx >= 0) {
+        var onceki = ayniSinif[(idx - 1 + ayniSinif.length) % ayniSinif.length];
+        var sonraki = ayniSinif[(idx + 1) % ayniSinif.length];
+        var sBilgi = (window.SINIFLAR || {})[ilac.sinif] || { ad: ilac.sinif, renk: 'var(--vurgu)' };
+        var navAlt = document.createElement('nav');
+        navAlt.id = 'prSinifGezinti';
+        navAlt.className = 'kart pr-sinif-gezinti';
+        navAlt.setAttribute('aria-label', sBilgi.ad + ' sınıfı içinde hızlı geçiş');
+        navAlt.style.setProperty('--sinif', sBilgi.renk);
+        navAlt.innerHTML =
+          '<a class="pr-sg-btn sol" href="#/ilac/' + esc(onceki.id) + '"><small>← Önceki (' + esc(sBilgi.ad) + ')</small><b>' + esc(onceki.ad) + '</b></a>' +
+          '<div class="pr-sg-orta"><small>' + esc(sBilgi.ad) + '</small><span>' + (idx + 1) + ' / ' + ayniSinif.length + '</span></div>' +
+          '<a class="pr-sg-btn sag" href="#/ilac/' + esc(sonraki.id) + '"><small>Sonraki (' + esc(sBilgi.ad) + ') →</small><b>' + esc(sonraki.ad) + '</b></a>';
+        icerik.appendChild(navAlt);
+      }
+    }
+  }
+
   /* ─────────────────────────────────────────────────────────────────────────
      YAŞAM DÖNGÜSÜ KANCASI (pr:render & #yasSekme)
      ───────────────────────────────────────────────────────────────────────── */
@@ -1593,10 +2141,13 @@
     var id = detail && detail.id;
     if (sayfa === 'ilaclar' && location.hash.indexOf('#/ilac/') !== 0) {
       anaSayfaSeciciSeridiEkle();
+      anaSayfaKullaniciDostuEkler();
     }
     if (location.hash.indexOf('#/ilac/') === 0 && id) {
       ilacHesaplayiciEkle(id);
       ilacFarmakokinetikEkle(id);
+      ilacCalismaKanitiEkle(id);
+      ilacKullaniciDostuEkler(id);
     }
     if (sayfa === 'degisim') {
       tarihliGecisTakvimiBagla();
@@ -1611,6 +2162,8 @@
 
   window.PR_ARACLAR = {
     sayfaSecici: sayfaSecici,
+    sayfaCalismalar: sayfaCalismalar,
+    ilacinCalismalari: ilacinCalismalari,
     KILO_KURALLARI: KILO_KURALLARI,
     SIVI_FORMLAR: SIVI_FORMLAR,
     pkSvgCiz: pkSvgCiz,

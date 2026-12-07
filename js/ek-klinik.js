@@ -375,8 +375,19 @@
         metin: sade([ad, e, b.not || '', (b.disInh || []).join(' '), (b.disInd || []).join(' ')].join(' '))
       });
     });
+    (window.KOSE_TASI_CALISMALAR || []).forEach(function (c) {
+      var ilacAdlari = (c.ilaclar || []).map(function (id) { var il = ilacBul(id); return il ? il.ad : id; }).join(', ');
+      o.push({
+        tur: 'Köşe Taşı Çalışma',
+        baslik: c.kisaAd + ' (' + c.yil + ') · ' + c.tamAd,
+        alt: c.orneklem + (ilacAdlari ? ' · ' + ilacAdlari : ''),
+        href: '#/calismalar/' + c.id,
+        metin: sade([c.kisaAd, c.yil, c.tamAd, c.altBaslik, c.kaynak, ilacAdlari, 'kose tasi cornerstone calisma rkc'].join(' '))
+      });
+    });
     [
       ['Klinik İlaç Seçici & Yan Etkiden Kaçınma Matrisi', 'Kilo dostu, QTc güvenli, şurup/damla/ODT form, düşük CYP ve onay yaşına göre ilaç süzgeci', '#/secici'],
+      ['Köşe Taşı Çalışmalar (Çocuk-Ergen)', 'MTA, PATS, TADS, TORDIA, CAMS, POTS, RUPP, TEOSS, SATIETY, TEAM ve TOSCA özetleri', '#/calismalar'],
       ['İlaç Değişimi Planlayıcı', '788 ilaç çifti için çapraz titrasyon, arınma ve tarihli geçiş takvimi', '#/degisim'],
       ['Onay Yaşları Çizelgesi', '0–18 yaş ekseninde FDA ve Türkiye KÜB pediatrik onay yaşları', '#/onay'],
       ['Tetkik ve İzlem Çizelgeleri', 'Başlangıç ve takip EKG QTc, klozapin MNS, metabolik ve düzey izlemi', '#/izlem'],

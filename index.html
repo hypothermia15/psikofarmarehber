@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="css/tasarim-bauhaus.css?v=37">
 <link rel="stylesheet" href="css/tasarim-isvicre.css?v=37">
 <link rel="stylesheet" href="css/tasarim-farmakope.css?v=37">
-<link rel="stylesheet" href="css/ek-klinik.css?v=42">
+<link rel="stylesheet" href="css/ek-klinik.css?v=43">
   <meta name="robots" content="index, follow, noai, noimageai">
   <meta name="tdm-reservation" content="1">
 </head>
@@ -64,13 +64,14 @@
     </div>
     <nav class="gezinti" id="gezinti">
       <a href="#/" data-sayfa="ilaclar">İlaçlar</a>
-      <a href="#/secici" data-sayfa="secici">Klinik Seçici</a>
-      <a href="#/degisim" data-sayfa="degisim">İlaç Değişimi</a>
-      <a href="#/depo" data-sayfa="depo">Uzun Etkili (Depo)</a>
-      <a href="#/cyp" data-sayfa="cyp">Metabolizma (CYP)</a>
-      <a href="#/onay" data-sayfa="onay">Onay Yaşları</a>
-      <a href="#/izlem" data-sayfa="izlem">Tetkik ve İzlem</a>
-      <a href="#/ilkeler" data-sayfa="ilkeler">Genel İlkeler</a>
+      <a href="#/secici" data-sayfa="secici" title="Klinik İlaç Seçici ve Yan Etkiden Kaçınma Matrisi"><span class="gz-uzun">Klinik Seçici</span><span class="gz-kisa">Seçici</span></a>
+      <a href="#/degisim" data-sayfa="degisim" title="İlaç Değişimi Planlayıcı"><span class="gz-uzun">İlaç Değişimi</span><span class="gz-kisa">Değişim</span></a>
+      <a href="#/depo" data-sayfa="depo" title="Uzun Etkili Enjektabl (Depo) Antipsikotikler"><span class="gz-uzun">Uzun Etkili (Depo)</span><span class="gz-kisa">Depo</span></a>
+      <a href="#/cyp" data-sayfa="cyp" title="Metabolizma ve CYP450 Etkileşim Haritası"><span class="gz-uzun">Metabolizma (CYP)</span><span class="gz-kisa">CYP</span></a>
+      <a href="#/onay" data-sayfa="onay" title="0–18 Yaş Pediatrik Onay Çizelgesi"><span class="gz-uzun">Onay Yaşları</span><span class="gz-kisa">Onay</span></a>
+      <a href="#/izlem" data-sayfa="izlem" title="Tetkik, İzlem ve Güvenlik Hesaplayıcıları"><span class="gz-uzun">Tetkik ve İzlem</span><span class="gz-kisa">İzlem</span></a>
+      <a href="#/ilkeler" data-sayfa="ilkeler" title="Genel Psikofarmakoloji İlkeleri"><span class="gz-uzun">Genel İlkeler</span><span class="gz-kisa">İlkeler</span></a>
+      <a href="#/calismalar" data-sayfa="calismalar" title="Çocuk ve ergenlerde psikofarmakoloji köşe taşı çalışmaları">Köşe Taşı Çalışmalar</a>
     </nav>
     <div class="ust-araclar">
       <button class="hizli-ara-dugme" id="hizliAraDugme" type="button" title="Hızlı ara (Ctrl+K veya /)" aria-label="İlaç, CYP veya bölüm ara">
@@ -133,7 +134,7 @@
       <button type="button" class="pr-modal-kapat" id="hizliAraKapat" aria-label="Aramayı kapat">✕</button>
     </div>
     <div id="hizliAraListe" class="pr-modal-liste" role="listbox" aria-label="Arama sonuçları"></div>
-    <div class="pr-modal-alt"><span>↑↓ gezin · Enter aç · Esc kapat</span><span>71 ilaç · 8 depo · CYP450 · KÜB</span></div>
+    <div class="pr-modal-alt"><span>↑↓ gezin · Enter aç · Esc kapat</span><span>71 ilaç · 8 depo · CYP450 · Köşe taşı çalışmalar</span></div>
   </div>
 </div>
 
@@ -172,9 +173,10 @@
 <script src="js/veri-turkiye.js?v=37"></script>
 <script src="js/grafik.js?v=37"></script>
 <script src="js/degisim.js?v=37"></script>
-<script src="js/ek-klinik.js?v=42"></script>
-<script src="js/ek-klinik-araclar.js?v=42"></script>
-<script src="js/app.js?v=42"></script>
+<script src="js/veri-calismalar.js?v=43"></script>
+<script src="js/ek-klinik.js?v=43"></script>
+<script src="js/ek-klinik-araclar.js?v=43"></script>
+<script src="js/app.js?v=43"></script>
 <script>window.addEventListener('load',function(){if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('./sw.js').catch(function(){});}});</script>
   <script src="telif-koruma.js" data-telif-mod="atif" data-telif-sahip="Doç. Dr. Miraç Barış Usta (CC BY-NC-SA 4.0)" defer></script>
 </body>
