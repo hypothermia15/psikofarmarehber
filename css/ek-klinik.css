@@ -434,15 +434,15 @@ button, a, select, input { touch-action: manipulation; }
 
 /* 14. Klinik İlaç Seçici (#/secici), Köşe Taşı Çalışmalar (#/calismalar) & UX Katmanı (v43) */
 .gezinti .gz-kisa { display: none; }
-@media (min-width: 761px) and (max-width: 1420px) {
+@media (min-width: 761px) and (max-width: 1520px) {
   .gezinti .gz-uzun { display: none; }
   .gezinti .gz-kisa { display: inline; }
   .ust-ic { gap: 10px; }
   .gezinti { gap: 2px; }
-  .gezinti a { padding: 6px 8px; font-size: 13px; white-space: nowrap; }
-  [data-tasarim="isvicre"] .gezinti a { padding: 6px 7px; font-size: 13px; }
-  [data-tasarim="farmakope"] .gezinti a { padding: 6px 6px; font-size: 13.5px; }
-  [data-tasarim="bauhaus"] .gezinti a { padding: 5px 7px; font-size: 12.5px; }
+  .gezinti a { padding: 6px 7.5px; font-size: 12.9px; white-space: nowrap; }
+  [data-tasarim="isvicre"] .gezinti a { padding: 6px 6.5px; font-size: 12.8px; }
+  [data-tasarim="farmakope"] .gezinti a { padding: 6px 6px; font-size: 13.3px; }
+  [data-tasarim="bauhaus"] .gezinti a { padding: 5px 6.5px; font-size: 12.2px; }
   .hizli-ara-dugme .ara-yazi { display: none; }
 }
 
@@ -1119,7 +1119,249 @@ nav.yol a.aktif-bolum .no { background: var(--vurgu); color: #fff; }
   border-radius: 3px; box-shadow: none;
 }
 
-/* 15. Yazdırma: Her Temada Temiz Beyaz Kağıt (Hasta Bilgi Kartı + Tarihli Geçiş Takvimi) */
+/* 15. Sade ve Okunaklı Giriş Ekranı (#/) & Odaklı İlaç Katalogu (#/ilaclar) (v48) */
+.pr-giris-sar {
+  max-width: 1020px; margin: 2px auto 0; display: grid; gap: 28px;
+}
+.pr-giris-hero {
+  padding: 26px 28px; display: grid; gap: 18px;
+}
+.pr-giris-ust-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.pr-giris-kitle {
+  display: inline-flex; padding: 3px; gap: 3px; border-radius: 999px;
+  background: var(--yuzey-2); border: 1px solid var(--cizgi);
+}
+.pr-giris-kitle button {
+  border: 0; background: transparent; padding: 5px 12px; border-radius: 999px;
+  font-size: 12.8px; font-weight: 650; color: var(--murekkep-2); transition: background .14s, color .14s;
+}
+.pr-giris-kitle button:hover { color: var(--murekkep); }
+.pr-giris-kitle button.aktif {
+  background: var(--yuzey); color: var(--vurgu); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.pr-giris-kapsam {
+  font-size: 12.8px; font-weight: 600; color: var(--soluk);
+}
+.pr-giris-baslik-izgara {
+  display: grid; grid-template-columns: minmax(0, 1fr) 216px; gap: 24px; align-items: center;
+}
+.pr-giris-baslik-izgara h1 {
+  font-size: clamp(26px, 3.2vw, 34px); letter-spacing: -0.02em; margin-bottom: 8px;
+}
+.pr-giris-aciklama {
+  margin: 0; font-size: 15.8px; line-height: 1.58; color: var(--murekkep-2); max-width: 60ch;
+}
+.pr-giris-gorsel {
+  margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--cizgi); background: var(--yuzey-2);
+}
+.pr-giris-gorsel img {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
+}
+:root[data-theme="sepia"] .pr-giris-gorsel img { filter: sepia(0.15) contrast(1.02); }
+:root[data-theme="dark"] .pr-giris-gorsel img { filter: brightness(0.86) contrast(1.07); }
+
+.pr-giris-arama-sar { position: relative; }
+.pr-giris-arama {
+  display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px;
+  border-radius: 12px; border: 1.5px solid var(--cizgi); background: var(--zemin);
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.pr-giris-arama:focus-within {
+  border-color: var(--vurgu); background: var(--yuzey); box-shadow: 0 0 0 3px var(--vurgu-zemin);
+}
+.pr-giris-arama svg { flex: none; color: var(--soluk); width: 19px; height: 19px; }
+.pr-giris-arama input {
+  flex: 1 1 auto; min-width: 0; border: 0; background: transparent; color: var(--murekkep);
+  font: 500 16px/1.4 inherit; padding: 8px 4px; outline: none;
+}
+.pr-giris-temizle {
+  border: 0; background: var(--yuzey-2); color: var(--murekkep-2); width: 28px; height: 28px;
+  border-radius: 999px; display: grid; place-items: center; font-size: 13px; flex: none;
+}
+.pr-giris-temizle[hidden] { display: none !important; }
+.pr-giris-tum-btn {
+  flex: none; display: inline-flex; align-items: center; padding: 10px 16px; border-radius: 9px;
+  background: var(--vurgu); color: #fff; font-size: 13.8px; font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+.pr-giris-tum-btn:hover { opacity: 0.92; text-decoration: none; color: #fff; }
+
+.pr-giris-sonuc {
+  margin-top: 8px; border-radius: 12px; border: 1px solid var(--cizgi);
+  background: var(--yuzey); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14); overflow: hidden;
+}
+.pr-giris-sonuc[hidden] { display: none !important; }
+.pr-gs-satir {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 11px 15px; border-bottom: 1px solid var(--cizgi); color: var(--murekkep); text-decoration: none;
+}
+.pr-gs-satir:hover, .pr-gs-satir.secili {
+  background: var(--vurgu-zemin); text-decoration: none;
+}
+.pr-gs-sol { display: flex; align-items: center; gap: 9px; min-width: 0; flex-wrap: wrap; }
+.pr-gs-sol .nokta { width: 9px; height: 9px; border-radius: 50%; background: var(--sinif, var(--vurgu)); flex: none; }
+.pr-gs-sol b { font-size: 15px; }
+.pr-gs-sol span { font-size: 12.8px; color: var(--soluk); }
+.pr-gs-sag { display: flex; align-items: center; gap: 12px; flex: none; }
+.pr-gs-sag small { font-size: 12.5px; color: var(--murekkep-2); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-gs-ac { font-size: 13px; font-weight: 700; color: var(--vurgu); }
+.pr-gs-tumu {
+  width: 100%; border: 0; background: var(--yuzey-2); color: var(--vurgu); padding: 10px 15px;
+  font-size: 13.2px; font-weight: 650; text-align: left;
+}
+.pr-gs-tumu:hover { background: var(--vurgu-zemin); }
+.pr-gs-bos { padding: 14px 16px; font-size: 13.8px; color: var(--murekkep-2); }
+
+.pr-giris-hizli {
+  display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; padding-top: 2px;
+}
+.pr-giris-hizli-etiket { font-size: 12.8px; font-weight: 650; color: var(--soluk); }
+.pr-giris-cipler { display: flex; flex-wrap: wrap; gap: 7px; }
+.pr-giris-ilac-cip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+  border: 1px solid var(--cizgi); background: var(--yuzey-2); color: var(--murekkep);
+  font-size: 13px; font-weight: 600; text-decoration: none; transition: border-color .14s, background .14s;
+}
+.pr-giris-ilac-cip .nokta { width: 8px; height: 8px; border-radius: 50%; background: var(--sinif, var(--vurgu)); }
+.pr-giris-ilac-cip:hover { border-color: var(--sinif, var(--vurgu)); background: var(--yuzey); text-decoration: none; }
+.pr-giris-ilac-cip.tum-fav { color: var(--vurgu); background: var(--vurgu-zemin); border-color: color-mix(in srgb, var(--vurgu) 35%, var(--cizgi)); }
+
+.pr-giris-bolum { display: grid; gap: 12px; }
+.pr-giris-bolum-bas {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.pr-giris-bolum-bas h2 { font-size: 18.5px; letter-spacing: -0.01em; }
+.pr-giris-bolum-bas a { font-size: 13.5px; font-weight: 650; }
+.pr-giris-bolum-bas span { font-size: 13px; color: var(--soluk); }
+
+.pr-giris-sinif-izgara {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+}
+.pr-giris-sinif-kart {
+  padding: 18px 19px 16px; border-top: 4px solid var(--sinif); color: var(--murekkep);
+  display: flex; flex-direction: column; gap: 10px; text-decoration: none;
+  transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+}
+.pr-giris-sinif-kart:hover {
+  text-decoration: none; transform: translateY(-2px); border-color: var(--sinif);
+}
+.pr-gsk-ust { display: flex; align-items: center; gap: 10px; }
+.pr-gsk-ikon {
+  width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: none;
+  background: color-mix(in srgb, var(--sinif) 13%, var(--yuzey)); color: var(--sinif);
+}
+.pr-gsk-baslik { font-size: 15.8px; font-weight: 750; line-height: 1.25; flex: 1 1 auto; }
+.pr-gsk-sayi {
+  font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+  background: var(--yuzey-2); color: var(--murekkep-2); white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.pr-gsk-ornek {
+  margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--murekkep-2);
+}
+.pr-gsk-alt {
+  margin-top: auto; padding-top: 9px; border-top: 1px dashed var(--cizgi);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.pr-gsk-alt small { font-size: 12.2px; color: var(--soluk); }
+.pr-gsk-git { font-size: 13px; font-weight: 700; color: var(--sinif, var(--vurgu)); white-space: nowrap; }
+
+.pr-giris-arac-izgara {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+}
+.pr-giris-arac-kart {
+  padding: 16px 17px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+}
+.pr-gak-ana {
+  display: flex; flex-direction: column; gap: 7px; color: var(--murekkep); text-decoration: none; flex: 1 1 auto;
+}
+.pr-gak-ana:hover { text-decoration: none; }
+.pr-gak-ana:hover b { color: var(--vurgu); }
+.pr-gak-ana b { font-size: 15px; line-height: 1.3; }
+.pr-gak-ana p { margin: 0; font-size: 13.2px; line-height: 1.48; color: var(--murekkep-2); }
+.pr-gak-ana .pr-gsk-git { margin-top: auto; padding-top: 4px; color: var(--vurgu); }
+.pr-gak-ek {
+  padding-top: 9px; border-top: 1px dashed var(--cizgi); font-size: 12.4px; font-weight: 600; color: var(--murekkep-2);
+}
+
+/* İlaç Katalogu (#/ilaclar) Üst Başlık ve Kart Ferahlığı */
+.pr-katalog-ust {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--cizgi);
+}
+.pr-katalog-sol { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.pr-katalog-sol h1 { font-size: 24px; letter-spacing: -0.015em; }
+.pr-katalog-geri { margin-bottom: 0; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--cizgi); background: var(--yuzey); font-weight: 600; }
+.pr-katalog-geri:hover { background: var(--yuzey-2); text-decoration: none; }
+.pr-geri-satir { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.pr-geri-satir .geri { margin-bottom: 0; }
+.ilac-izgara { grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 14px; }
+
+/* 4 Tasarım Sistemi (Bauhaus · İsviçre · Farmakope) ve Mobil Uyumu */
+[data-tasarim="bauhaus"] .pr-giris-kitle,
+[data-tasarim="bauhaus"] .pr-giris-kitle button,
+[data-tasarim="bauhaus"] .pr-giris-gorsel,
+[data-tasarim="bauhaus"] .pr-giris-arama,
+[data-tasarim="bauhaus"] .pr-giris-tum-btn,
+[data-tasarim="bauhaus"] .pr-giris-sonuc,
+[data-tasarim="bauhaus"] .pr-giris-ilac-cip,
+[data-tasarim="bauhaus"] .pr-gsk-ikon,
+[data-tasarim="bauhaus"] .pr-gsk-sayi,
+[data-tasarim="bauhaus"] .pr-katalog-geri {
+  border-radius: 0; border-color: var(--kontur);
+}
+[data-tasarim="bauhaus"] .pr-giris-arama { border-width: 2.5px; box-shadow: 4px 4px 0 var(--golge-renk); background: var(--yuzey); }
+[data-tasarim="bauhaus"] .pr-giris-tum-btn { background: var(--bh-kirmizi); border: 2px solid var(--kontur); text-transform: uppercase; font-family: var(--bh-font); }
+[data-tasarim="bauhaus"] .pr-giris-sinif-kart { border-top-width: 10px; }
+[data-tasarim="bauhaus"] .pr-gsk-baslik,
+[data-tasarim="bauhaus"] .pr-giris-bolum-bas h2,
+[data-tasarim="bauhaus"] .pr-gak-ana b { font-family: var(--bh-font); font-weight: 800; }
+
+[data-tasarim="isvicre"] .pr-giris-hero { padding: 0 0 26px; border-top: 0; border-bottom: 2px solid var(--murekkep); }
+[data-tasarim="isvicre"] .pr-giris-kitle,
+[data-tasarim="isvicre"] .pr-giris-kitle button,
+[data-tasarim="isvicre"] .pr-giris-gorsel,
+[data-tasarim="isvicre"] .pr-giris-arama,
+[data-tasarim="isvicre"] .pr-giris-tum-btn,
+[data-tasarim="isvicre"] .pr-giris-sonuc,
+[data-tasarim="isvicre"] .pr-giris-ilac-cip,
+[data-tasarim="isvicre"] .pr-gsk-ikon,
+[data-tasarim="isvicre"] .pr-gsk-sayi,
+[data-tasarim="isvicre"] .pr-katalog-geri { border-radius: 0; }
+[data-tasarim="isvicre"] .pr-giris-sinif-kart { border-top: 4px solid var(--sinif); padding: 14px 0 8px; }
+[data-tasarim="isvicre"] .pr-giris-sinif-kart:hover { transform: none; }
+[data-tasarim="isvicre"] .pr-giris-arac-kart { padding: 14px 0 8px; }
+
+[data-tasarim="farmakope"] .pr-giris-hero { border-top: 3px solid var(--vurgu); padding: 30px 34px; }
+[data-tasarim="farmakope"] .pr-giris-aciklama,
+[data-tasarim="farmakope"] .pr-gsk-ornek,
+[data-tasarim="farmakope"] .pr-gak-ana p { font-style: italic; }
+[data-tasarim="farmakope"] .pr-giris-kitle,
+[data-tasarim="farmakope"] .pr-giris-kitle button,
+[data-tasarim="farmakope"] .pr-giris-arama,
+[data-tasarim="farmakope"] .pr-giris-tum-btn,
+[data-tasarim="farmakope"] .pr-giris-ilac-cip,
+[data-tasarim="farmakope"] .pr-katalog-geri { border-radius: 3px; }
+
+@media (max-width: 960px) {
+  .pr-giris-arac-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .pr-giris-baslik-izgara { grid-template-columns: 1fr; }
+  .pr-giris-gorsel { display: none; }
+  .pr-giris-sinif-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .pr-giris-hero { padding: 18px 16px; gap: 14px; }
+  .pr-giris-arama { flex-wrap: wrap; padding: 8px 10px; }
+  .pr-giris-arama input { font-size: 16px; padding: 6px 2px; }
+  .pr-giris-tum-btn { width: 100%; justify-content: center; min-height: 42px; }
+  .pr-gs-sag small { display: none; }
+  .pr-giris-sinif-izgara,
+  .pr-giris-arac-izgara { grid-template-columns: 1fr; gap: 10px; }
+}
+
+/* 16. Yazdırma: Her Temada Temiz Beyaz Kağıt (Hasta Bilgi Kartı + Tarihli Geçiş Takvimi) */
 @media print {
   :root, :root[data-theme="dark"], :root[data-theme="sepia"] {
     --zemin: #ffffff !important; --yuzey: #ffffff !important; --yuzey-2: #f5f5f5 !important;

@@ -386,12 +386,14 @@
       });
     });
     [
+      ['İlaç Katalogu (71 İlaç)', 'Tüm farmakolojik sınıflarda başlangıç dozu, yarı ömür, onay yaşı ve hızlı filtreler', '#/ilaclar'],
       ['Klinik İlaç Seçici & Yan Etkiden Kaçınma Matrisi', 'Kilo dostu, QTc güvenli, şurup/damla/ODT form, düşük CYP ve onay yaşına göre ilaç süzgeci', '#/secici'],
       ['Köşe Taşı Çalışmalar (Çocuk-Ergen)', 'MTA, PATS, TADS, TORDIA, CAMS, POTS, RUPP, TEOSS, SATIETY, TEAM ve TOSCA özetleri', '#/calismalar'],
       ['İlaç Değişimi Planlayıcı', '788 ilaç çifti için çapraz titrasyon, arınma ve tarihli geçiş takvimi', '#/degisim'],
       ['Onay Yaşları Çizelgesi', '0–18 yaş ekseninde FDA ve Türkiye KÜB pediatrik onay yaşları', '#/onay'],
       ['Tetkik ve İzlem Çizelgeleri', 'Başlangıç ve takip EKG QTc, klozapin MNS, metabolik ve düzey izlemi', '#/izlem'],
-      ['Genel İlkeler', 'Başlama akışı, doz artışı, kesme ve özel durumlar', '#/ilkeler']
+      ['Genel İlkeler', 'Başlama akışı, doz artışı, kesme ve özel durumlar', '#/ilkeler'],
+      ['Giriş Ekranı', 'Sade giriş, hızlı ilaç arama ve 6 farmakolojik sınıf özeti', '#/']
     ].forEach(function (s) { o.push({ tur: 'Bölüm', baslik: s[0], alt: s[1], href: s[2], metin: sade(s[0] + ' ' + s[1]) }); });
     return o;
   }
@@ -1444,5 +1446,5 @@
 
   window.addEventListener('pr:render', function (e) { sayfaEkleriniCalistir(e.detail || {}); });
   var ilkP = location.hash.replace(/^#\/?/, '').split('/');
-  sayfaEkleriniCalistir({ sayfa: ilkP[0] || 'ilaclar', id: ilkP[1] || '' });
+  sayfaEkleriniCalistir({ sayfa: ilkP[0] || 'giris', id: ilkP[1] || '' });
 })();

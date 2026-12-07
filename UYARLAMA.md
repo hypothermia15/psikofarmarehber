@@ -243,7 +243,12 @@ Gebelik bölümüne üç satır eklendi: sertralin, fluoksetin (emc, 6/2026) ve 
   - Ayrıca asistan hekimlerin öğrenme ve günlük vizit iş akışına uygun **3 kademeli öğrenme rotası** (`🌱 1. Yıl İlk 10`, `🩺 2–3. Yıl Klinik`, `🎖️ Kıdemli & Sınav`), **⚡ Vizit Özeti (10 sn) / 📖 Tam Kart** okuma anahtarı, her çalışmada **"Vizitte 1 cümlede söyle" & "Akılda tut"** spotları, kopyalanabilir **🎤 Makale Saati (PICO) Sunum Şablonu**, **🔀 Karıştırılan 6 Kısaltma Üçlüsü Rehberi**, klavye/dokunmatik **🃏 Çevirmeli Ezber Kartları (Flashcard)**, **Görsel Kanıt Sentezi SVG Panosu**, **12 poliklinik soruluk Klinik Soru → Kanıt Rehberi**, **4 dönemli Kronolojik Evrim (1992→2023)**, **Karşılaştırma Tablosu**, ipuçlu **15 vaka soruluk Asistan Vaka Sınavı** ve ilgili ilaç monografilerine (`#/ilac/:id` → `#kanit`) çift yönlü bağlantı içerir. Özgün ilaç kayıtlarındaki doz ve KÜB verilerini değiştirmez.
 - **Kullanıcı Deneyimi İyileştirmeleri (`js/ek-klinik-araclar.js`):**
   - Ana sayfada son incelenen ilaçlar şeridi (`localStorage`), tek tık hızlı özellik filtreleri + canlı ilaç sayacı, arama temizleme düğmesi; ilaç sayfalarında aktif bölüm takipçisi (`IntersectionObserver`) ve aynı sınıftaki önceki/sonraki ilaca hızlı geçiş çubuğu.
-- **Çevrimdışı PWA Desteği (`sw.js`, `manifest.webmanifest`):** Tüm varlıkları önbellekleyen hizmet çalışanı (`psikofarmarehber-v46`).
+- **Çevrimdışı PWA Desteği (`sw.js`, `manifest.webmanifest`):** Tüm varlıkları önbellekleyen hizmet çalışanı (`psikofarmarehber-v48`).
+
+**7 Aralık 2026 (`v48`): Sade ve okunaklı Giriş Ekranı (`#/`) ile İnteraktif İlaç Katalogu (`#/ilaclar`) ayrımı**
+
+- **İki aşamalı sade akış (`js/app.js`, `index.html`, `css/ek-klinik.css`):** İlk açılışta 71 ilaç kartının ve yinelenen filtre şeritlerinin tek ekranda yığılmasını önlemek için `#/` rotası ferah bir **Giriş Ekranı** olarak yeniden düzenlendi; tüm ilaç listesi ve hızlı daraltma filtreleri **`#/ilaclar`** (`#/ilaclar/<sınıf>`, `#/ilaclar/fav`) rotasına ayrıldı.
+- **Girişten interaktif ilaçlara anlık geçiş:** Giriş ekranına hasta grubu anahtarı (`Çocuk-ergen` / `Erişkin`), yazarken ilk 6 ilacı başlangıç dozuyla anında listeleyen ve klavyeyle (`↑↓`, `Enter`) doğrudan ilaca veya filtrelenmiş kataloga geçiren canlı arama kutusu (`#girisArama`), sık kullanılan/son incelenen ilaç çipleri, örnek ilaç adlarını gösteren `3×2` farmakolojik sınıf kartları ve 4 ana klinik modül kartı yerleştirildi. Klinik ilaç verilerinde değişiklik yapılmadı.
 
 ## Özgün depodan güncelleme alma
 

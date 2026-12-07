@@ -2673,30 +2673,7 @@
     var ilacListe = document.getElementById('ilacListe');
     if (!aracCubugu || !aramaInp || !ilacListe) return;
 
-    // 1. Son incelenen ilaçlar şeridi
-    var sonlar = sonIlaclariOku();
-    var mevcutSonBar = document.getElementById('prSonIlaclarBar');
-    if (sonlar.length && !mevcutSonBar) {
-      var sBar = document.createElement('div');
-      sBar.id = 'prSonIlaclarBar';
-      sBar.className = 'pr-son-ilaclar-bar';
-      sBar.innerHTML = '<span class="pr-son-etiket">🕘 Son incelenenler:</span>' +
-        '<div class="pr-son-cipler">' +
-          sonlar.map(function (id) {
-            var il = ilacBul(id);
-            var sr = (window.SINIFLAR && window.SINIFLAR[il.sinif]) ? window.SINIFLAR[il.sinif].renk : 'var(--vurgu)';
-            return '<a class="pr-son-cip" href="#/ilac/' + esc(id) + '" style="--sinif:' + sr + '"><i class="nokta"></i>' + esc(il.ad) + '</a>';
-          }).join('') +
-        '</div>' +
-        '<button type="button" class="pr-son-temizle" id="prSonTemizle" title="Son incelenenler geçmişini temizle">Temizle</button>';
-      aracCubugu.parentNode.insertBefore(sBar, aracCubugu);
-      document.getElementById('prSonTemizle').onclick = function () {
-        try { localStorage.removeItem(SON_ILAC_KEY); } catch (e) {}
-        sBar.remove();
-      };
-    }
-
-    // 2. Arama kutusuna tek tık ✕ temizle düğmesi
+    // 1. Arama kutusuna tek tık ✕ temizle düğmesi (son incelenenler şeridi sade giriş ekranında yer alır)
     var aramaKap = aramaInp.parentNode;
     if (aramaKap && !document.getElementById('prAramaTemizle')) {
       aramaKap.style.position = 'relative';
@@ -2740,7 +2717,7 @@
           }).join('') +
         '</div>' +
         '<div class="pr-ahb-sayac"><span id="prAnaSayacMetin"></span><button type="button" class="pr-son-temizle" id="prAhbSifirla" hidden>Filtreyi kaldır</button></div>';
-      aracCubugu.appendChild(fBar);
+      aracCubugu.parentNode.insertBefore(fBar, aracCubugu.nextSibling);
 
       document.getElementById('prAhbCipler').onclick = function (e) {
         var b = e.target.closest && e.target.closest('[data-ahf]');
@@ -2863,7 +2840,6 @@
     var sayfa = detail && detail.sayfa;
     var id = detail && detail.id;
     if (sayfa === 'ilaclar' && location.hash.indexOf('#/ilac/') !== 0) {
-      anaSayfaSeciciSeridiEkle();
       anaSayfaKullaniciDostuEkler();
     }
     if (location.hash.indexOf('#/ilac/') === 0 && id) {
@@ -2901,6 +2877,6 @@
   // İlk yükleme (app.js zaten pr:render tetiklemişse yakala)
   var p0 = location.hash.replace(/^#\/?/, '').split('/');
   if (document.getElementById('icerik') && document.getElementById('icerik').children.length) {
-    calistir({ sayfa: p0[0] || 'ilaclar', id: p0[1] || '' });
+    calistir({ sayfa: p0[0] || 'giris', id: p0[1] || '' });
   }
 })();
