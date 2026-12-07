@@ -1608,37 +1608,124 @@
     });
   }
 
+  var CALISILAN_KEY = 'pr-calisilan-rkc';
+  var SINAV_KEY = 'pr-calisma-sinav';
+
+  function calisilanOku() {
+    try {
+      var d = JSON.parse(localStorage.getItem(CALISILAN_KEY) || '[]');
+      return Array.isArray(d) ? d : [];
+    } catch (e) { return []; }
+  }
+  function calisilanDegistir(id) {
+    var liste = calisilanOku();
+    var idx = liste.indexOf(id);
+    if (idx >= 0) liste.splice(idx, 1); else liste.push(id);
+    try { localStorage.setItem(CALISILAN_KEY, JSON.stringify(liste)); } catch (e) {}
+    return idx < 0;
+  }
+  function sinavYanitOku() {
+    try {
+      var d = JSON.parse(localStorage.getItem(SINAV_KEY) || '{}');
+      return (d && typeof d === 'object') ? d : {};
+    } catch (e) { return {}; }
+  }
+  function sinavYanitKaydet(obj) {
+    try { localStorage.setItem(SINAV_KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+
   var calismaDurum = {
     alan: 'hepsi',
+    tur: 'hepsi', // 'hepsi' | 'negatif' | 'meta' | 'calisilmayan'
     ilac: '',
     arama: '',
-    gorunum: 'kart', // 'kart' | 'tablo' | 'zaman'
+    gorunum: 'kart', // 'kart' | 'soru' | 'tablo' | 'zaman' | 'sinav'
+    tabloSirala: 'alan', // 'alan' | 'yilYeni' | 'yilEski'
+    sentezAcik: false,
     vurguluId: ''
   };
+
+  function kanitSentezSvgPanoUret() {
+    // Sol SVG: Plasebo Yanıtı & NNT Paradoksu (Bridge 2007 JAMA · RUPP · POTS · TADS)
+    var solVeri = [
+      { ad: 'Non-OKB Anksiyete', aktif: 69, plasebo: 32, nnt: 'NNT ≈ 3', renk: 'var(--s-anks)' },
+      { ad: 'Pediatrik OKB', aktif: 42, plasebo: 10, nnt: 'NNT ≈ 5–6', renk: 'var(--s-ap)' },
+      { ad: 'Pediatrik MDB', aktif: 59, plasebo: 48, nnt: 'NNT ≈ 9–10', renk: 'var(--s-ad)' }
+    ];
+    var W = 470, H = 178;
+    var solSvg = '<svg class="pr-sentez-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Pediatrik SSRI çalışmalarında aktif ilaç ve plasebo yanıt oranları ile NNT karşılaştırması">' +
+      '<text x="12" y="16" font-size="11.5" font-weight="700" fill="var(--murekkep)">SSRI Aktif İlaç vs Plasebo Yanıtı ve NNT Paradoksu (Bridge 2007)</text>';
+    solVeri.forEach(function (s, i) {
+      var y0 = 32 + i * 44;
+      var wAkt = (s.aktif / 100) * 230;
+      var wPlc = (s.plasebo / 100) * 230;
+      solSvg +=
+        '<text x="12" y="' + (y0 + 12) + '" font-size="11" font-weight="650" fill="var(--murekkep)">' + esc(s.ad) + '</text>' +
+        '<text x="12" y="' + (y0 + 26) + '" font-size="10" font-weight="700" fill="' + s.renk + '">' + esc(s.nnt) + '</text>' +
+        '<rect x="135" y="' + y0 + '" width="' + wAkt.toFixed(1) + '" height="13" rx="3" fill="' + s.renk + '"/>' +
+        '<text x="' + (140 + wAkt).toFixed(1) + '" y="' + (y0 + 10.5) + '" font-size="10" font-weight="700" fill="var(--murekkep)">İlaç %' + s.aktif + '</text>' +
+        '<rect x="135" y="' + (y0 + 16) + '" width="' + wPlc.toFixed(1) + '" height="12" rx="3" fill="var(--eksen)" opacity="0.55"/>' +
+        '<text x="' + (140 + wPlc).toFixed(1) + '" y="' + (y0 + 25.5) + '" font-size="9.8" fill="var(--murekkep-2)">Plasebo %' + s.plasebo + '</text>';
+    });
+    solSvg += '<text x="12" y="170" font-size="9.8" fill="var(--soluk)">Not: MDB\'de yüksek plasebo yanıtı (%48) NNT\'yi büyütür; suisidal olay farkı +%0,7 (NNH ≈ 143).</text></svg>';
+
+    // Sağ SVG: Kombine Tedavi Sinerjisi (CAMS, TADS, MTA, POTS I, TORDIA)
+    var sagVeri = [
+      { ad: 'CAMS (Anksiyete)', komb: 81, ilac: 55, bdt: 60, plc: 24, renk: 'var(--s-anks)' },
+      { ad: 'TADS (Ergen MDB)', komb: 71, ilac: 61, bdt: 43, plc: 35, renk: 'var(--s-ad)' },
+      { ad: 'MTA (DEHB Normal.)', komb: 68, ilac: 56, bdt: 34, plc: 25, renk: 'var(--s-dehb)' },
+      { ad: 'POTS I (OKB Remis.)', komb: 54, ilac: 21, bdt: 39, plc: 4, renk: 'var(--s-ap)' }
+    ];
+    var sagSvg = '<svg class="pr-sentez-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="NIMH çok merkezli çalışmalarda kombine tedavi, yalnız ilaç, yalnız BDT ve kontrol yanıtları">' +
+      '<text x="12" y="16" font-size="11.5" font-weight="700" fill="var(--murekkep)">NIMH Çalışmalarında Kombine Tedavi (İlaç + BDT) Sinerjisi</text>';
+    sagVeri.forEach(function (s, i) {
+      var y0 = 30 + i * 33;
+      var xBase = 132, olcek = 2.6;
+      sagSvg +=
+        '<text x="12" y="' + (y0 + 13) + '" font-size="10.6" font-weight="650" fill="var(--murekkep)">' + esc(s.ad) + '</text>' +
+        '<rect x="' + xBase + '" y="' + y0 + '" width="' + (s.komb * olcek).toFixed(1) + '" height="8" rx="2" fill="' + s.renk + '"/>' +
+        '<text x="' + (xBase + s.komb * olcek + 4).toFixed(1) + '" y="' + (y0 + 7.5) + '" font-size="9.5" font-weight="700" fill="var(--murekkep)">Komb %' + s.komb + '</text>' +
+        '<rect x="' + xBase + '" y="' + (y0 + 10) + '" width="' + (s.ilac * olcek).toFixed(1) + '" height="6" rx="2" fill="var(--murekkep-2)" opacity="0.7"/>' +
+        '<rect x="' + xBase + '" y="' + (y0 + 18) + '" width="' + (s.bdt * olcek).toFixed(1) + '" height="6" rx="2" fill="var(--iyi)" opacity="0.75"/>' +
+        '<text x="' + (xBase + Math.max(s.ilac, s.bdt) * olcek + 4).toFixed(1) + '" y="' + (y0 + 21) + '" font-size="9" fill="var(--soluk)">İlaç %' + s.ilac + ' · Terapi %' + s.bdt + '</text>';
+    });
+    sagSvg += '<text x="12" y="170" font-size="9.8" fill="var(--soluk)">Tüm büyük NIMH çalışmalarında İlaç + BDT/Davranışçı kol en yüksek iyileşmeyi sağlamıştır.</text></svg>';
+
+    return '<div class="pr-sentez-izgara">' + solSvg + sagSvg + '</div>';
+  }
 
   function sayfaCalismalar(altParam) {
     var icerik = document.getElementById('icerik');
     if (!icerik) return;
     var tum = window.KOSE_TASI_CALISMALAR || [];
     var alanlar = window.CALISMA_ALANLAR || {};
+    var sorular = window.KLINIK_SORU_REHBERI || [];
+    var sinavSorulari = window.KOSE_TASI_SINAV || [];
 
     calismaDurum.vurguluId = '';
     if (altParam) {
-      if (alanlar[altParam]) {
+      if (altParam === 'sorular' || altParam === 'soru') {
+        calismaDurum.gorunum = 'soru';
+      } else if (altParam === 'sinav') {
+        calismaDurum.gorunum = 'sinav';
+      } else if (alanlar[altParam]) {
         calismaDurum.alan = altParam;
+        if (calismaDurum.gorunum === 'soru' || calismaDurum.gorunum === 'sinav') calismaDurum.gorunum = 'kart';
       } else if (tum.some(function (c) { return c.id === altParam; })) {
         calismaDurum.alan = 'hepsi';
+        calismaDurum.tur = 'hepsi';
         calismaDurum.ilac = '';
         calismaDurum.arama = '';
         calismaDurum.gorunum = 'kart';
         calismaDurum.vurguluId = altParam;
       } else if (ilacBul(altParam)) {
         calismaDurum.alan = 'hepsi';
+        calismaDurum.tur = 'hepsi';
         calismaDurum.ilac = altParam;
+        if (calismaDurum.gorunum === 'soru' || calismaDurum.gorunum === 'sinav') calismaDurum.gorunum = 'kart';
       }
     }
 
-    // Çalışmalarda geçen ilaçları sayılarıyla topla
     var ilacSayac = {};
     tum.forEach(function (c) {
       (c.ilaclar || []).forEach(function (id) {
@@ -1650,44 +1737,67 @@
       .filter(function (x) { return !!x.ilac; })
       .sort(function (a, b) { return b.sayi - a.sayi || a.ilac.ad.localeCompare(b.ilac.ad, 'tr'); });
 
+    var calisilanSayi = calisilanOku().filter(function (id) { return tum.some(function (c) { return c.id === id; }); }).length;
+    var negatifSayi = tum.filter(function (c) { return c.tur === 'negatif'; }).length;
+    var metaSayi = tum.filter(function (c) { return c.tur === 'meta'; }).length;
+
     var h = '<section class="kart bolum pr-calisma-ust">' +
       '<div class="pr-secici-baslik-satir">' +
         '<div>' +
-          '<h2>Çocuk ve Ergen Psikofarmakolojisinde Köşe Taşı Çalışmalar</h2>' +
-          '<div class="alt-baslik">Pediatrik doz, kombinasyon, basamaklı tedavi ve güvenlik ilkelerini şekillendiren ' + tum.length + ' temel RKÇ, kohort ve meta-analiz.</div>' +
+          '<h2>Çocuk ve Ergen Psikofarmakolojisinde Köşe Taşı Çalışmalar Atlası</h2>' +
+          '<div class="alt-baslik">1992–2023 arasında pediatrik doz, kombinasyon, basamaklı tedavi ve güvenlik ilkelerini şekillendiren <b>' + tum.length + ' temel RKÇ, kohort, RIAT analizi ve ağ meta-analizi</b>.</div>' +
         '</div>' +
-        '<div class="sekmeler pr-calisma-gorunum-sec" id="prCalismaGorunum" role="tablist" aria-label="Görünüm biçimi">' +
-          '<button type="button" class="' + (calismaDurum.gorunum === 'kart' ? 'aktif' : '') + '" data-gor="kart">📋 Klinik Kartlar</button>' +
-          '<button type="button" class="' + (calismaDurum.gorunum === 'tablo' ? 'aktif' : '') + '" data-gor="tablo">📊 Karşılaştırma Tablosu</button>' +
-          '<button type="button" class="' + (calismaDurum.gorunum === 'zaman' ? 'aktif' : '') + '" data-gor="zaman">⏳ Kronolojik (1992→2014)</button>' +
+        '<div class="pr-calisma-ilerleme-rozet" id="prCalismaIlerlemeRozet" title="Kartlardaki Çalışıldı düğmesiyle ilerlemenizi takip edin">' +
+          '<span>✓ Çalışılan: <b id="prCalisilanSayac">' + calisilanSayi + '</b> / ' + tum.length + '</span>' +
+          '<i class="pr-ilerleme-cubuk"><em id="prCalisilanBar" style="width:' + Math.round((calisilanSayi / Math.max(1, tum.length)) * 100) + '%"></em></i>' +
         '</div>' +
-      '</div>' +
-      '<div class="cagri bilgi" style="margin-bottom:14px">' +
-        '<div><b>Akademik kaynak notu:</b> Her çalışma PubMed / DOI birincil yayınıyla bağlantılandırılmıştır. Yanıt yüzdeleri ilgili çalışmanın birincil sonlanım ölçütünü (ör. CGI-I ≤ 2, CY-BOCS remisyonu veya KMRS yanıtı) gösterir; farklı çalışmaların oranları doğrudan birbiriyle kıyaslanmamalıdır.</div>' +
       '</div>' +
 
-      '<div class="cipler" id="prCalismaAlanCip" style="margin-bottom:12px">' +
-        '<button type="button" class="cip' + (calismaDurum.alan === 'hepsi' ? ' aktif' : '') + '" data-alan="hepsi">Tümü (' + tum.length + ')</button>' +
-        Object.keys(alanlar).map(function (ak) {
-          var a = alanlar[ak];
-          var n = tum.filter(function (c) { return c.alan === ak; }).length;
-          return '<button type="button" class="cip' + (calismaDurum.alan === ak ? ' aktif' : '') + '" data-alan="' + esc(ak) + '" style="--sinif:' + a.renk + '"><i class="nokta"></i>' + esc(a.ad) + ' (' + n + ')</button>';
-        }).join('') +
+      '<div class="sekmeler pr-calisma-gorunum-sec" id="prCalismaGorunum" role="tablist" aria-label="Köşe taşı çalışmalar mod seçimi" style="margin-bottom:12px">' +
+        '<button type="button" class="' + (calismaDurum.gorunum === 'kart' ? 'aktif' : '') + '" data-gor="kart">📋 Klinik Kartlar (' + tum.length + ')</button>' +
+        '<button type="button" class="' + (calismaDurum.gorunum === 'soru' ? 'aktif' : '') + '" data-gor="soru">🧭 Klinik Soru → Kanıt (' + sorular.length + ')</button>' +
+        '<button type="button" class="' + (calismaDurum.gorunum === 'tablo' ? 'aktif' : '') + '" data-gor="tablo">📊 Karşılaştırma Tablosu</button>' +
+        '<button type="button" class="' + (calismaDurum.gorunum === 'zaman' ? 'aktif' : '') + '" data-gor="zaman">⏳ Kronolojik Evrim (1992→2023)</button>' +
+        '<button type="button" class="' + (calismaDurum.gorunum === 'sinav' ? 'aktif' : '') + '" data-gor="sinav">🎯 Kendini Sına (' + sinavSorulari.length + ' Vaka)</button>' +
       '</div>' +
 
-      '<div class="pr-calisma-filtre-satir">' +
-        '<div class="pr-calisma-arama-kutu">' +
-          '<input type="search" id="prCalismaArama" placeholder="Çalışma kısaltması (MTA, TADS, TORDIA, CAMS, POTS, SATIETY, TEAM…), ilaç veya kavram ara…" value="' + esc(calismaDurum.arama) + '" autocomplete="off">' +
+      '<details class="pr-sentez-detay"' + (calismaDurum.sentezAcik ? ' open' : '') + ' id="prSentezDetay">' +
+        '<summary>📊 Görsel Kanıt Sentezi: Pediatrik Plasebo/NNT Paradoksu ve İlaç + Psikoterapi Sinerjisi Grafikleri</summary>' +
+        kanitSentezSvgPanoUret() +
+      '</details>' +
+
+      '<div id="prCalismaFiltreBlok"' + ((calismaDurum.gorunum === 'soru' || calismaDurum.gorunum === 'sinav') ? ' hidden' : '') + '>' +
+        '<div class="cipler" id="prCalismaAlanCip" style="margin:12px 0 8px">' +
+          '<button type="button" class="cip' + (calismaDurum.alan === 'hepsi' ? ' aktif' : '') + '" data-alan="hepsi">Tüm Alanlar (' + tum.length + ')</button>' +
+          Object.keys(alanlar).map(function (ak) {
+            var a = alanlar[ak];
+            var n = tum.filter(function (c) { return c.alan === ak; }).length;
+            return '<button type="button" class="cip' + (calismaDurum.alan === ak ? ' aktif' : '') + '" data-alan="' + esc(ak) + '" style="--sinif:' + a.renk + '"><i class="nokta"></i>' + esc(a.ad) + ' (' + n + ')</button>';
+          }).join('') +
         '</div>' +
-        '<div class="pr-calisma-ilac-sec">' +
-          '<select id="prCalismaIlacSec" aria-label="İlaç süzgeci">' +
-            '<option value="">İlaç süzgeci: Tüm ilaçlar</option>' +
-            calismaIlaclari.map(function (x) {
-              return '<option value="' + esc(x.id) + '"' + (calismaDurum.ilac === x.id ? ' selected' : '') + '>' + esc(x.ilac.ad) + ' (' + x.sayi + ' çalışma)</option>';
-            }).join('') +
-          '</select>' +
+
+        '<div class="pr-calisma-tur-bar" id="prCalismaTurBar">' +
+          '<span class="pr-son-etiket">Kanıt türü:</span>' +
+          '<button type="button" class="pr-ahb-cip' + (calismaDurum.tur === 'hepsi' ? ' aktif' : '') + '" data-ctur="hepsi">Tümü</button>' +
+          '<button type="button" class="pr-ahb-cip' + (calismaDurum.tur === 'meta' ? ' aktif' : '') + '" data-ctur="meta">🌐 Ağ Meta-Analizleri (' + metaSayi + ')</button>' +
+          '<button type="button" class="pr-ahb-cip' + (calismaDurum.tur === 'negatif' ? ' aktif' : '') + '" data-ctur="negatif">⚠️ Negatif / Metodolojik Dersler (' + negatifSayi + ')</button>' +
+          '<button type="button" class="pr-ahb-cip' + (calismaDurum.tur === 'calisilmayan' ? ' aktif' : '') + '" data-ctur="calisilmayan">☆ Henüz Çalışmadıklarım</button>' +
         '</div>' +
-        '<button type="button" class="pr-eylem-btn" id="prCalismaSifirla">Sıfırla</button>' +
+
+        '<div class="pr-calisma-filtre-satir" style="margin-top:10px">' +
+          '<div class="pr-calisma-arama-kutu">' +
+            '<input type="search" id="prCalismaArama" placeholder="Çalışma kısaltması (MTA, TADS, TORDIA, CAMS, POTS, SATIETY, Study 329, CoLT…), ilaç veya kavram ara…" value="' + esc(calismaDurum.arama) + '" autocomplete="off">' +
+          '</div>' +
+          '<div class="pr-calisma-ilac-sec">' +
+            '<select id="prCalismaIlacSec" aria-label="İlaç süzgeci">' +
+              '<option value="">İlaç süzgeci: Tüm ilaçlar (' + calismaIlaclari.length + ')</option>' +
+              calismaIlaclari.map(function (x) {
+                return '<option value="' + esc(x.id) + '"' + (calismaDurum.ilac === x.id ? ' selected' : '') + '>' + esc(x.ilac.ad) + ' (' + x.sayi + ' çalışma)</option>';
+              }).join('') +
+            '</select>' +
+          '</div>' +
+          '<button type="button" class="pr-eylem-btn" id="prCalismaSifirla">Sıfırla</button>' +
+        '</div>' +
       '</div>' +
     '</section>' +
     '<div id="prCalismaListeAlan" aria-live="polite"></div>';
@@ -1695,11 +1805,16 @@
     icerik.innerHTML = h;
     calismalariCiz();
 
+    var sentezDet = document.getElementById('prSentezDetay');
+    if (sentezDet) sentezDet.ontoggle = function () { calismaDurum.sentezAcik = sentezDet.open; };
+
     document.getElementById('prCalismaGorunum').onclick = function (e) {
       var b = e.target.closest && e.target.closest('[data-gor]');
       if (!b) return;
       calismaDurum.gorunum = b.dataset.gor;
       Array.prototype.forEach.call(this.querySelectorAll('button'), function (c) { c.classList.toggle('aktif', c === b); });
+      var fb = document.getElementById('prCalismaFiltreBlok');
+      if (fb) fb.hidden = (calismaDurum.gorunum === 'soru' || calismaDurum.gorunum === 'sinav');
       calismalariCiz();
     };
     document.getElementById('prCalismaAlanCip').onclick = function (e) {
@@ -1709,12 +1824,23 @@
       Array.prototype.forEach.call(this.querySelectorAll('.cip'), function (c) { c.classList.toggle('aktif', c === b); });
       calismalariCiz();
     };
+    document.getElementById('prCalismaTurBar').onclick = function (e) {
+      var b = e.target.closest && e.target.closest('[data-ctur]');
+      if (!b) return;
+      calismaDurum.tur = b.dataset.ctur;
+      Array.prototype.forEach.call(this.querySelectorAll('.pr-ahb-cip'), function (c) { c.classList.toggle('aktif', c === b); });
+      calismalariCiz();
+    };
     var arInp = document.getElementById('prCalismaArama');
     arInp.oninput = function () { calismaDurum.arama = arInp.value; calismalariCiz(); };
     var ilSel = document.getElementById('prCalismaIlacSec');
     ilSel.onchange = function () { calismaDurum.ilac = ilSel.value; calismalariCiz(); };
     document.getElementById('prCalismaSifirla').onclick = function () {
-      calismaDurum = { alan: 'hepsi', ilac: '', arama: '', gorunum: calismaDurum.gorunum, vurguluId: '' };
+      calismaDurum.alan = 'hepsi';
+      calismaDurum.tur = 'hepsi';
+      calismaDurum.ilac = '';
+      calismaDurum.arama = '';
+      calismaDurum.vurguluId = '';
       history.replaceState(null, '', '#/calismalar');
       sayfaCalismalar();
     };
@@ -1725,22 +1851,38 @@
     }
   }
 
+  function ilerlemeRozetGuncelle() {
+    var tum = window.KOSE_TASI_CALISMALAR || [];
+    var n = calisilanOku().filter(function (id) { return tum.some(function (c) { return c.id === id; }); }).length;
+    var sEl = document.getElementById('prCalisilanSayac');
+    var bEl = document.getElementById('prCalisilanBar');
+    if (sEl) sEl.textContent = String(n);
+    if (bEl) bEl.style.width = Math.round((n / Math.max(1, tum.length)) * 100) + '%';
+  }
+
   function calismaFiltrele() {
     var tum = (window.KOSE_TASI_CALISMALAR || []).slice();
+    var calisilanlar = calisilanOku();
     var q = sadeMetin(calismaDurum.arama.trim());
     var parcalar = q ? q.split(/\s+/) : [];
     var suz = tum.filter(function (c) {
       if (calismaDurum.alan !== 'hepsi' && c.alan !== calismaDurum.alan) return false;
+      if (calismaDurum.tur === 'negatif' && c.tur !== 'negatif') return false;
+      if (calismaDurum.tur === 'meta' && c.tur !== 'meta') return false;
+      if (calismaDurum.tur === 'calisilmayan' && calisilanlar.indexOf(c.id) >= 0) return false;
       if (calismaDurum.ilac && (c.ilaclar || []).indexOf(calismaDurum.ilac) < 0) return false;
       if (parcalar.length) {
         var ilacAdlari = (c.ilaclar || []).map(function (id) { var il = ilacBul(id); return il ? il.ad : id; }).join(' ');
-        var saman = sadeMetin([c.kisaAd, c.yil, c.tamAd, c.altBaslik, c.kaynak, c.orneklem, c.bulgu, c.klinikIlke, c.guvenlikNotu, ilacAdlari].join(' '));
+        var saman = sadeMetin([c.kisaAd, c.yil, c.turEtiket, c.etkiOzeti, c.tamAd, c.altBaslik, c.kaynak, c.orneklem, c.bulgu, c.klinikIlke, c.guvenlikNotu, c.uzunDonem, c.metodoloji, ilacAdlari].join(' '));
         if (!parcalar.every(function (p) { return saman.indexOf(p) >= 0; })) return false;
       }
       return true;
     });
     if (calismaDurum.gorunum === 'zaman') {
       suz.sort(function (a, b) { return a.yil - b.yil || a.kisaAd.localeCompare(b.kisaAd, 'tr'); });
+    } else if (calismaDurum.gorunum === 'tablo') {
+      if (calismaDurum.tabloSirala === 'yilYeni') suz.sort(function (a, b) { return b.yil - a.yil; });
+      else if (calismaDurum.tabloSirala === 'yilEski') suz.sort(function (a, b) { return a.yil - b.yil; });
     }
     return suz;
   }
@@ -1748,6 +1890,7 @@
   function calismaKartHtml(c) {
     var alanBilgi = (window.CALISMA_ALANLAR || {})[c.alan] || { ad: c.alan, kisa: c.alan, renk: 'var(--vurgu)' };
     var vurgulu = calismaDurum.vurguluId === c.id;
+    var okundu = calisilanOku().indexOf(c.id) >= 0;
     var ilacBaglar = (c.ilaclar || []).map(function (id) {
       var il = ilacBul(id);
       return il ? '<a class="pr-calisma-ilac-cip" href="#/ilac/' + esc(id) + '">💊 ' + esc(il.ad) + '</a>' : '';
@@ -1755,24 +1898,33 @@
 
     var barlar = (c.kollar || []).map(function (kol) {
       var yuzdeGenislik = Math.min(100, Math.max(3, (kol[1] / (c.barMaks || 100)) * 100));
-      var degerYazi = trSayi(kol[1], kol[1] % 1 === 0 ? 0 : 1) + (c.barBirim || '%');
+      var degerYazi = trSayi(kol[1], kol[1] % 1 === 0 ? 0 : 1) + (c.barBirim == null ? '%' : c.barBirim);
       return '<div class="pr-ck-kol' + (kol[2] ? ' one-cikan' : '') + '">' +
         '<div class="pr-ck-kol-ust"><span>' + esc(kol[0]) + '</span><b>' + esc(degerYazi) + '</b></div>' +
         '<div class="pr-ck-cubuk-ray"><i style="width:' + yuzdeGenislik.toFixed(1) + '%"></i></div>' +
       '</div>';
     }).join('');
 
-    return '<article class="kart pr-calisma-kart' + (vurgulu ? ' vurgulu-calisma' : '') + '" id="calisma-' + esc(c.id) + '" style="--sinif:' + alanBilgi.renk + '">' +
+    var turSinif = c.tur === 'negatif' ? ' negatif' : (c.tur === 'meta' ? ' meta' : '');
+
+    return '<article class="kart pr-calisma-kart' + (vurgulu ? ' vurgulu-calisma' : '') + (c.tur === 'negatif' ? ' negatif-kart' : '') + '" id="calisma-' + esc(c.id) + '" style="--sinif:' + alanBilgi.renk + '">' +
       '<div class="pr-ck-ust">' +
         '<div class="pr-ck-rozetler">' +
           '<span class="pr-ck-akronim">' + esc(c.kisaAd) + '</span>' +
           '<span class="pr-ck-yil">' + c.yil + '</span>' +
           '<span class="etiket"><i class="nokta"></i>' + esc(alanBilgi.kisa) + '</span>' +
-          '<span class="pr-ck-orneklem">' + esc(c.orneklem) + '</span>' +
+          (c.turEtiket ? '<span class="pr-ck-tur-rozet' + turSinif + '">' + esc(c.turEtiket) + '</span>' : '') +
+          (c.etkiOzeti ? '<span class="pr-ck-etki-rozet">' + esc(c.etkiOzeti) + '</span>' : '') +
         '</div>' +
-        '<a class="pr-eylem-btn kucuk-btn" href="' + esc(c.url) + '" target="_blank" rel="noopener" title="Birincil yayını PubMed / DOI üzerinde aç">' + (c.pmid ? 'PubMed ' + esc(c.pmid) + ' ↗' : 'DOI ↗') + '</a>' +
+        '<div class="pr-ck-sag-ust">' +
+          '<button type="button" class="pr-eylem-btn kucuk-btn' + (okundu ? ' aktif' : '') + '" data-calisma-okundu="' + esc(c.id) + '" title="Çalışıldı / öğrenildi olarak işaretle">' + (okundu ? '✓ Çalışıldı' : '☆ İşaretle') + '</button>' +
+          '<a class="pr-eylem-btn kucuk-btn" href="' + esc(c.url) + '" target="_blank" rel="noopener" title="Birincil yayını PubMed / DOI üzerinde aç">' + (c.pmid ? 'PubMed ' + esc(c.pmid) + ' ↗' : 'DOI ↗') + '</a>' +
+        '</div>' +
       '</div>' +
-      '<h3>' + esc(c.tamAd) + '</h3>' +
+      '<div>' +
+        '<h3>' + esc(c.tamAd) + '</h3>' +
+        '<div class="pr-ck-orneklem" style="margin-top:2px">' + esc(c.orneklem) + ' · ' + esc(c.tasarim) + '</div>' +
+      '</div>' +
       '<p class="pr-ck-altbaslik">' + esc(c.altBaslik) + '</p>' +
 
       (barlar ? '<div class="pr-ck-grafik"><div class="pr-ck-grafik-baslik">' + esc(c.barBaslik) + '</div>' + barlar + '</div>' : '') +
@@ -1781,6 +1933,15 @@
         '<p><b>Temel bulgu:</b> ' + zenginEsc(c.bulgu) + '</p>' +
         '<div class="pr-ck-ilke"><b>💡 Poliklinik pratiğine yansıyan ilke:</b> ' + zenginEsc(c.klinikIlke) + '</div>' +
         '<p class="pr-ck-guvenlik"><b>⚠️ Güvenlilik ve izlem dersi:</b> ' + zenginEsc(c.guvenlikNotu) + '</p>' +
+        ((c.uzunDonem || c.metodoloji)
+          ? '<details class="pr-ck-derin"' + (vurgulu ? ' open' : '') + '>' +
+              '<summary>🔬 Uzun dönem izlem dersi ve metodolojik eleştiri (uzmanlık notu)</summary>' +
+              '<div class="pr-ck-derin-ic">' +
+                (c.uzunDonem ? '<p><b>⏳ Uzun dönem izlem:</b> ' + zenginEsc(c.uzunDonem) + '</p>' : '') +
+                (c.metodoloji ? '<p><b>🧭 Metodolojik kritik:</b> ' + zenginEsc(c.metodoloji) + '</p>' : '') +
+              '</div>' +
+            '</details>'
+          : '') +
       '</div>' +
 
       '<div class="pr-ck-alt">' +
@@ -1793,64 +1954,217 @@
     '</article>';
   }
 
+  function klinikSoruRehberiHtml() {
+    var sorular = window.KLINIK_SORU_REHBERI || [];
+    var tum = window.KOSE_TASI_CALISMALAR || [];
+    return '<div class="pr-secici-ozet-bar">' +
+        '<span><b>12 Sık Poliklinik İkilemi</b> — Klinik sorudan doğrudan kanıt çalışmasına ve ilgili ilaçlara geçiş</span>' +
+        '<span class="kucuk">Çalışma rozetlerine tıklayarak tam karta geçebilirsiniz.</span>' +
+      '</div>' +
+      '<div class="pr-soru-izgara">' +
+        sorular.map(function (sr) {
+          var cRozetler = (sr.calismalar || []).map(function (cid) {
+            var c = tum.find(function (x) { return x.id === cid; });
+            return c ? '<button type="button" class="pr-soru-calisma-btn" data-calisma-ac="' + esc(c.id) + '">📚 ' + esc(c.kisaAd) + ' (' + c.yil + ') →</button>' : '';
+          }).join('');
+          var iRozetler = (sr.ilaclar || []).map(function (iid) {
+            var il = ilacBul(iid);
+            return il ? '<a class="pr-calisma-ilac-cip" href="#/ilac/' + esc(iid) + '">💊 ' + esc(il.ad) + '</a>' : '';
+          }).join('');
+          return '<article class="kart pr-soru-kart">' +
+            '<h3>' + esc(sr.soru) + '</h3>' +
+            '<p>' + zenginEsc(sr.yanit) + '</p>' +
+            '<div class="pr-soru-baglar">' + cRozetler + iRozetler + '</div>' +
+          '</article>';
+        }).join('') +
+      '</div>';
+  }
+
+  function sinavModuHtml() {
+    var sorular = window.KOSE_TASI_SINAV || [];
+    var tum = window.KOSE_TASI_CALISMALAR || [];
+    var alanlar = window.CALISMA_ALANLAR || {};
+    var yanitlar = sinavYanitOku();
+    var cevaplanan = 0, dogruSayi = 0;
+    sorular.forEach(function (s) {
+      if (Object.prototype.hasOwnProperty.call(yanitlar, s.id)) {
+        cevaplanan++;
+        if (yanitlar[s.id] === s.dogru) dogruSayi++;
+      }
+    });
+
+    var h = '<div class="pr-secici-ozet-bar">' +
+      '<span><b>🎯 Pediatrik Köşe Taşı Çalışmalar Uzmanlık Mini Sınavı</b> · Yanıtlanan: <b>' + cevaplanan + ' / ' + sorular.length + '</b> · Doğru: <b>' + dogruSayi + '</b>' + (cevaplanan ? ' (%' + Math.round((dogruSayi / cevaplanan) * 100) + ')' : '') + '</span>' +
+      '<button type="button" class="pr-eylem-btn kucuk-btn" id="prSinavSifirla">↺ Sınavı Sıfırla</button>' +
+    '</div>' +
+    '<div class="pr-sinav-liste">';
+
+    sorular.forEach(function (s, idx) {
+      var secilen = Object.prototype.hasOwnProperty.call(yanitlar, s.id) ? yanitlar[s.id] : null;
+      var aBilgi = alanlar[s.alan] || { kisa: s.alan, renk: 'var(--vurgu)' };
+      var c = tum.find(function (x) { return x.id === s.calismaId; });
+      h += '<article class="kart pr-sinav-kart" style="--sinif:' + aBilgi.renk + '">' +
+        '<div class="pr-sk-ust-meta">' +
+          '<span class="etiket"><i class="nokta"></i>Soru ' + (idx + 1) + ' · ' + esc(aBilgi.kisa) + '</span>' +
+          (secilen !== null ? (secilen === s.dogru ? '<span class="pr-sinav-durum dogru">✓ Doğru yanıt</span>' : '<span class="pr-sinav-durum yanlis">✕ Yanlış yanıt</span>') : '<span class="kucuk">Bir seçenek işaretleyin</span>') +
+        '</div>' +
+        '<p class="pr-sinav-soru">' + esc(s.soru) + '</p>' +
+        '<div class="pr-sinav-secenekler">' +
+          s.secenekler.map(function (secMetin, sIdx) {
+            var sinifEk = '';
+            if (secilen !== null) {
+              if (sIdx === s.dogru) sinifEk = ' dogru';
+              else if (sIdx === secilen) sinifEk = ' yanlis';
+            }
+            var harf = ['A', 'B', 'C', 'D'][sIdx] || String(sIdx + 1);
+            return '<button type="button" class="pr-sinav-secenek' + sinifEk + '" data-sinav-soru="' + esc(s.id) + '" data-sinav-sec="' + sIdx + '">' +
+              '<span class="pr-ss-harf">' + harf + '</span><span>' + esc(secMetin) + '</span></button>';
+          }).join('') +
+        '</div>' +
+        (secilen !== null
+          ? '<div class="pr-sinav-aciklama ' + (secilen === s.dogru ? 'dogru' : 'yanlis') + '">' +
+              '<p><b>Açıklama:</b> ' + esc(s.aciklama) + '</p>' +
+              (c ? '<button type="button" class="pr-soru-calisma-btn" data-calisma-ac="' + esc(c.id) + '">📚 ' + esc(c.kisaAd) + ' (' + c.yil + ') çalışma kartını aç →</button>' : '') +
+            '</div>'
+          : '') +
+      '</article>';
+    });
+
+    h += '</div>';
+    return h;
+  }
+
   function calismalariCiz() {
     var alan = document.getElementById('prCalismaListeAlan');
     if (!alan) return;
-    var liste = calismaFiltrele();
     var alanlar = window.CALISMA_ALANLAR || {};
 
-    if (!liste.length) {
-      alan.innerHTML = '<div class="kart bos">Seçilen arama veya ilaç süzgeciyle eşleşen köşe taşı çalışma bulunamadı.</div>';
-      return;
-    }
-
-    var h = '<div class="pr-secici-ozet-bar"><span>Gösterilen: <b>' + liste.length + '</b> köşe taşı çalışma</span><span class="kucuk" id="prCalismaKopyaDurum">İlaç etiketlerine tıklayarak doğrudan monografiye geçebilirsiniz.</span></div>';
-
-    if (calismaDurum.gorunum === 'tablo') {
-      h += '<section class="kart bolum" style="padding:14px 16px"><div class="matris-sar"><table class="matris pr-calisma-tablo">' +
-        '<thead><tr><th style="text-align:left">Çalışma (Yıl)</th><th style="text-align:left">Örneklem & Alan</th><th style="text-align:left">İlgili İlaçlar</th><th style="text-align:left">Pratiğe Yansıyan Klinik İlke</th><th style="text-align:left">Kaynak</th></tr></thead><tbody>' +
-        liste.map(function (c) {
-          var aBilgi = alanlar[c.alan] || { kisa: c.alan, renk: 'var(--vurgu)' };
-          var ilacAdlar = (c.ilaclar || []).map(function (id) {
-            var il = ilacBul(id);
-            return il ? '<a href="#/ilac/' + esc(id) + '">' + esc(il.ad) + '</a>' : '';
-          }).filter(Boolean).join(', ');
-          return '<tr style="--sinif:' + aBilgi.renk + '">' +
-            '<td style="text-align:left;white-space:nowrap"><b>' + esc(c.kisaAd) + '</b> <span class="kucuk">(' + c.yil + ')</span></td>' +
-            '<td style="text-align:left"><span class="etiket" style="margin-bottom:3px"><i class="nokta"></i>' + esc(aBilgi.kisa) + '</span><br><span class="kucuk">' + esc(c.orneklem) + '</span></td>' +
-            '<td style="text-align:left">' + ilacAdlar + '</td>' +
-            '<td style="text-align:left;max-width:420px">' + zenginEsc(c.klinikIlke) + '</td>' +
-            '<td style="text-align:left;white-space:nowrap"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + (c.pmid ? 'PMID ' + esc(c.pmid) : 'DOI') + ' ↗</a></td>' +
-          '</tr>';
-        }).join('') +
-        '</tbody></table></div></section>';
-    } else if (calismaDurum.gorunum === 'zaman') {
-      h += '<div class="pr-zaman-cizelgesi">' +
-        liste.map(function (c) {
-          var aBilgi = alanlar[c.alan] || { kisa: c.alan, renk: 'var(--vurgu)' };
-          return '<div class="pr-zaman-adim" style="--sinif:' + aBilgi.renk + '">' +
-            '<div class="pr-zaman-yil"><b>' + c.yil + '</b><span>' + esc(aBilgi.kisa) + '</span></div>' +
-            '<div class="pr-zaman-icerik">' + calismaKartHtml(c) + '</div>' +
-          '</div>';
-        }).join('') +
-      '</div>';
+    if (calismaDurum.gorunum === 'soru') {
+      alan.innerHTML = klinikSoruRehberiHtml();
+    } else if (calismaDurum.gorunum === 'sinav') {
+      alan.innerHTML = sinavModuHtml();
     } else {
-      h += '<div class="pr-calisma-izgara">' + liste.map(calismaKartHtml).join('') + '</div>';
+      var liste = calismaFiltrele();
+      if (!liste.length) {
+        alan.innerHTML = '<div class="kart bos">Seçilen arama, tür veya ilaç süzgeciyle eşleşen köşe taşı çalışma bulunamadı.</div>';
+        return;
+      }
+
+      var h = '<div class="pr-secici-ozet-bar">' +
+        '<span>Gösterilen: <b>' + liste.length + '</b> / ' + (window.KOSE_TASI_CALISMALAR || []).length + ' köşe taşı çalışma</span>' +
+        '<span class="kucuk" id="prCalismaKopyaDurum">Her kartta uzun dönem izlem & metodolojik eleştiri kutusunu açabilirsiniz.</span>' +
+      '</div>';
+
+      if (calismaDurum.gorunum === 'tablo') {
+        h += '<section class="kart bolum" style="padding:14px 16px">' +
+          '<div class="pr-tablo-ust-arac">' +
+            '<div class="pr-tablo-sirala"><span>Sıralama:</span>' +
+              [['alan', 'Klinik alana göre'], ['yilEski', 'Kronolojik (1992 → 2023)'], ['yilYeni', 'En yeniden eskiye (2023 → 1992)']].map(function (sr) {
+                return '<button type="button" class="cip' + (calismaDurum.tabloSirala === sr[0] ? ' aktif' : '') + '" data-tsirala="' + sr[0] + '">' + esc(sr[1]) + '</button>';
+              }).join('') +
+            '</div>' +
+            '<button type="button" class="pr-eylem-btn kucuk-btn" id="prTabloKopyaBtn">📋 Tablo Özetini Kopyala</button>' +
+          '</div>' +
+          '<div class="matris-sar"><table class="matris pr-calisma-tablo">' +
+          '<thead><tr><th style="text-align:left">Çalışma (Yıl)</th><th style="text-align:left">Tür & Etki Özeti</th><th style="text-align:left">Örneklem</th><th style="text-align:left">İlgili İlaçlar</th><th style="text-align:left">Pratiğe Yansıyan Klinik İlke</th><th style="text-align:left">Kaynak</th></tr></thead><tbody>' +
+          liste.map(function (c) {
+            var aBilgi = alanlar[c.alan] || { kisa: c.alan, renk: 'var(--vurgu)' };
+            var ilacAdlar = (c.ilaclar || []).map(function (id) {
+              var il = ilacBul(id);
+              return il ? '<a href="#/ilac/' + esc(id) + '">' + esc(il.ad) + '</a>' : '';
+            }).filter(Boolean).join(', ');
+            return '<tr style="--sinif:' + aBilgi.renk + '">' +
+              '<td style="text-align:left;white-space:nowrap"><button type="button" class="pr-tablo-calisma-link" data-calisma-ac="' + esc(c.id) + '">' + esc(c.kisaAd) + '</button> <span class="kucuk">(' + c.yil + ')</span><br><span class="etiket" style="margin-top:3px"><i class="nokta"></i>' + esc(aBilgi.kisa) + '</span></td>' +
+              '<td style="text-align:left"><span class="kucuk"><b>' + esc(c.turEtiket || '') + '</b></span><br><span class="pr-ck-etki-rozet" style="margin-top:3px;display:inline-block">' + esc(c.etkiOzeti || '') + '</span></td>' +
+              '<td style="text-align:left"><span class="kucuk">' + esc(c.orneklem) + '</span></td>' +
+              '<td style="text-align:left">' + ilacAdlar + '</td>' +
+              '<td style="text-align:left;max-width:390px">' + zenginEsc(c.klinikIlke) + '</td>' +
+              '<td style="text-align:left;white-space:nowrap"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + (c.pmid ? 'PMID ' + esc(c.pmid) : 'DOI') + ' ↗</a></td>' +
+            '</tr>';
+          }).join('') +
+          '</tbody></table></div></section>';
+      } else if (calismaDurum.gorunum === 'zaman') {
+        var donemler = window.CALISMA_DONEMLER || [];
+        var basilanDonemler = {};
+        h += '<div class="pr-zaman-cizelgesi">' +
+          liste.map(function (c) {
+            var donemHtml = '';
+            var d = donemler.find(function (dn) { return c.yil >= dn.min && c.yil <= dn.max; });
+            if (d && !basilanDonemler[d.baslik]) {
+              basilanDonemler[d.baslik] = true;
+              donemHtml = '<div class="kart pr-donem-baslik"><h3>' + esc(d.baslik) + '</h3><p>' + esc(d.aciklama) + '</p></div>';
+            }
+            var aBilgi = alanlar[c.alan] || { kisa: c.alan, renk: 'var(--vurgu)' };
+            return donemHtml + '<div class="pr-zaman-adim" style="--sinif:' + aBilgi.renk + '">' +
+              '<div class="pr-zaman-yil"><b>' + c.yil + '</b><span>' + esc(aBilgi.kisa) + '</span></div>' +
+              '<div class="pr-zaman-icerik">' + calismaKartHtml(c) + '</div>' +
+            '</div>';
+          }).join('') +
+        '</div>';
+      } else {
+        h += '<div class="pr-calisma-izgara">' + liste.map(calismaKartHtml).join('') + '</div>';
+      }
+
+      alan.innerHTML = h;
     }
 
-    alan.innerHTML = h;
     alan.onclick = function (e) {
+      var okBtn = e.target.closest && e.target.closest('[data-calisma-okundu]');
+      if (okBtn) {
+        var yeniOkundu = calisilanDegistir(okBtn.dataset.calismaOkundu);
+        okBtn.classList.toggle('aktif', yeniOkundu);
+        okBtn.textContent = yeniOkundu ? '✓ Çalışıldı' : '☆ İşaretle';
+        ilerlemeRozetGuncelle();
+        if (calismaDurum.tur === 'calisilmayan') calismalariCiz();
+        return;
+      }
+      var acBtn = e.target.closest && e.target.closest('[data-calisma-ac]');
+      if (acBtn) {
+        var hedefId = acBtn.dataset.calismaAc;
+        location.hash = '#/calismalar/' + hedefId;
+        sayfaCalismalar(hedefId);
+        return;
+      }
+      var tsBtn = e.target.closest && e.target.closest('[data-tsirala]');
+      if (tsBtn) {
+        calismaDurum.tabloSirala = tsBtn.dataset.tsirala;
+        calismalariCiz();
+        return;
+      }
+      if (e.target.id === 'prTabloKopyaBtn') {
+        var l = calismaFiltrele();
+        var tMetin = l.map(function (c) {
+          return '• ' + c.kisaAd + ' (' + c.yil + ', ' + (c.etkiOzeti || '') + '): ' + duzYildizsiz(c.klinikIlke);
+        }).join('\n');
+        kopyalaMetin(tMetin, document.getElementById('prCalismaKopyaDurum'), '✓ ' + l.length + ' çalışmalık tablo özeti panoya kopyalandı.');
+        return;
+      }
+      var sSec = e.target.closest && e.target.closest('[data-sinav-soru]');
+      if (sSec) {
+        var yObj = sinavYanitOku();
+        yObj[sSec.dataset.sinavSoru] = +sSec.dataset.sinavSec;
+        sinavYanitKaydet(yObj);
+        calismalariCiz();
+        return;
+      }
+      if (e.target.id === 'prSinavSifirla') {
+        sinavYanitKaydet({});
+        calismalariCiz();
+        return;
+      }
       var kb = e.target.closest && e.target.closest('[data-calisma-kopya]');
-      if (!kb) return;
-      var c = (window.KOSE_TASI_CALISMALAR || []).find(function (x) { return x.id === kb.dataset.calismaKopya; });
-      if (!c) return;
-      var ozet = c.kisaAd + ' (' + c.yil + ') — ' + c.tamAd + '\n' +
-        '• Örneklem: ' + c.orneklem + '\n' +
-        '• Bulgu: ' + duzYildizsiz(c.bulgu) + '\n' +
-        '• Klinik ilke: ' + duzYildizsiz(c.klinikIlke) + '\n' +
-        '• Güvenlilik: ' + duzYildizsiz(c.guvenlikNotu) + '\n' +
-        '• Kaynak: ' + c.kaynak + ' (' + c.url + ')';
-      kopyalaMetin(ozet, document.getElementById('prCalismaKopyaDurum'), '✓ ' + c.kisaAd + ' çalışma özeti panoya kopyalandı.');
+      if (kb) {
+        var c = (window.KOSE_TASI_CALISMALAR || []).find(function (x) { return x.id === kb.dataset.calismaKopya; });
+        if (!c) return;
+        var ozet = c.kisaAd + ' (' + c.yil + ') — ' + c.tamAd + '\n' +
+          '• Örneklem: ' + c.orneklem + ' (' + (c.etkiOzeti || '') + ')\n' +
+          '• Bulgu: ' + duzYildizsiz(c.bulgu) + '\n' +
+          '• Klinik ilke: ' + duzYildizsiz(c.klinikIlke) + '\n' +
+          '• Güvenlilik: ' + duzYildizsiz(c.guvenlikNotu) + '\n' +
+          (c.uzunDonem ? '• Uzun dönem izlem: ' + duzYildizsiz(c.uzunDonem) + '\n' : '') +
+          '• Kaynak: ' + c.kaynak + ' (' + c.url + ')';
+        kopyalaMetin(ozet, document.getElementById('prCalismaKopyaDurum'), '✓ ' + c.kisaAd + ' çalışma özeti panoya kopyalandı.');
+      }
     };
   }
 
