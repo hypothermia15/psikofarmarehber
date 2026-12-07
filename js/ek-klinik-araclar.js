@@ -1595,6 +1595,13 @@
       .replace(/[âîû]/g, function (m) { return { 'â': 'a', 'î': 'i', 'û': 'u' }[m] || m; });
   }
 
+  function zenginEsc(s) {
+    return esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  }
+  function duzYildizsiz(s) {
+    return String(s == null ? '' : s).replace(/\*\*([^*]+)\*\*/g, '$1');
+  }
+
   function ilacinCalismalari(ilacId) {
     return (window.KOSE_TASI_CALISMALAR || []).filter(function (c) {
       return (c.ilaclar || []).indexOf(ilacId) >= 0;
@@ -1771,9 +1778,9 @@
       (barlar ? '<div class="pr-ck-grafik"><div class="pr-ck-grafik-baslik">' + esc(c.barBaslik) + '</div>' + barlar + '</div>' : '') +
 
       '<div class="pr-ck-metinler">' +
-        '<p><b>Temel bulgu:</b> ' + esc(c.bulgu) + '</p>' +
-        '<div class="pr-ck-ilke"><b>💡 Poliklinik pratiğine yansıyan ilke:</b> ' + esc(c.klinikIlke) + '</div>' +
-        '<p class="pr-ck-guvenlik"><b>⚠️ Güvenlilik ve izlem dersi:</b> ' + esc(c.guvenlikNotu) + '</p>' +
+        '<p><b>Temel bulgu:</b> ' + zenginEsc(c.bulgu) + '</p>' +
+        '<div class="pr-ck-ilke"><b>💡 Poliklinik pratiğine yansıyan ilke:</b> ' + zenginEsc(c.klinikIlke) + '</div>' +
+        '<p class="pr-ck-guvenlik"><b>⚠️ Güvenlilik ve izlem dersi:</b> ' + zenginEsc(c.guvenlikNotu) + '</p>' +
       '</div>' +
 
       '<div class="pr-ck-alt">' +
@@ -1812,7 +1819,7 @@
             '<td style="text-align:left;white-space:nowrap"><b>' + esc(c.kisaAd) + '</b> <span class="kucuk">(' + c.yil + ')</span></td>' +
             '<td style="text-align:left"><span class="etiket" style="margin-bottom:3px"><i class="nokta"></i>' + esc(aBilgi.kisa) + '</span><br><span class="kucuk">' + esc(c.orneklem) + '</span></td>' +
             '<td style="text-align:left">' + ilacAdlar + '</td>' +
-            '<td style="text-align:left;max-width:420px">' + esc(c.klinikIlke) + '</td>' +
+            '<td style="text-align:left;max-width:420px">' + zenginEsc(c.klinikIlke) + '</td>' +
             '<td style="text-align:left;white-space:nowrap"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + (c.pmid ? 'PMID ' + esc(c.pmid) : 'DOI') + ' ↗</a></td>' +
           '</tr>';
         }).join('') +
@@ -1839,9 +1846,9 @@
       if (!c) return;
       var ozet = c.kisaAd + ' (' + c.yil + ') — ' + c.tamAd + '\n' +
         '• Örneklem: ' + c.orneklem + '\n' +
-        '• Bulgu: ' + c.bulgu + '\n' +
-        '• Klinik ilke: ' + c.klinikIlke + '\n' +
-        '• Güvenlilik: ' + c.guvenlikNotu + '\n' +
+        '• Bulgu: ' + duzYildizsiz(c.bulgu) + '\n' +
+        '• Klinik ilke: ' + duzYildizsiz(c.klinikIlke) + '\n' +
+        '• Güvenlilik: ' + duzYildizsiz(c.guvenlikNotu) + '\n' +
         '• Kaynak: ' + c.kaynak + ' (' + c.url + ')';
       kopyalaMetin(ozet, document.getElementById('prCalismaKopyaDurum'), '✓ ' + c.kisaAd + ' çalışma özeti panoya kopyalandı.');
     };
@@ -1913,7 +1920,7 @@
               '</div>' +
               '<b>' + esc(c.tamAd) + '</b>' +
               '<span class="kucuk" style="color:var(--soluk)">' + esc(c.orneklem) + '</span>' +
-              '<p>' + esc(c.klinikIlke) + '</p>' +
+              '<p>' + zenginEsc(c.klinikIlke) + '</p>' +
               '<a class="kucuk" style="font-weight:650" href="#/calismalar/' + esc(c.id) + '">Yanıt oranları ve çalışma ayrıntısı →</a>' +
             '</div>';
           }).join('') +
