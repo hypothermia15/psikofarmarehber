@@ -806,12 +806,19 @@ nav.yol a.aktif-bolum .no { background: var(--vurgu); color: #fff; }
 .pr-calisma-gorunum-sec {
   display: flex; flex-wrap: wrap; width: 100%; max-width: 100%;
 }
-@media (max-width: 820px) {
+@media (max-width: 760px) {
   .pr-calisma-gorunum-sec {
-    flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
   }
-  .pr-calisma-gorunum-sec::-webkit-scrollbar { display: none; }
-  .pr-calisma-gorunum-sec button { flex: 0 0 auto; white-space: nowrap; }
+  .pr-calisma-gorunum-sec button {
+    width: 100%; text-align: center; justify-content: center; padding: 7px 6px; font-size: 12.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  [data-tasarim="bauhaus"] .pr-calisma-gorunum-sec { gap: 0; }
+  [data-tasarim="bauhaus"] .pr-calisma-gorunum-sec button + button { border-left: 0; }
+  [data-tasarim="bauhaus"] .pr-calisma-gorunum-sec button { border: 1px solid var(--kontur); font-size: 11.2px; padding: 7px 4px; }
+  [data-tasarim="isvicre"] .pr-calisma-gorunum-sec { border-bottom: 0; gap: 6px; }
+  [data-tasarim="isvicre"] .pr-calisma-gorunum-sec button { border: 1px solid var(--cizgi); padding: 6px 6px; margin-bottom: 0; }
+  [data-tasarim="isvicre"] .pr-calisma-gorunum-sec button.aktif { border-color: var(--vurgu); background: var(--vurgu-zemin); }
 }
 
 .pr-sentez-detay {
@@ -899,7 +906,7 @@ nav.yol a.aktif-bolum .no { background: var(--vurgu); color: #fff; }
 .pr-sinav-secenek {
   display: flex; align-items: flex-start; gap: 10px; text-align: left; padding: 10px 12px;
   border-radius: 9px; border: 1px solid var(--cizgi); background: var(--yuzey-2);
-  font-size: 13.5px; line-height: 1.42; color: var(--murekkep); transition: border-color .15s, background .15s;
+  font-size: 13.5px; line-height: 1.42; color: var(--murekkep); transition: border-color .15s;
 }
 .pr-sinav-secenek:hover { border-color: var(--vurgu); background: var(--yuzey); }
 .pr-ss-harf {
@@ -943,7 +950,7 @@ nav.yol a.aktif-bolum .no { background: var(--vurgu); color: #fff; }
 @media (max-width: 520px) { .pr-asistan-rota-izgara { grid-template-columns: 1fr; } }
 .pr-rota-kart {
   text-align: left; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--cizgi);
-  background: var(--yuzey-2); display: grid; gap: 3px; transition: border-color .15s, background .15s;
+  background: var(--yuzey-2); color: var(--murekkep); display: grid; gap: 3px; transition: border-color .15s;
 }
 .pr-rota-kart:hover { border-color: var(--vurgu); background: var(--yuzey); }
 .pr-rota-kart.aktif {
