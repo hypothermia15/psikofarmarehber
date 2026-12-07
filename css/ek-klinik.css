@@ -1165,19 +1165,33 @@ nav.yol a.aktif-bolum .no { background: var(--vurgu); color: #fff; }
   border-radius: 3px; box-shadow: none;
 }
 
-/* 15. Sade Apple Tarzı Giriş Ekranı (#/) & Yalın İlaç Katalogu (#/ilaclar) (v49) */
+/* 15. Sade Apple Tarzı Giriş Ekranı (#/) & Yalın İlaç Katalogu (#/ilaclar) (v51) */
 .pr-giris-sar {
-  max-width: 920px; margin: 28px auto 16px; display: grid; gap: 30px;
+  max-width: 920px; margin: 20px auto 16px; display: grid; gap: 24px;
 }
 .pr-giris-baslik {
-  display: grid; gap: 5px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 348px; gap: 28px; align-items: center;
+}
+.pr-giris-baslik-metin {
+  display: grid; gap: 6px;
 }
 .pr-giris-baslik h1 {
-  font-size: clamp(28px, 3.4vw, 35px); font-weight: 700; letter-spacing: -0.028em; line-height: 1.15;
+  font-size: clamp(28px, 3.5vw, 36px); font-weight: 700; letter-spacing: -0.028em; line-height: 1.14;
 }
 .pr-giris-alt {
-  margin: 0; font-size: 15px; font-weight: 450; color: var(--soluk); letter-spacing: -0.005em;
+  margin: 0; font-size: 15.2px; font-weight: 460; color: var(--soluk); letter-spacing: -0.005em;
 }
+.pr-giris-gorsel {
+  margin: 0; border-radius: 18px; overflow: hidden; background: var(--yuzey);
+  border: 1px solid color-mix(in srgb, var(--cizgi) 88%, transparent);
+  box-shadow: 0 2px 6px rgba(24, 18, 10, 0.04), 0 12px 28px rgba(24, 18, 10, 0.05);
+}
+.pr-giris-gorsel img {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
+  transition: filter 0.25s ease;
+}
+:root[data-theme="sepia"] .pr-giris-gorsel img { filter: sepia(0.11) contrast(1.02); }
+:root[data-theme="dark"] .pr-giris-gorsel img { filter: brightness(0.86) contrast(1.07); }
 
 .pr-giris-bolum { display: grid; gap: 11px; }
 .pr-giris-bolum-bas {
@@ -1268,6 +1282,7 @@ nav.yol a.aktif-bolum .no { background: var(--vurgu); color: #fff; }
 .ilac-izgara { grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 14px; }
 
 /* 4 Tasarım Sistemi (Bauhaus · İsviçre · Farmakope) ve Mobil Uyumu */
+[data-tasarim="bauhaus"] .pr-giris-gorsel,
 [data-tasarim="bauhaus"] .pr-giris-sinif-kart,
 [data-tasarim="bauhaus"] .pr-giris-arac-kart,
 [data-tasarim="bauhaus"] .pr-gsk-ikon,
@@ -1275,12 +1290,14 @@ nav.yol a.aktif-bolum .no { background: var(--vurgu); color: #fff; }
 [data-tasarim="bauhaus"] .pr-katalog-geri {
   border-radius: 0; border-color: var(--kontur);
 }
+[data-tasarim="bauhaus"] .pr-giris-gorsel { border-width: 2px; box-shadow: 4px 4px 0 var(--golge-renk); }
 [data-tasarim="bauhaus"] .pr-giris-sinif-kart { border-width: 2px; border-top: 8px solid var(--sinif); box-shadow: 4px 4px 0 var(--golge-renk); }
 [data-tasarim="bauhaus"] .pr-giris-arac-kart { border-width: 2px; box-shadow: 3px 3px 0 var(--golge-renk); }
 [data-tasarim="bauhaus"] .pr-gsk-baslik,
 [data-tasarim="bauhaus"] .pr-giris-bolum-bas h2,
 [data-tasarim="bauhaus"] .pr-gak-metin b { font-family: var(--bh-font); font-weight: 800; }
 
+[data-tasarim="isvicre"] .pr-giris-gorsel,
 [data-tasarim="isvicre"] .pr-giris-sinif-kart,
 [data-tasarim="isvicre"] .pr-giris-arac-kart,
 [data-tasarim="isvicre"] .pr-gsk-ikon,
@@ -1291,6 +1308,7 @@ nav.yol a.aktif-bolum .no { background: var(--vurgu); color: #fff; }
 [data-tasarim="isvicre"] .pr-giris-sinif-kart:hover,
 [data-tasarim="isvicre"] .pr-giris-arac-kart:hover { transform: none; box-shadow: none; }
 
+[data-tasarim="farmakope"] .pr-giris-gorsel,
 [data-tasarim="farmakope"] .pr-giris-sinif-kart,
 [data-tasarim="farmakope"] .pr-giris-arac-kart,
 [data-tasarim="farmakope"] .pr-gsk-ikon,
@@ -1304,10 +1322,14 @@ nav.yol a.aktif-bolum .no { background: var(--vurgu); color: #fff; }
   .pr-giris-arac-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 780px) {
+  .pr-giris-baslik { grid-template-columns: minmax(0, 1fr) 260px; gap: 18px; }
   .pr-giris-sinif-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
-  .pr-giris-sar { margin-top: 16px; gap: 22px; }
+  .pr-giris-sar { margin-top: 12px; gap: 20px; }
+  .pr-giris-baslik { grid-template-columns: 1fr; gap: 12px; }
+  .pr-giris-gorsel { border-radius: 14px; }
+  .pr-giris-gorsel img { max-height: 164px; width: 100%; }
   .pr-giris-sinif-izgara,
   .pr-giris-arac-izgara { grid-template-columns: 1fr; gap: 8px; }
   .pr-giris-sinif-kart {

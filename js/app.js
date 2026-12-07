@@ -391,8 +391,13 @@
 
     var h = '<div class="pr-giris-sar">' +
       '<header class="pr-giris-baslik">' +
-        '<h1>Psikofarmakoloji Rehberi</h1>' +
-        '<p class="pr-giris-alt">' + (eri() ? 'Erişkin klinik ilaç rehberi' : 'Çocuk ve ergen klinik ilaç rehberi') + ' · ' + window.ILACLAR.length + ' ilaç</p>' +
+        '<div class="pr-giris-baslik-metin">' +
+          '<h1>Psikofarmakoloji Rehberi</h1>' +
+          '<p class="pr-giris-alt">' + (eri() ? 'Erişkin klinik ilaç rehberi' : 'Çocuk ve ergen klinik ilaç rehberi') + ' · ' + window.ILACLAR.length + ' ilaç</p>' +
+        '</div>' +
+        '<figure class="pr-giris-gorsel">' +
+          '<img src="assets/img/psikofarma-plate.jpg?v=35" alt="Sinaptik iletim, reseptör bağlanması ve moleküler yapı illüstrasyonu" width="640" height="360" fetchpriority="high" decoding="async">' +
+        '</figure>' +
       '</header>' +
 
       '<section class="pr-giris-bolum" aria-labelledby="prGirisSinifBaslik">' +
