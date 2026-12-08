@@ -1202,6 +1202,7 @@ nav.yol a.aktif-bolum .no { background: var(--vurgu); color: #fff; }
 }
 .pr-giris-bolum-bas a {
   font-size: 13.5px; font-weight: 560; color: var(--vurgu); text-decoration: none;
+  min-height: 36px; display: inline-flex; align-items: center;
 }
 .pr-giris-bolum-bas a:hover { text-decoration: underline; }
 
