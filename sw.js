@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'psikofarmarehber-v52';
+const CACHE = 'psikofarmarehber-v53';
 const CORE = [
   './',
   './index.html',
@@ -31,7 +31,7 @@ const CORE = [
   './js/veri-turkiye.js?v=37',
   './js/grafik.js?v=37',
   './js/degisim.js?v=37',
-  './js/veri-calismalar.js?v=52',
+  './js/veri-calismalar.js?v=53',
   './js/ek-klinik.js?v=49',
   './js/ek-klinik-araclar.js?v=52',
   './js/app.js?v=51'
