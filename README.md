@@ -1,9 +1,9 @@
 > [!TIP]
-> **Canlı Uygulama (GitHub Pages):** [**Rehberi Doğrudan Aç →**](https://hypothermia15.github.io/psikofarmarehber/) · **Tüm 27 Rehber:** [GitHub Ana Sayfa](https://github.com/hypothermia15#rehberler)
+> **Sitede:** [miracbarisusta.com/psikofarmakoloji-rehberi](https://miracbarisusta.com/psikofarmakoloji-rehberi/) · **GitHub Pages (en güncel sürüm):** [**Rehberi Doğrudan Aç →**](https://hypothermia15.github.io/psikofarmarehber/) · **Tüm 27 Rehber:** [GitHub Ana Sayfa](https://github.com/hypothermia15#rehberler)
 
 > **Uyarlama:** Bu depo, **lipsumation** tarafından geliştirilen [Psikofarmakoloji Rehberi](https://github.com/lipsumation/psikofarmarehber)'nin Doç. Dr. Miraç Barış Usta tarafından yapılan uyarlamasıdır ve özgün çalışma gibi [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.tr) lisansıyla paylaşılır. Özgün yazar bu uyarlamayı onaylamış ya da desteklemiş değildir. Bu uyarlamanın canlı sürümü: https://hypothermia15.github.io/psikofarmarehber/ · Kaynak bilgisi ve tüm değişikliklerin tam dökümü: [UYARLAMA.md](UYARLAMA.md).
 
-[![Psikofarmakoloji Rehberi Önizleme](og-image.png)](https://hypothermia15.github.io/psikofarmarehber/)
+[![Psikofarmakoloji Rehberi Önizleme](og-image.png)](https://miracbarisusta.com/psikofarmakoloji-rehberi/)
 
 ## Bu Uyarlamada Eklenen Klinik Karar Destek ve Asistan Eğitimi Modülleri (`v47`)
 
