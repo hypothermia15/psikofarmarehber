@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'psikofarmarehber-v55';
+const CACHE = 'psikofarmarehber-v56';
 const CORE = [
   './',
   './index.html',
@@ -13,11 +13,11 @@ const CORE = [
   './assets/img/depo-levha.jpg',
   './assets/img/onay-levha.jpg',
   './assets/img/izlem-levha.jpg',
-  './css/stil.css?v=37',
+  './css/stil.css?v=38',
   './css/tasarim-bauhaus.css?v=37',
-  './css/tasarim-isvicre.css?v=37',
-  './css/tasarim-farmakope.css?v=37',
-  './css/ek-klinik.css?v=52',
+  './css/tasarim-isvicre.css?v=38',
+  './css/tasarim-farmakope.css?v=38',
+  './css/ek-klinik.css?v=53',
   './js/onyukleme.js?v=49',
   './js/veri-temel.js?v=37',
   './js/veri-antidepresan.js?v=37',

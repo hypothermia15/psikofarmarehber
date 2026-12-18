@@ -6,7 +6,7 @@
   --yuzey-2: #f1f0ec;
   --murekkep: #0b0b0b;
   --murekkep-2: #52514e;
-  --soluk: #898781;
+  --soluk: #62605b;
   --cizgi: #e1e0d9;
   --eksen: #c3c2b7;
   --kenar: rgba(11,11,11,.10);
@@ -42,7 +42,7 @@
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
     --zemin: #0d0d0d; --yuzey: #1a1a19; --yuzey-2: #242422;
-    --murekkep: #f0efec; --murekkep-2: #c3c2b7; --soluk: #898781;
+    --murekkep: #f0efec; --murekkep-2: #c3c2b7; --soluk: #a3a19a;
     --cizgi: #2c2c2a; --eksen: #383835; --kenar: rgba(255,255,255,.10);
     --golge: 0 1px 2px rgba(0,0,0,.4);
     --vurgu: #6da7ec; --vurgu-zemin: #14283f;
@@ -54,7 +54,7 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --zemin: #0d0d0d; --yuzey: #1a1a19; --yuzey-2: #242422;
-  --murekkep: #f0efec; --murekkep-2: #c3c2b7; --soluk: #898781;
+  --murekkep: #f0efec; --murekkep-2: #c3c2b7; --soluk: #a3a19a;
   --cizgi: #2c2c2a; --eksen: #383835; --kenar: rgba(255,255,255,.10);
   --golge: 0 1px 2px rgba(0,0,0,.4);
   --vurgu: #6da7ec; --vurgu-zemin: #14283f;
@@ -67,7 +67,7 @@
 html { scroll-behavior: smooth; }
 body {
   margin: 0; background: var(--zemin); color: var(--murekkep);
-  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 15.5px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 a { color: var(--vurgu); text-decoration: none; }

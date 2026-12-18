@@ -11,7 +11,7 @@
   --yuzey-2: #ebe4d5;
   --murekkep: #2a2117;
   --murekkep-2: #5c4e3e;
-  --soluk: #827360;
+  --soluk: #5d5243;
   --cizgi: #dcd3c1;
   --eksen: #bfb39d;
   --kenar: rgba(42, 33, 23, 0.10);
@@ -40,7 +40,7 @@
   color-scheme: light;
   --bh-kirmizi: #d92b1c; --bh-sari: #f4be1b; --bh-mavi: #1e4fa0; --bh-yesil: #12805a; --bh-pembe: #ee87ac; --bh-turuncu: #ef7a22;
   --zemin: #efe7d6; --yuzey: #fffcf4; --yuzey-2: #f4ecdb;
-  --murekkep: #111111; --murekkep-2: #3b3832; --soluk: #686358;
+  --murekkep: #111111; --murekkep-2: #3b3832; --soluk: #544f45;
   --cizgi: #d3c9b3; --eksen: #8a8371; --kenar: #111111; --kontur: #111111; --golge-renk: #111111;
   --vurgu: #1e4fa0; --vurgu-zemin: #dbe4f5;
   --ton-1: #d3def3; --ton-2: #8aa5da; --ton-3: #3a67b8; --ton-4: #163c7e;
@@ -49,7 +49,7 @@
 :root[data-tasarim="isvicre"][data-theme="sepia"] {
   color-scheme: light;
   --zemin: #f4efe4; --yuzey: #f4efe4; --yuzey-2: #e7e0d0;
-  --murekkep: #16120d; --murekkep-2: #4a4033; --soluk: #776a59;
+  --murekkep: #16120d; --murekkep-2: #4a4033; --soluk: #584e40;
   --cizgi: #d2c8b4; --eksen: #9d917c; --kenar: transparent; --golge: none;
   --vurgu: #c4000e; --vurgu-zemin: #f5dfdc;
   --s-ad: #0a5be0; --s-dehb: #e07b00; --s-ap: #5b2bb5; --s-dd: #008c62; --s-anks: #d93f7e; --s-diger: #0e8075;
@@ -60,7 +60,7 @@
 :root[data-tasarim="farmakope"][data-theme="sepia"] {
   color-scheme: light;
   --zemin: #f4efe4; --yuzey: #fbf8f1; --yuzey-2: #efe8da;
-  --murekkep: #25211b; --murekkep-2: #4f483d; --soluk: #7a7164;
+  --murekkep: #25211b; --murekkep-2: #4f483d; --soluk: #5a5246;
   --cizgi: #dbd1be; --eksen: #a99e89; --kenar: #d5cab5; --golge: 0 1px 0 rgba(60,45,20,.06);
   --vurgu: #7b2333; --vurgu-zemin: #f1e1de;
   --s-ad: #2f5d8c; --s-dehb: #b5761b; --s-ap: #6b3f7a; --s-dd: #3c6e4f; --s-anks: #b4566f; --s-diger: #3f6e78;
@@ -68,8 +68,8 @@
   --kritik: #a1262e; --kritik-zemin: #f4e0dc; --uyari-zemin: #f6ebcf; --iyi-zemin: #e2ebdc;
   --rol-sub: #2f5d8c; --rol-inh: #a1262e; --rol-ind: #3c6e4f;
 }
-:root[data-yazi="kucuk"] body { font-size: 13.8px; }
-:root[data-yazi="buyuk"] body { font-size: 16.5px; }
+:root[data-yazi="kucuk"] body { font-size: 14.2px; }
+:root[data-yazi="buyuk"] body { font-size: 17px; }
 
 /* 2. Üst Çubuk & Araçlar (Aa, Karşılaştır, Tasarım, Tema) */
 .ust-ic { max-width: 1280px; gap: 10px 14px; }
@@ -475,7 +475,7 @@ button, a, select, input { touch-action: manipulation; }
 .pr-hasta-bolum { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--cizgi); background: var(--yuzey-2); }
 .pr-hasta-bolum.uyari { border-left: 4px solid var(--kritik); background: color-mix(in srgb, var(--kritik) 6%, var(--yuzey)); }
 .pr-hasta-bolum h4 { margin: 0 0 6px; font-size: 14.5px; color: var(--murekkep); }
-.pr-hasta-bolum p, .pr-hasta-bolum li { font-size: 13.8px; line-height: 1.52; color: var(--murekkep-2); }
+.pr-hasta-bolum p, .pr-hasta-bolum li { font-size: 14.8px; line-height: 1.62; color: var(--murekkep-2); }
 .pr-hasta-bolum ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 
 /* 14. Klinik İlaç Seçici (#/secici), Köşe Taşı Çalışmalar (#/calismalar) & UX Katmanı (v43) */
@@ -1078,7 +1078,7 @@ nav.yol a.aktif-bolum .no { background: var(--vurgu); color: #fff; }
 }
 [data-tasarim="bauhaus"] .pr-ek-buyuk-akronim { background: var(--bh-sari); color: var(--murekkep); border: 2px solid var(--kontur); border-radius: 0; }
 .pr-ek-on h3 { font-size: 17px; margin: 0; max-width: 520px; }
-.pr-ek-soru-istem { margin: 0; font-size: 13.8px; color: var(--murekkep-2); max-width: 500px; line-height: 1.5; }
+.pr-ek-soru-istem { margin: 0; font-size: 14.8px; color: var(--murekkep-2); max-width: 560px; line-height: 1.6; }
 .pr-ek-ipucu-etiket { font-size: 12px; font-weight: 700; color: var(--vurgu); margin-top: 4px; }
 .pr-ek-arka { display: grid; gap: 11px; }
 .pr-ek-arka-bas { font-size: 14px; color: var(--murekkep); }

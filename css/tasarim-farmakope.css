@@ -27,7 +27,7 @@
   color-scheme: light;
   --fk-font: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --zemin: #f4efe4; --yuzey: #fbf8f1; --yuzey-2: #efe8da;
-  --murekkep: #25211b; --murekkep-2: #4f483d; --soluk: #7a7164;
+  --murekkep: #25211b; --murekkep-2: #4f483d; --soluk: #5a5246;
   --cizgi: #dbd1be; --eksen: #a99e89; --kenar: #d5cab5;
   --golge: 0 1px 0 rgba(60,45,20,.06);
   --vurgu: #7b2333; --vurgu-zemin: #f1e1de;
@@ -41,7 +41,7 @@
   :root[data-tasarim="farmakope"]:not([data-theme="light"]) {
     color-scheme: dark;
     --zemin: #191612; --yuzey: #211d18; --yuzey-2: #2a251f;
-    --murekkep: #ece3d2; --murekkep-2: #c7bba6; --soluk: #9a8f7d;
+    --murekkep: #ece3d2; --murekkep-2: #c7bba6; --soluk: #afa492;
     --cizgi: #3a332b; --eksen: #6b6152; --kenar: #3a332b; --golge: none;
     --vurgu: #e2919b; --vurgu-zemin: #3a1f22;
     --s-ad: #7fa6d1; --s-dehb: #d9a24a; --s-ap: #b48ac2; --s-dd: #7fb08f; --s-anks: #dd8aa1; --s-diger: #86b7c0;
@@ -53,7 +53,7 @@
 :root[data-tasarim="farmakope"][data-theme="dark"] {
   color-scheme: dark;
   --zemin: #191612; --yuzey: #211d18; --yuzey-2: #2a251f;
-  --murekkep: #ece3d2; --murekkep-2: #c7bba6; --soluk: #9a8f7d;
+  --murekkep: #ece3d2; --murekkep-2: #c7bba6; --soluk: #afa492;
   --cizgi: #3a332b; --eksen: #6b6152; --kenar: #3a332b; --golge: none;
   --vurgu: #e2919b; --vurgu-zemin: #3a1f22;
   --s-ad: #7fa6d1; --s-dehb: #d9a24a; --s-ap: #b48ac2; --s-dd: #7fb08f; --s-anks: #dd8aa1; --s-diger: #86b7c0;
