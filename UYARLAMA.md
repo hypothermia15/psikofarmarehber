@@ -251,6 +251,27 @@ Gebelik bölümüne üç satır eklendi: sertralin, fluoksetin (emc, 6/2026) ve 
 - **Yalın Apple tarzı iki aşamalı akış (`js/app.js`, `index.html`, `css/ek-klinik.css`):** Giriş ekranındaki (`#/`) arama kutusu, arama butonu ve uzun açıklama paragrafları kaldırılarak başlık + özgün sinaptik/moleküler illüstrasyon levhası (`assets/img/psikofarma-plate.jpg`), `Sınıf Adı + İlaç Sayısı` gösteren `3×2` sade farmakolojik sınıf kartları (`Antidepresanlar · 19 ilaç` vb.) ve 4 kısa klinik araç kartı bırakıldı; ilaç listesi ve filtreleme **`#/ilaclar`** (`#/ilaclar/<sınıf>`) rotasında doğrudan açılacak biçimde sadeleştirildi. Klinik ilaç verilerinde değişiklik yapılmadı.
 - **35 Köşe Taşı Çalışmada Tam DOI Doğrulaması (`js/veri-calismalar.js`, `v52`):** 35 çalışmanın tamamına PubMed/Crossref üzerinden doğrulanmış doğrudan `DOI` alanları ve kart içi `DOI ↗` bağlantıları eklendi; 4 çalışmadaki (`Biederman Guanfasin XR 2008`, `Study 329 RIAT 2015`, `Owen Aripiprazol OSB 2009`, `Sallee Aripiprazol Tourette 2017`) hatalı PMID numaraları resmi PubMed kayıtlarıyla düzeltildi.
 
+**26 Aralık 2026 (`v57`): kariprazin kaydı ve beş çalışma kartı düzeltmesi**
+
+Kariprazin kaydı Vraylar'ın Aralık 2025 tarihli [FDA etiketine](https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/204370s014s015s016s017lbl.pdf) göre güncellendi; pediatrik onay 22 Kasım karşılaştırmasında gözden kaçmıştı. Erişkin dozu değişmedi. Özgün depodaki kayıt eski hâliyle durduğu için güncelleme alınırken bu satırlar çakışabilir.
+
+| Alan | Önce | Sonra | Dayanak |
+|---|---|---|---|
+| Pediatrik onay | Yok | Şizofreni ≥ 13 yaş; bipolar mani / karma dönem ≥ 10 yaş | Etiket, Bölüm 1 |
+| Çocuk-ergen dozu | Başlangıç 1,5 mg, üst sınır 6 mg/gün | Başlangıç 0,5 mg; 3. gün 1,5 mg, 5. gün 3 mg, 8. gün 4,5 mg; üst sınır 4,5 mg/gün | Bölüm 2.2 ve 2.3 |
+| CYP3A4 etkileşimi | Güçlü inhibitörde "dozu yarıya indirin", indükleyicide "önerilmez" | İkisi de Türkiye KÜB'ünde kontrendike; etiketin doz azaltımı not olarak eklendi | KAPRAZDİ KÜB'ü 4.3 ve 4.5; etiket, Bölüm 2.6 |
+| Türkiye farkı | Boş | Pediatrik endikasyon yok | KAPRAZDİ KÜB'ü 4.2 |
+
+Köşe taşı çalışma kartları (`js/veri-calismalar.js`):
+
+| Kart | Önce | Sonra | Dayanak |
+|---|---|---|---|
+| Klozapin ve olanzapin | %66 ve %33 yanıt ile "yüksek doz olanzapin" Shaw 2006'ya bağlanmıştı | Bu bulgular Kumra 2008'indir. Kart iki çalışmayı ayrı ayrı gösterir | PMID 16818861, 17651705, 18759640; dozlar PMC2632383 |
+| Aripiprazol, otizm (Marcus 2009, Owen 2009) | Marcus 15 mg kolu %49; Marcus plasebosu yok; kilo artışı 1,3–1,9 kg | 5, 10 ve 15 mg: %55,8, %49,2 ve %52,8; plasebo %34,7; kilo artışı 1,3–2,0 kg | PMC3338180 (derleme tablosu); PMID 19797985, 19948625 |
+| Aripiprazol, Tourette (Sallee 2017) | −13,4 ve −15,0; plasebo −9,6 | −13,4 ve −16,9; plasebo −7,1 | PMC5689110, Tablo 2 |
+| ADAPT (Goodyer 2007) | SSRI + BDT %57 | %53 (52/98); %57 bütün örneklemin oranıdır | PMC1925185 |
+| Viloksazin (Nasser 2020) | 200 mg −17,6; plasebo −11,7 (başka çalışmanın değerleri) | −17,7; plasebo −10,9 | Qelbree etiketi 1/2025, Bölüm 14, Tablo 4 |
+
 ## Özgün depodan güncelleme alma
 
 Özgün depo düzenli olarak güncellenmektedir (doz ve KÜB düzeltmeleri dahil). Güncellemeler GitHub'da bu deponun sayfasındaki **Sync fork** düğmesiyle alınabilir. Komut satırından:
