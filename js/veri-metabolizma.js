@@ -611,8 +611,8 @@
       atilim: null, atilimYazi: 'Başlıca karaciğer metabolizmasıyla temizlenir; dozun yaklaşık beşte biri idrarla (çoğu metabolit olarak) atılır.', fe: 1,
       bobrek: 'Kreatinin klirensi < 30 mL/dk: önerilmez.',
       karaciger: 'Ağır bozuklukta önerilmez.',
-      artiran: ['Klaritromisin, ketokonazol, itrakonazol, ritonavir (güçlü CYP3A4 inhibitörleri): dozu yarıya indirin', 'Greyfurt suyu'],
-      dusuren: ['Karbamazepin, rifampisin, sarı kantaron (CYP3A4 indükleyicileri): birlikte kullanım önerilmez']
+      artiran: ['Klaritromisin, ketokonazol, itrakonazol, ritonavir (güçlü CYP3A4 inhibitörleri): KÜB\'de kontrendike', 'Greyfurt suyu'],
+      dusuren: ['Karbamazepin, rifampisin, sarı kantaron (CYP3A4 indükleyicileri): KÜB\'de kontrendike']
     },
     pimozid: {
       ozet: 'Karaciğerde CYP3A4 ve CYP2D6 ile (daha az CYP1A2) yıkılır. Düzey arttıkça QT aralığı uzadığı için bu enzimlerin inhibitörleriyle birlikte kullanımı kontrendikedir ve doz CYP2D6 genotipine göre sınırlanır.',

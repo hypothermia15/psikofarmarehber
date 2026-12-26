@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'psikofarmarehber-v56';
+const CACHE = 'psikofarmarehber-v57';
 const CORE = [
   './',
   './index.html',
@@ -22,16 +22,16 @@ const CORE = [
   './js/veri-temel.js?v=37',
   './js/veri-antidepresan.js?v=37',
   './js/veri-dehb.js?v=37',
-  './js/veri-antipsikotik.js?v=37',
+  './js/veri-antipsikotik.js?v=38',
   './js/veri-diger.js?v=37',
   './js/veri-yardimci.js?v=37',
-  './js/veri-metabolizma.js?v=37',
+  './js/veri-metabolizma.js?v=38',
   './js/veri-ek.js?v=37',
   './js/veri-depo.js?v=37',
-  './js/veri-turkiye.js?v=37',
+  './js/veri-turkiye.js?v=38',
   './js/grafik.js?v=37',
   './js/degisim.js?v=37',
-  './js/veri-calismalar.js?v=53',
+  './js/veri-calismalar.js?v=54',
   './js/ek-klinik.js?v=49',
   './js/ek-klinik-araclar.js?v=52',
   './js/app.js?v=51'

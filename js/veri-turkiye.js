@@ -1752,7 +1752,9 @@ window.TR_KUB = {
    "eri": [
     "Yalnız şizofreni ve bipolar I depresyonda endike; bipolar mani/karma dönem ve majör depresyonda ek tedavi endikasyonu yok."
    ],
-   "ped": []
+   "ped": [
+    "Pediatrik endikasyon yok; 18 yaş altında güvenlilik ve etkililik belirlenmemiş (FDA: şizofreni ≥ 13 yaş, bipolar mani / karma dönem ≥ 10 yaş)."
+   ]
   },
   "ek": [],
   "kaynaklar": [

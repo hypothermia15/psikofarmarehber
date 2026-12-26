@@ -267,9 +267,9 @@
       barMaks: 25,
       barBirim: ' p',
       kollar: [
-        ['Viloksazin ER 200 mg/gün', 17.6, true],
+        ['Viloksazin ER 200 mg/gün', 17.7, true],
         ['Viloksazin ER 100 mg/gün', 16.6, true],
-        ['Plasebo', 11.7, false]
+        ['Plasebo', 10.9, false]
       ],
       bulgu: '100 mg ve 200 mg/gün viloksazin ER kolları 1. haftadan itibaren plasebodan anlamlı ayrıştı ve 6. haftada hem dikkatsizlik hem hiperaktivite alt ölçeklerinde anlamlı düzelme sağladı.',
       klinikIlke: 'Yaklaşık 10 yılı aşkın aradan sonra pediatrik DEHB\'de FDA onayı alan yeni stimülan dışı seçenektir; kapsülü açılıp elma püresine serpilebilir ancak **güçlü CYP1A2 inhibitörü** olduğu mutlaka hatırlanmalıdır.',
@@ -348,7 +348,7 @@
       alan: 'depresyon',
       tur: 'rkc',
       turEtiket: 'Pragmatik RKÇ (NHS)',
-      etkiOzeti: 'Aktif bakım+SSRI %61 vs +BDT %57',
+      etkiOzeti: 'Aktif bakım+SSRI %61 vs +BDT %53',
       tamAd: 'Adolescent Depression Antidepressant and Psychotherapy Trial',
       altBaslik: 'Gerçek yaşam uzman klinik bakımında SSRI tedavisine BDT eklenmesinin 28 haftalık etkisi (Birleşik Krallık)',
       kaynak: 'Goodyer I et al. · BMJ 2007; 335(7611):142',
@@ -363,7 +363,7 @@
       barBirim: '%',
       kollar: [
         ['Aktif uzman klinik bakım + SSRI (çoğu fluoksetin)', 61, true],
-        ['Aktif uzman klinik bakım + SSRI + BDT', 57, true]
+        ['Aktif uzman klinik bakım + SSRI + BDT', 53, true]
       ],
       bulgu: 'Kısa psikososyal müdahaleye yanıtsız gerçek yaşam ağır ergen depresyonunda, empatik izlem, aile çalışması ve okul koordinasyonu içeren aktif CAMHS bakımı + fluoksetine ayrıca 19 seans BDT eklenmesi 28 haftada ek üstünlük sağlamadı.',
       klinikIlke: 'Ağır ergen depresyonunda BDT\'ye hemen ulaşılamayan klinik koşullarda **yapılandırılmış iyi klinik bakım + fluoksetin** tedavisi geciktirilmemelidir; nitelikli poliklinik izlemi pasif bir reçete yazımı değildir.',
@@ -786,7 +786,7 @@
       alan: 'osb',
       tur: 'rkc',
       turEtiket: 'Faz III RKÇ\'ler (FDA Onayı)',
-      etkiOzeti: '5 mg ≈ 15 mg plato (NNT ≈ 3)',
+      etkiOzeti: '5 mg ≈ 15 mg plato (NNT: Owen ≈ 3, Marcus ≈ 5)',
       tamAd: 'Aripiprazole Fixed-Dose & Flexible-Dose Trials in Autistic Disorder',
       altBaslik: 'Otizm irritabilitesinde parsiyel D2 agonistinin sabit (5/10/15 mg) ve esnek doz etkinliği',
       kaynak: 'Marcus RN et al., JAACP 2009 (PMID 19797985) · Owen R et al., Pediatrics 2009; 124(6):1533–1540',
@@ -796,18 +796,20 @@
       orneklem: 'Marcus: N = 218 (sabit doz) · Owen: N = 98 (esnek doz) · 6–17 yaş · 8 hafta RKÇ',
       tasarim: 'Çok merkezli çift kör plasebo kontrollü Faz III RKÇ\'ler',
       ilaclar: ['aripiprazol'],
-      barBaslik: 'CGI-I yanıt oranları (%) — esnek ve sabit doz kolları',
+      barBaslik: 'Yanıt oranı (ABC-İrritabilite ≥ %25 azalma + CGI-I 1–2, %): sabit ve esnek doz kolları',
       barMaks: 100,
       barBirim: '%',
       kollar: [
-        ['Marcus sabit doz 5 mg/gün yanıtı', 56, true],
-        ['Owen esnek doz Aripiprazol (2–15 mg)', 52, true],
-        ['Marcus sabit doz 15 mg/gün yanıtı', 49, false],
-        ['Owen Plasebo kolu yanıtı', 14, false]
+        ['Marcus sabit doz 5 mg/gün', 55.8, true],
+        ['Marcus sabit doz 10 mg/gün', 49.2, false],
+        ['Marcus sabit doz 15 mg/gün', 52.8, false],
+        ['Marcus plasebo', 34.7, false],
+        ['Owen esnek doz (2–15 mg/gün)', 52.2, true],
+        ['Owen plasebo', 14.3, false]
       ],
-      bulgu: 'Hem esnek doz (Owen: %52,2 vs %14,3) hem sabit doz (Marcus: 5, 10 ve 15 mg/gün) kollarında ABC-İrritabilite anlamlı azaldı. Sabit doz çalışmasında **10 mg ve 15 mg dozların 5 mg/gün dozuna üstünlüğü saptanmadı**.',
+      bulgu: 'Hem esnek doz (Owen: %52,2 vs %14,3) hem sabit doz (Marcus: 5, 10 ve 15 mg/gün ile %55,8, %49,2 ve %52,8; plasebo %34,7) kollarında ABC-İrritabilite anlamlı azaldı. Sabit doz çalışmasında **10 mg ve 15 mg dozların 5 mg/gün dozuna üstünlüğü saptanmadı**.',
       klinikIlke: 'OSB irritabilitesinde aripiprazol 2 mg/gün ile başlanır ve çoğu hastada **5 mg/gün (gerekirse 10 mg)** yeterlidir; yanıt yoksa 15 mg\'a tırmanmak yerine çevresel/tıbbi tetikleyicileri (ağrı, kabızlık, diş, uyku, iletişim engeli) yeniden araştırın.',
-      guvenlikNotu: 'Prolaktini yükseltmemesi (hatta düşürmesi) risperidona göre belirgin avantajdır; ancak sedasyon (%17–21), akatizi/tremor, salya artışı ve 8 haftada +1,3–1,9 kg kilo artışı görülür.',
+      guvenlikNotu: 'Prolaktini yükseltmemesi (hatta düşürmesi) risperidona göre belirgin avantajdır; ancak sedasyon (%17–21), akatizi/tremor, salya artışı ve 8 haftada +1,3–2,0 kg kilo artışı görülür.',
       uzunDonem: 'Uzun dönem nüks önleme çalışmasında (Findling 2014) 16 hafta stabilize edilen hastalarda kesme sonrası nüks farkı risperidondaki kadar keskin çıkmamış; stabil olgularda dönemsel azaltma değerlendirilebileceği vurgulanmıştır.',
       metodoloji: 'Sabit doz kollarının (5 vs 10 vs 15 mg) ayrı ayrı plaseboyla karşılaştırılması klinisyene "daha yüksek doz = daha iyi etki değildir" kanıtını doğrudan vermiştir.'
     },
@@ -845,33 +847,33 @@
     /* ═══════════════════════ 5. ERKEN PSİKOZ, BİPOLAR & METABOLİK (6 ÇALIŞMA) ═══════════════════════ */
     {
       id: 'shaw-klozapin',
-      kisaAd: 'COS Klozapin vs Olanzapin',
+      kisaAd: 'Klozapin vs Olanzapin RKÇ\'leri',
       yil: 2006,
       alan: 'psikoz_bp',
       tur: 'rkc',
-      turEtiket: 'NIMH Dirençli Şizofreni RKÇ',
-      etkiOzeti: 'Negatif belirtilerde d = 0,89 üstünlük',
-      tamAd: 'NIMH Childhood-Onset Schizophrenia Clozapine vs High-Dose Olanzapine Trial',
-      altBaslik: 'Tedaviye dirençli çocukluk başlangıçlı şizofrenide (<13 yaş başlangıç) klozapinin benzersiz konumu',
-      kaynak: 'Shaw P et al. · Arch Gen Psychiatry 2006; 63(7):721–730 (öncül: Kumra 1996, PMID 8956674)',
+      turEtiket: 'Dirençli Şizofreni RKÇ\'leri',
+      etkiOzeti: 'Negatif belirtide etki 0,89 · Yanıt %66 vs %33',
+      tamAd: 'Clozapine vs Olanzapine in Childhood-Onset (Shaw 2006) and Refractory Early-Onset (Kumra 2008) Schizophrenia',
+      altBaslik: 'Tedaviye dirençli erken başlangıçlı şizofrenide klozapinin benzersiz konumu',
+      kaynak: 'Shaw P et al. · Arch Gen Psychiatry 2006; 63(7):721–730 · Kumra S et al., Biol Psychiatry 2008; 63(5):524–529 (PMID 17651705) · öncül: Kumra 1996 (PMID 8956674)',
       pmid: '16818861',
       doi: '10.1001/archpsyc.63.7.721',
       url: 'https://pubmed.ncbi.nlm.nih.gov/16818861/',
-      orneklem: 'N = 25 · 7–16 yaş (En az 2 antipsikotiğe dirençli COS) · 8 hafta çift kör RKÇ + 2 yıl izlem',
-      tasarim: 'NIMH yataklı çift kör randomize karşılaştırma',
+      orneklem: 'Shaw: N = 25 · 7–16 yaş · 8 hafta + 2 yıl izlem · Kumra: N = 39 · 10–18 yaş · 12 hafta (ikisinde de en az 2 antipsikotik başarısız)',
+      tasarim: 'İki çift kör randomize karşılaştırma (Shaw: NIMH; Kumra: esnek doz)',
       ilaclar: ['klozapin', 'olanzapin'],
-      barBaslik: 'CGI-I klinik yanıt oranı (%)',
+      barBaslik: 'Kumra 2008, 12. hafta yanıt oranı (BPRS ≥ %30 azalma + CGI-I 1–2, %)',
       barMaks: 100,
       barBirim: '%',
       kollar: [
-        ['Klozapin (ort. ~327 mg/gün)', 66, true],
-        ['Yüksek doz Olanzapin (maks 30 mg/gün)', 33, false]
+        ['Klozapin (ort. 403 mg/gün)', 66, true],
+        ['Yüksek doz olanzapin (ort. 26, en çok 30 mg/gün)', 33, false]
       ],
-      bulgu: 'En az iki antipsikotiğe yanıtsız ağır çocukluk başlangıçlı şizofrenide klozapin tüm klinik boyutlarda daha tutarlı düzelme sağladı ve özellikle negatif belirtilerin azalmasında yüksek doz olanzapine istatistiksel üstünlük gösterdi.',
+      bulgu: '**Shaw 2006:** Klozapin (ort. 327 mg/gün) bütün ölçümlerde düzelme sağladı, olanzapinin (ort. 18 mg/gün) etkisi daha tutarsızdı; iki ilaç arasındaki fark yalnızca negatif belirtilerde anlamlıydı (etki büyüklüğü 0,89; p = 0,04). **Kumra 2008:** Yanıt oranı klozapinde %66, yüksek doz olanzapinde %33 bulundu.',
       klinikIlke: 'İki farklı antipsikotiğin yeterli doz ve sürede (6–8 hafta) başarısız olduğu dirençli erken başlangıçlı şizofrenide üçüncü standart antipsikotik veya polifarmasi yerine **klozapin** altın standarttır.',
       guvenlikNotu: 'Çocuklarda klozapinle taşikardi, hipersalivasyon, enürezis, kilo/lipid artışı, EEG yavaşlaması/nöbet ve nötropeni riski erişkinden daha sık olabildiğinden sıkı MNS (ANC) protokolü zorunludur.',
-      uzunDonem: '2 yıllık açık izlemde olanzapinden klozapine geçirilen dirençli hastaların çoğunda ek klinik düzelme gözlenmiştir.',
-      metodoloji: 'Çocukluk başlangıçlı şizofreni çok nadir (~1/40.000) olduğundan N = 25 bu alan için olağanüstü titiz (ilaçsız yataklı gözlem sonrası çift kör) bir NIMH kohortudur.'
+      uzunDonem: 'Shaw: 2 yıllık izlemde klozapin kullanan 15 hastada düzelme sürdü; 6 hastada lipid bozukluğu, 1 hastada nöbet görüldü. Kumra: Yüksek doz olanzapine yanıtsız 10 hastanın 7\'si 12 haftalık açık klozapin denemesine yanıt verdi (PMID 18759640).',
+      metodoloji: 'Çocukluk başlangıçlı şizofreni çok nadir (~1/40.000) olduğundan Shaw örneklemi (N = 25) bu alan için olağanüstü titiz (ilaçsız yataklı gözlem sonrası çift kör) bir NIMH kohortudur; yazarlar yine de klozapinin üstünlüğünün kesin olarak gösterilemediğini belirtir.'
     },
     {
       id: 'teoss',
@@ -1118,7 +1120,7 @@
         ['Aripiprazol düşük doz (<50 kg: 5 mg · ≥50 kg: 10 mg)', 69, true],
         ['Plasebo', 38, false]
       ],
-      bulgu: 'Kiloya göre ayarlanmış hem düşük doz (5/10 mg) hem yüksek doz (10/20 mg) aripiprazol kolları YGTSS Toplam Tik Puanı düşüşünde (-13,4 ve -15,0 vs plasebo -9,6) ve CGI-TS yanıtında (%69 ve %74 vs %38) plaseboya anlamlı üstünlük sağladı.',
+      bulgu: 'Kiloya göre ayarlanmış hem düşük doz (5/10 mg) hem yüksek doz (10/20 mg) aripiprazol kolları YGTSS Toplam Tik Puanı düşüşünde (-13,4 ve -16,9 vs plasebo -7,1) ve CGI-TS yanıtında (%69 ve %74 vs %38) plaseboya anlamlı üstünlük sağladı.',
       klinikIlke: 'CBIT davranışsal tedavisi ve alfa-2 agonistlerin (guanfasin/klonidin) yetersiz kaldığı orta-ağır Tourette bozukluğunda aripiprazol, klasik nöroleptiklere (haloperidol, pimozid — QTc ve ağır EPS riski) kıyasla çok daha elverişli tolerabiliteyle FDA onaylı birinci sıra antipsikotik seçenektir; çoğu hastada **düşük kilo bandı hedefi (<50 kg: 5 mg, ≥50 kg: 10 mg)** yeterlidir.',
       guvenlikNotu: 'Sedasyon, yorgunluk, iştah artışı ve hafif akatizi görüldü; QTc uzaması saptanmadı ve prolaktin düzeyi düştü.',
       uzunDonem: 'Kilo bandına (<50 kg vs ≥50 kg) göre dozlama şeması doğrudan bu çalışmadan KÜB ve FDA etiketine geçmiştir.',
@@ -1198,7 +1200,7 @@
     },
     {
       soru: '12. OSB irritabilitesinde veya Tourette bozukluğunda aripiprazol dozunu 15–20 mg\'a hızla çıkarmak ek yarar sağlar mı?',
-      yanit: 'Marcus 2009 sabit doz OSB çalışmasında **5 mg/gün (%56 yanıt)** ile **15 mg/gün (%49 yanıt)** arasında ek etkinlik farkı görülmemiştir; Sallee 2017 Tourette çalışmasında da düşük kilo bandı dozu (<50 kg: 5 mg, ≥50 kg: 10 mg) güçlü etkinlik (%69) sağlamıştır. Düşük etkin dozda kalmak akatizi ve sedasyonu sınırlar.',
+      yanit: 'Marcus 2009 sabit doz OSB çalışmasında **5 mg/gün (%56 yanıt)** ile **15 mg/gün (%53 yanıt)** arasında ek etkinlik farkı görülmemiştir; Sallee 2017 Tourette çalışmasında da düşük kilo bandı dozu (<50 kg: 5 mg, ≥50 kg: 10 mg) güçlü etkinlik (%69) sağlamıştır. Düşük etkin dozda kalmak akatizi ve sedasyonu sınırlar.',
       calismalar: ['aripiprazol-osb-2009', 'sallee-aripiprazol-tourette'],
       ilaclar: ['aripiprazol']
     }
@@ -1507,7 +1509,7 @@
     },
     'aripiprazol-osb-2009': {
       seviye: 2,
-      vizit: 'OSB irritabilitesinde aripiprazol 5 mg/gün (%56 yanıt) ile 15 mg/gün (%49 yanıt) benzer etkinliktedir; prolaktini yükseltmez ama sedasyon ve kilo artışı yine izlenir.',
+      vizit: 'OSB irritabilitesinde aripiprazol 5 mg/gün (%56 yanıt) ile 15 mg/gün (%53 yanıt) benzer etkinliktedir; prolaktini yükseltmez ama sedasyon ve kilo artışı yine izlenir.',
       ipucu: 'Marcus & Owen 2009 = OSB aripiprazolde 5–10 mg yeterli; 15 mg\'a çıkmak ek yarar sağlamaz.'
     },
     'gringras-melatonin-osb': {
@@ -1558,12 +1560,12 @@
     },
     'shaw-klozapin': {
       seviye: 3,
-      vizit: 'En az 2 antipsikotiğe dirençli çocukluk başlangıçlı şizofrenide klozapin, yüksek doz olanzapine göre özellikle negatif belirtilerde büyük üstünlük (d = 0,89) sağlar.',
-      ipucu: 'Shaw 2006 (NIMH COS) = 2 antipsikotiğe dirençli çocukluk şizofrenisinde 3. standart ilaç değil, Klozapin!'
+      vizit: 'En az 2 antipsikotiğe dirençli erken başlangıçlı şizofrenide klozapin olanzapinden daha etkilidir: negatif belirtilerde etki büyüklüğü 0,89 (Shaw 2006), yüksek doz olanzapine karşı yanıt %66 vs %33 (Kumra 2008).',
+      ipucu: 'Shaw 2006 & Kumra 2008 = 2 antipsikotiğe dirençli erken başlangıçlı şizofrenide 3. standart ilaç değil, Klozapin!'
     },
     'adapt': {
       seviye: 3,
-      vizit: 'Aktif suisidal gençlerin dışlanmadığı İngiltere NHS kliniklerinde, nitelikli aktif uzman bakımı + fluoksetin alan ergenlerde akut dönemde ek BDT fark yaratmadı (%61 vs %57).',
+      vizit: 'Aktif suisidal gençlerin dışlanmadığı İngiltere NHS kliniklerinde, nitelikli aktif uzman bakımı + fluoksetin alan ergenlerde akut dönemde ek BDT fark yaratmadı (%61 vs %53).',
       ipucu: 'ADAPT 2007 = BDT yoksa tedaviyi geciktirme; iyi yapılandırılmış klinik izlem + fluoksetin güçlüdür.'
     },
     'emslie-1997': {
@@ -1627,7 +1629,7 @@
       ogeler: [
         { id: 'tads', etiket: 'TADS (2004)', rol: 'İlk basamak orta-ağır ergen MDB', fark: 'Fluoksetin + BDT (%71) > Yalnız Fluoksetin (%61) > BDT (%43) ≈ Plasebo (%35). BDT suisidaliteye karşı koruyucu.' },
         { id: 'tordia', etiket: 'TORDIA (2008)', rol: 'İlk SSRI\'a DİRENÇLİ ergen MDB', fark: '2. SSRI + BDT (%55) > Yalnız ilaç geçişi (%41). Venlafaksin 2. SSRI\'dan üstün değil ama KV/cilt yan etkisi fazla!' },
-        { id: 'adapt', etiket: 'ADAPT (2007)', rol: 'Gerçek yaşam NHS CAMHS (suisidal olgular dahil)', fark: 'Yapılandırılmış aktif klinik bakım + Fluoksetin zaten %61 yanıt verdi; akut dönemde ek BDT fark yaratmadı (%57).' }
+        { id: 'adapt', etiket: 'ADAPT (2007)', rol: 'Gerçek yaşam NHS CAMHS (suisidal olgular dahil)', fark: 'Yapılandırılmış aktif klinik bakım + Fluoksetin zaten %61 yanıt verdi; akut dönemde ek BDT fark yaratmadı (%53).' }
       ]
     },
     {
@@ -1662,7 +1664,7 @@
       ipucu: 'İlk basamak erken psikoz mu, dirençli şizofreni mi, yoksa antipsikotik-naif metabolik kohort mu?',
       ogeler: [
         { id: 'teoss', etiket: 'TEOSS (2008)', rol: '8–19 yaş Erken Başlangıçlı Şizofreni — İlk Basamak', fark: 'Molindon (%50), Risperidon (%46), Olanzapin (%34) eşit etkili; Olanzapin kolu +6,1 kg artışla erken durduruldu!' },
-        { id: 'shaw-klozapin', etiket: 'Shaw COS (2006)', rol: '7–16 yaş En Az 2 İlaca DİRENÇLİ Çocukluk Şizofrenisi', fark: 'Klozapin (%66), yüksek doz olanzapine (%33) özellikle negatif belirtilerde (d = 0,89) net üstün.' },
+        { id: 'shaw-klozapin', etiket: 'Shaw COS (2006)', rol: '7–16 yaş En Az 2 İlaca DİRENÇLİ Çocukluk Şizofrenisi', fark: 'Klozapinin olanzapine (ort. 18 mg/gün) üstünlüğü yalnız negatif belirtilerde anlamlı (etki büyüklüğü 0,89). %66 vs %33 yanıt farkı Kumra 2008\'dendir (yüksek doz olanzapin, N = 39).' },
         { id: 'satiety', etiket: 'SATIETY (2009)', rol: '4–19 yaş Antipsikotik-Naif İlk 11 Hafta Metabolik Risk', fark: 'Olanzapin +8,5 kg, Ketiapin +6,1 kg, Risperidon +5,3 kg, Aripiprazol +4,4 kg (aripiprazolde lipid artışı yok).' }
       ]
     },

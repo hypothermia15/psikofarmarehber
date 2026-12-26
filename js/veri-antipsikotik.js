@@ -346,13 +346,17 @@
   {
     id: 'kariprazin', ad: 'Kariprazin', sinif: 'ap', altSinif: 'İkinci kuşak antipsikotik (parsiyel agonist)', grup: 'ap',
     mek: 'D3 seçiciliği yüksek D3/D2 parsiyel agonisti. Negatif belirtilere ve bipolar depresyona etkilidir. Aktif metaboliti haftalarca dolaşımda kalır: etki ve yan etkiler geç ortaya çıkar, geç geçer. Türkiye\'de ruhsat ve erişim durumunu güncel olarak kontrol ediniz.',
-    t12: '2–4 gün (aktif metabolit 1–3 hafta)', t12s: 168, etki: '2–6 hafta', form: 'Kapsül 1,5 / 3 / 4,5 / 6 mg',
-    onay: [], onayNot: 'Pediatrik onay yok · endikasyon dışı',
+    t12: '2–4 gün (aktif metabolit 1–3 hafta)', t12s: 168, etki: '2–6 hafta', form: 'Kapsül 1,5 / 3 / 4,5 / 6 mg; ABD\'de ayrıca 0,5 / 0,75 mg',
+    onay: [['Şizofreni', '≥ 13 yaş'], ['Bipolar mani / karma dönem', '≥ 10 yaş']],
     onayEri: [['Şizofreni'], ['Bipolar I mani / karma dönem'], ['Bipolar I depresyon'], ['Majör depresyonda ek tedavi']],
+    endikasyon: [
+      ['Şizofreni (13–17 yaş)', '0,5 mg/gün', '1,5–4,5 mg/gün', '3. gün 1,5 mg; gerekirse 5. gün 3 mg, 8. gün 4,5 mg; maks. 4,5 mg'],
+      ['Bipolar mani / karma dönem (10–17 yaş)', '0,5 mg/gün', '3 veya 4,5 mg/gün', '3. gün 1,5 mg, 5. gün 3 mg; gerekirse 8. gün 4,5 mg; maks. 4,5 mg']
+    ],
     ped: {
-      bas: '1,5 mg/gün (ergen)', artis: '1–2 haftada bir 1,5 mg', hedef: '1,5–4,5 mg/gün', maks: '6 mg/gün',
-      birim: 'mg/gün', adim: [[0, 1.5], [10, 3], [24, 4.5]], bant: [1.5, 4.5], tavan: 6,
-      not: ['Endikasyon dışı kullanım; ergenlerde veri sınırlıdır.', 'Aktif metabolit haftalar içinde birikir: yan etkiler (özellikle akatizi) doz değişikliğinden haftalar sonra ortaya çıkabilir, bu nedenle yavaş titre edin.', 'Çocuk doğurma potansiyeli olan ergenlerde ilaç kesildikten sonra en az 10 hafta etkin kontrasepsiyon önerilir.']
+      bas: '0,5 mg/gün', artis: '3. gün 1,5 mg; 5. günden itibaren 3 mg; 8. günden itibaren 4,5 mg', hedef: 'Şizofreni: 1,5–4,5 mg/gün · mani / karma dönem: 3 veya 4,5 mg/gün', maks: '4,5 mg/gün',
+      birim: 'mg/gün', adim: [[0, 0.5], [2, 1.5], [4, 3], [7, 4.5]], bant: [1.5, 4.5], tavan: 4.5,
+      not: ['Pediatrik onay yalnız şizofreni ve bipolar I mani / karma dönem içindir; bipolar depresyonda ve depresyonda ek tedavide yoktur.', 'Başlangıç dozu 0,5 mg kapsül gerektirir; Türkiye\'de erişimini kontrol edin.', 'Güçlü ya da orta düzey CYP3A4 inhibitörü kullanan çocuk ve ergende başlanması önerilmez.', 'Aktif metabolit haftalar içinde birikir: yan etkiler (özellikle akatizi) başlangıçtan ya da doz artışından haftalar sonra ortaya çıkabilir; her artıştan sonra birkaç hafta izleyin.', 'Çocuk doğurma potansiyeli olan ergenlerde ilaç kesildikten sonra en az 10 hafta etkin kontrasepsiyon önerilir.', 'FDA etiketi (Vraylar, 12/2025): pediatrik onay erişkin etkinlik çalışmalarına, farmakokinetik verilere ve pediatrik güvenlilik verisine dayanır; bu endikasyonlar için pediatrik etkinlik çalışması etikette yer almaz.']
     },
     eri: {
       bas: '1,5 mg/gün', artis: 'Şizofreni/mani: 2. gün 3 mg, sonra 1,5–3 mg basamaklarla · bipolar depresyon: 15. gün 3 mg', hedef: 'Şizofreni: 1,5–6 mg/gün · mani: 3–6 mg/gün · bipolar depresyon: 1,5–3 mg/gün', maks: '6 mg/gün',
@@ -364,7 +368,7 @@
     profil: { sed: 1, kilo: 1, eps: 2, prl: 0, qt: 0, akt: 3, gis: 1, kes: 1 },
     kutu: KUTU_AP,
     uyari: ['Akatizi, huzursuzluk, uykusuzluk', 'EPS', 'Bulantı, kusma', 'Geç ortaya çıkan yan etkiler (uzun yarı ömür)', 'Gebelikte kullanılmaz; kesildikten sonra 10 hafta kontrasepsiyon', 'Ortostatik hipotansiyon, senkop; lökopeni, nötropeni; nöbet öyküsünde dikkat; metabolik değişiklikler', 'Geç diskinezi, nöroleptik malign sendrom'],
-    etkilesim: ['Güçlü CYP3A4 inhibitörleri (klaritromisin, ketokonazol, ritonavir): dozu yarıya indirin', 'CYP3A4 indükleyicileri (karbamazepin, rifampisin): birlikte kullanım önerilmez', 'Greyfurt suyundan kaçının'],
+    etkilesim: ['Kontrendikasyon (Türkiye KÜB\'ü): güçlü CYP3A4 inhibitörleri (klaritromisin, ketokonazol, ritonavir) ve CYP3A4 indükleyicileri (karbamazepin, fenitoin, rifampisin) ile birlikte kullanım', 'Greyfurt suyundan kaçının', 'FDA etiketi (Vraylar, 12/2025): sabit doz alan hastada güçlü inhibitör eklenirse 1,5–3 mg yerine 0,5 mg/gün, 4,5–6 mg yerine 0,75 mg/gün; orta düzey inhibitör (eritromisin, flukonazol) eklenirse sırasıyla 0,75 ve 1,5 mg/gün. İndükleyicilerle birlikte kullanım önerilmez'],
     oz: ['d2p', 'uzun']
   },
   {
