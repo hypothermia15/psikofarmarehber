@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'psikofarmarehber-v58';
+const CACHE = 'psikofarmarehber-v60';
 const CORE = [
   './',
   './index.html',
@@ -17,7 +17,7 @@ const CORE = [
   './css/tasarim-bauhaus.css?v=37',
   './css/tasarim-isvicre.css?v=38',
   './css/tasarim-farmakope.css?v=38',
-  './css/ek-klinik.css?v=53',
+  './css/ek-klinik.css?v=55',
   './js/onyukleme.js?v=49',
   './js/veri-temel.js?v=37',
   './js/veri-antidepresan.js?v=37',
@@ -31,10 +31,11 @@ const CORE = [
   './js/veri-turkiye.js?v=38',
   './js/grafik.js?v=37',
   './js/degisim.js?v=37',
-  './js/veri-calismalar.js?v=55',
+  './js/ilac-okumalari.js?v=1',
+  './js/veri-calismalar.js?v=57',
   './js/ek-klinik.js?v=49',
   './js/ek-klinik-araclar.js?v=53',
-  './js/app.js?v=52'
+  './js/app.js?v=54'
 ];
 
 self.addEventListener('install', event => {
@@ -48,7 +49,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('psikofarmarehber-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
