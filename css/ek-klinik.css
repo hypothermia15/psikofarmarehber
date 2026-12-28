@@ -800,6 +800,7 @@ button, a, select, input { touch-action: manipulation; }
 .pr-arastirma #secilen-arastirma { box-shadow: inset 4px 0 var(--sinif); }
 .pr-arastirma h3 { margin: 5px 0 8px; font-size: 17px; line-height: 1.4; }
 .pr-arastirma p { margin: 6px 0; max-width: 76ch; font-size: 15px; line-height: 1.55; }
+.pr-arastirma > p.kucuk { margin: 0; padding: 0 16px 12px; font-size: 13px; color: var(--soluk); }
 .pr-arastirma-kunye { margin-top: 12px; }
 .pr-arastirma-baglar { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 5px; }
 .pr-arastirma-baglar a {

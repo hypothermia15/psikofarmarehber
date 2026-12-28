@@ -607,19 +607,21 @@
     return '<details class="pr-arastirma"' + (acik ? ' open' : '') + '>' +
       '<summary>Bu bilgi hangi araştırmaya dayanıyor?' +
         '<span>ÇRS Makale Kulübü · ' + yayinlar.length + ' yayın</span></summary>' +
+      '<p class="kucuk">Her kaynak yalnızca karttaki klinik soruyu ele alır. Doz ve ruhsat bilgileri ayrıca değerlendirilmelidir.</p>' +
       yayinlar.map(function (yayin) {
         var hedef = yayin.id === secilen ? ' id="secilen-arastirma" tabindex="-1"' : '';
         return '<article' + hedef + '>' +
-          '<div class="pr-arastirma-tur">' + esc(ilac.ad) + ' · Çocuk ve ergen · ' + esc(yayin.tur) + '</div>' +
+          '<div class="pr-arastirma-tur">' + esc(ilac.ad) + ' · ' + esc(yayin.kitle) + ' · ' + esc(yayin.tur) + '</div>' +
           '<h3>' + esc(yayin.soru) + '</h3>' +
           '<p>' + esc(yayin.bulgu) + '</p>' +
           '<p><strong>Yorum sınırı</strong> · ' + esc(yayin.sinir) + '</p>' +
-          '<div class="pr-arastirma-kunye">' + esc(yayin.kaynak) + '</div>' +
+          '<div class="pr-arastirma-kunye">' + esc(yayin.kaynak) + ' · PMID ' + esc(yayin.pmid) + '</div>' +
           '<div class="pr-arastirma-baglar">' +
             '<a href="https://hypothermia15.github.io/crs-makale-kulubu/#okuma/' + encodeURIComponent(yayin.id) + '" target="_blank" rel="noopener noreferrer">Makale Kulübü’nde oku ↗</a>' +
             '<a href="https://pubmed.ncbi.nlm.nih.gov/' + esc(yayin.pmid) + '/" target="_blank" rel="noopener noreferrer">PubMed ↗</a>' +
             '<a href="https://doi.org/' + esc(yayin.doi) + '" target="_blank" rel="noopener noreferrer">DOI ↗</a>' +
             (yayin.duzeltme ? '<a href="https://doi.org/' + esc(yayin.duzeltme) + '" target="_blank" rel="noopener noreferrer">Yayıncı düzeltmesi ↗</a>' : '') +
+            (yayin.ekDuzeltme ? '<a href="https://doi.org/' + esc(yayin.ekDuzeltme) + '" target="_blank" rel="noopener noreferrer">İkinci düzeltme ↗</a>' : '') +
           '</div>' +
         '</article>';
       }).join('') +

@@ -27,6 +27,7 @@
   window.MAKALE_KULUBU = [
     {
       id: 'dehb-doz-plato',
+      kitle: 'Çocuk ve ergen alt analizi',
       ilaclar: ['metilfenidat', 'amfetamin', 'guanfasin'],
       soru: 'DEHB’de doz arttıkça belirtiler aynı ölçüde azalır mı?',
       tur: 'Doz-etki ağ meta-analizi',
@@ -39,6 +40,7 @@
     },
     {
       id: 'dehb-tedavi-suresi',
+      kitle: 'Başlangıçta 7–12 yaş',
       ilaclar: ['metilfenidat', 'atomoksetin', 'guanfasin', 'amfetamin', 'lisdeksamfetamin'],
       soru: 'DEHB’de ilaç kullanım süresiyle klinik gidiş nasıl ilişkili?',
       tur: 'Doğal izlem · DEHB tedavisi',
@@ -50,17 +52,19 @@
     },
     {
       id: 'cds-farmakoterapi',
-      ilaclar: ['metilfenidat', 'atomoksetin'],
+      kitle: 'Çocuk, ergen ve erişkinler',
+      ilaclar: ['metilfenidat', 'atomoksetin', 'lisdeksamfetamin'],
       soru: 'Dalgınlık ve zihinsel yavaşlama belirtilerinde ne kadar kanıt var?',
       tur: 'Sistematik derleme ve meta-analiz',
       kaynak: 'Kılınçel ve ark. · Frontiers in Psychiatry · 2026',
       pmid: '41908134',
       doi: '10.3389/fpsyt.2026.1787612',
       bulgu: 'Bilişsel kopukluk belirtilerini inceleyen yedi çalışmanın üçü birlikte analiz edilebildi. Ortalama belirti puanlarında iyileşme görüldü.',
-      sinir: 'Çalışmalar farklı grupları ve ilaçları kapsıyordu. Yeni bir çalışmada hiç fark bulunmaması da tahmin aralığıyla uyumlu.'
+      sinir: 'Lisdeksamfetamin verisi 38 erişkinden geldi. Çocuklar için bu ilaçla ilgili çıkarım yapılamaz. Yeni bir çalışmada hiç fark bulunmaması da tahmin aralığıyla uyumlu.'
     },
     {
       id: 'aacap-kaygi-kilavuzu',
+      kitle: 'Çocuk ve ergenler',
       ilaclar: ['sertralin', 'fluoksetin', 'essitalopram', 'fluvoksamin'],
       soru: 'Çocukluk çağı kaygısında SSRI ve psikoterapi için kanıt ne söylüyor?',
       tur: 'AACAP kılavuzu · İlaç sınıfı',
@@ -72,6 +76,7 @@
     },
     {
       id: 'sga-gercek-yasam-isvec',
+      kitle: '7–17 yaş',
       ilaclar: ['risperidon', 'aripiprazol', 'olanzapin', 'ketiapin'],
       soru: 'İkinci kuşak antipsikotik başlanan gençlerde yatış riski nasıl değişti?',
       tur: 'Kayıt kohortu · İlaç sınıfı',
@@ -83,6 +88,7 @@
     },
     {
       id: 'yeme-bozuklugu-naltrekson-fmri-rkc',
+      kitle: '13–20 yaş',
       ilaclar: ['naltrekson'],
       soru: 'Yeme bozukluğunda beyin görüntüleme bulgusu klinik düzelmeyi gösterir mi?',
       tur: 'Randomize çapraz çalışma · Biyobelirteç',
@@ -92,7 +98,7 @@
       bulgu: 'Tıkınırcasına yeme veya çıkarma davranışları olan 52 gençte tek doz naltrekson, plaseboya kıyasla ödül görevi sırasında bazı beyin bölgelerindeki aktiviteyi değiştirdi.',
       sinir: 'Sonuç tek doz sonrası görüntülemeye dayanıyor. Yeme belirtilerinin uzun vadede azalıp azalmadığı bu ölçümden anlaşılamaz.'
     }
-  ];
+  ].concat(window.ILAC_OKUMALARI || []);
 
   window.KOSE_TASI_CALISMALAR = [
     /* ═══════════════════════ 1. DEHB (8 ÇALIŞMA) ═══════════════════════ */

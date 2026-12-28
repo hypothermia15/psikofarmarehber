@@ -31,6 +31,7 @@ const VERI_DOSYALARI = [
   'veri-ek.js',
   'veri-depo.js',
   'veri-turkiye.js',
+  'ilac-okumalari.js',
   'veri-calismalar.js',
   'degisim.js',
 ];
@@ -87,24 +88,45 @@ for (const ilac of ILACLAR) {
 // Bir makale farklı ilaçlarda yer alabilir, okuma adresi tek bir yayını göstermelidir.
 const makaleler = ctx.MAKALE_KULUBU;
 const makaleIds = new Set();
+const kaynakliIlaclar = new Set();
+const pmidler = new Set();
+const kisaOkumalar = new Set(ctx.ILAC_OKUMALARI || []);
+if (!kisaOkumalar.size) errors.push('Kısa ilaç okumaları eksik');
 if (!Array.isArray(makaleler) || !makaleler.length) {
   errors.push('Makale Kulübü kaynakları eksik');
 } else {
   for (const m of makaleler) {
     if (!/^[a-z0-9-]+$/.test(m.id || '') || makaleIds.has(m.id)) errors.push('Geçersiz veya yinelenen makale kimliği: ' + m.id);
     makaleIds.add(m.id);
+    if (pmidler.has(m.pmid)) errors.push('Yinelenen PMID: ' + m.pmid);
+    pmidler.add(m.pmid);
+    for (const doi of [m.duzeltme, m.ekDuzeltme]) {
+      if (doi && !/^10\.\d+\/\S+$/.test(doi)) errors.push(m.id + ': düzeltme DOI geçersiz');
+    }
+    if (kisaOkumalar.has(m)) {
+      if (m.id !== 'ilac-' + m.pmid) errors.push(m.id + ': kalıcı adres PMID ile uyuşmuyor');
+      for (const alan of ['baslik', 'tartisma']) {
+        if (!m[alan]?.trim()) errors.push(m.id + ': eksik ' + alan);
+      }
+    }
     if (!/^10\.\d+\/\S+$/.test(m.doi) || !/^\d+$/.test(m.pmid)) errors.push(m.id + ': DOI veya PMID geçersiz');
-    for (const alan of ['kaynak', 'soru', 'tur', 'bulgu', 'sinir']) {
+    for (const alan of ['kitle', 'kaynak', 'soru', 'tur', 'bulgu', 'sinir']) {
       if (!m[alan]?.trim()) errors.push(m.id + ': eksik ' + alan);
     }
     if (!Array.isArray(m.ilaclar) || !m.ilaclar.length) {
       errors.push(m.id + ': ilaç eşleştirmesi eksik');
       continue;
     }
+    if (new Set(m.ilaclar).size !== m.ilaclar.length) errors.push(m.id + ': yinelenen ilaç');
     for (const id of m.ilaclar) {
       if (!idSet.has(id)) errors.push(m.id + ': bilinmeyen ilaç ' + id);
+      kaynakliIlaclar.add(id);
     }
   }
+}
+for (const ilac of ILACLAR) {
+  if (!kaynakliIlaclar.has(ilac.id)) errors.push(ilac.id + ': araştırma kaynağı eksik');
+  if (ctx.OKUMA_ILAC_ADLARI?.[ilac.id] !== ilac.ad) errors.push(ilac.id + ': okuma dizininde ilaç adı uyuşmuyor');
 }
 
 // METAB enzim doğrulaması
