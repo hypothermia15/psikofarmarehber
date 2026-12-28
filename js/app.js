@@ -597,7 +597,38 @@
     }).join('');
   }
 
-  function sayfaIlac(id) {
+  function arastirmaKaynaklari(ilac, secilen) {
+    var yayinlar = (window.MAKALE_KULUBU || []).filter(function (yayin) {
+      return yayin.ilaclar.includes(ilac.id);
+    });
+    if (!yayinlar.length) return '';
+
+    var acik = yayinlar.some(function (yayin) { return yayin.id === secilen; });
+    return '<details class="pr-arastirma"' + (acik ? ' open' : '') + '>' +
+      '<summary>Bu bilgi hangi araştırmaya dayanıyor?' +
+        '<span>ÇRS Makale Kulübü · ' + yayinlar.length + ' yayın</span></summary>' +
+      '<p class="kucuk">Her kaynak yalnızca karttaki klinik soruyu ele alır. Doz ve ruhsat bilgileri ayrıca değerlendirilmelidir.</p>' +
+      yayinlar.map(function (yayin) {
+        var hedef = yayin.id === secilen ? ' id="secilen-arastirma" tabindex="-1"' : '';
+        return '<article' + hedef + '>' +
+          '<div class="pr-arastirma-tur">' + esc(ilac.ad) + ' · ' + esc(yayin.kitle) + ' · ' + esc(yayin.tur) + '</div>' +
+          '<h3>' + esc(yayin.soru) + '</h3>' +
+          '<p>' + esc(yayin.bulgu) + '</p>' +
+          '<p><strong>Yorum sınırı</strong> · ' + esc(yayin.sinir) + '</p>' +
+          '<div class="pr-arastirma-kunye">' + esc(yayin.kaynak) + ' · PMID ' + esc(yayin.pmid) + '</div>' +
+          '<div class="pr-arastirma-baglar">' +
+            '<a href="https://hypothermia15.github.io/crs-makale-kulubu/#okuma/' + encodeURIComponent(yayin.id) + '" target="_blank" rel="noopener noreferrer">Makale Kulübü’nde oku ↗</a>' +
+            '<a href="https://pubmed.ncbi.nlm.nih.gov/' + esc(yayin.pmid) + '/" target="_blank" rel="noopener noreferrer">PubMed ↗</a>' +
+            '<a href="https://doi.org/' + esc(yayin.doi) + '" target="_blank" rel="noopener noreferrer">DOI ↗</a>' +
+            (yayin.duzeltme ? '<a href="https://doi.org/' + esc(yayin.duzeltme) + '" target="_blank" rel="noopener noreferrer">Yayıncı düzeltmesi ↗</a>' : '') +
+            (yayin.ekDuzeltme ? '<a href="https://doi.org/' + esc(yayin.ekDuzeltme) + '" target="_blank" rel="noopener noreferrer">İkinci düzeltme ↗</a>' : '') +
+          '</div>' +
+        '</article>';
+      }).join('') +
+    '</details>';
+  }
+
+  function sayfaIlac(id, kaynakId) {
     var i = ILAC[id];
     if (!i) { icerik.innerHTML = '<div class="kart bos">İlaç bulunamadı. <a href="#/ilaclar">İlaç kataloguna dön</a></div>'; return; }
     var r = renk(i), S = window.SINIFLAR[i.sinif];
@@ -609,6 +640,7 @@
       (window.PR_FAV ? '<button type="button" class="fav-dugme fav-detay-btn' + (favDetayOn ? ' aktif' : '') + '" id="favDetayDugme" aria-pressed="' + (favDetayOn ? 'true' : 'false') + '">' + (favDetayOn ? '★ Kayıtlı' : '☆ Sık kullanılanlara ekle') + '</button>' : '') +
       '</div>' +
       '<p class="mek">' + esc(kt(i.mek)) + '</p>' +
+      arastirmaKaynaklari(i, kaynakId) +
       (eri() ? '<div class="alt-b" style="margin-top:0">Erişkinde onaylı endikasyonlar (FDA; aksi belirtilmedikçe)</div><div class="onaylar">' + onayRozet(i, false) + '</div>' +
           '<p class="kucuk ped-ozet"><b>Çocuk-ergen:</b> ' + pedOzet(i) + '</p>'
         : '<div class="alt-b" style="margin-top:0">Çocuk ve ergende onay durumu (FDA)</div><div class="onaylar">' + onayRozet(i, false) + '</div>') +
@@ -1155,7 +1187,7 @@
   function yonlendir() {
     var p = location.hash.replace(/^#\/?/, '').split('/');
     var sayfa = 'giris';
-    if (p[0] === 'ilac') { sayfa = 'ilaclar'; sayfaIlac(p[1]); }
+    if (p[0] === 'ilac') { sayfa = 'ilaclar'; sayfaIlac(p[1], p[2] === 'kaynak' ? p[3] : ''); }
     else if (p[0] === 'ilaclar') { sayfa = 'ilaclar'; sayfaIlaclar(p[1]); }
     else if (p[0] === 'secici') { sayfa = 'secici'; if (window.PR_ARACLAR && window.PR_ARACLAR.sayfaSecici) window.PR_ARACLAR.sayfaSecici(p[1]); }
     else if (p[0] === 'degisim') { sayfa = 'degisim'; sayfaDegisim(p[1], p[2]); }
@@ -1175,6 +1207,16 @@
     else if (!(sayfa === 'cyp' && oncekiSayfa === 'cyp')) window.scrollTo(0, 0);
     oncekiSayfa = sayfa;
     try { window.dispatchEvent(new CustomEvent('pr:render', { detail: { sayfa: sayfa, id: p[1] || '' } })); } catch (e) {}
+    var arastirma = document.getElementById('secilen-arastirma');
+    if (arastirma) {
+      var kaynagaGit = function () {
+        if (!arastirma.isConnected) return;
+        arastirma.focus({ preventScroll: true });
+        arastirma.scrollIntoView({ behavior: 'instant', block: 'start' });
+      };
+      if (document.readyState === 'complete') kaynagaGit();
+      else window.addEventListener('pageshow', kaynagaGit, { once: true });
+    }
   }
   var oncekiSayfa = null;
   window.addEventListener('hashchange', yonlendir);

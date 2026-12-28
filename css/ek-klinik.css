@@ -769,6 +769,54 @@ button, a, select, input { touch-action: manipulation; }
 .pr-zaman-yil b { font-size: 17px; color: var(--murekkep); }
 .pr-zaman-yil span { font-size: 11px; color: var(--soluk); font-weight: 600; }
 
+/* İlaç sayfasında klinik sorudan özgün yayına geçiş */
+.pr-arastirma {
+  margin: 0 0 16px;
+  border: 1px solid var(--kenar);
+  border-inline-start: 4px solid var(--sinif);
+  border-radius: 10px;
+  background: var(--yuzey-2);
+  overflow-wrap: anywhere;
+}
+.pr-arastirma summary {
+  cursor: pointer;
+  padding: 12px 16px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.pr-arastirma summary span { display: inline-block; margin-inline-start: 12px; }
+.pr-arastirma summary span, .pr-arastirma-kunye, .pr-arastirma-tur {
+  color: var(--soluk);
+  font-size: 13px;
+  font-weight: 600;
+}
+.pr-arastirma article {
+  scroll-margin-top: calc(var(--ust-h, 64px) + 14px);
+  border-top: 1px solid var(--kenar);
+  background: var(--yuzey);
+  padding: 16px 20px;
+}
+.pr-arastirma #secilen-arastirma { box-shadow: inset 4px 0 var(--sinif); }
+.pr-arastirma h3 { margin: 5px 0 8px; font-size: 17px; line-height: 1.4; }
+.pr-arastirma p { margin: 6px 0; max-width: 76ch; font-size: 15px; line-height: 1.55; }
+.pr-arastirma > p.kucuk { margin: 0; padding: 0 16px 12px; font-size: 13px; color: var(--soluk); }
+.pr-arastirma-kunye { margin-top: 12px; }
+.pr-arastirma-baglar { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 5px; }
+.pr-arastirma-baglar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 14px;
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  .pr-arastirma summary span { display: block; margin: 4px 0 0; }
+  .pr-arastirma summary, .pr-arastirma article { padding: 12px; }
+}
+
 /* İlaç Sayfası Kanıt Kartları (#kanit) */
 .pr-kanit-ust-rozet { background: var(--vurgu-zemin) !important; color: var(--vurgu) !important; font-weight: 700 !important; }
 .pr-ilac-kanit-izgara { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }

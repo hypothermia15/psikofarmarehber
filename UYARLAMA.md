@@ -272,6 +272,16 @@ Köşe taşı çalışma kartları (`js/veri-calismalar.js`):
 | ADAPT (Goodyer 2007) | SSRI + BDT %57 | %53 (52/98); %57 bütün örneklemin oranıdır | PMC1925185 |
 | Viloksazin (Nasser 2020) | 200 mg −17,6; plasebo −11,7 (başka çalışmanın değerleri) | −17,7; plasebo −10,9 | Qelbree etiketi 1/2025, Bölüm 14, Tablo 4 |
 
+**28 Aralık 2026 (`v58`) · ÇRS Makale Kulübü bağlantıları**
+
+İlgili ilaç sayfalarında klinik sorudan araştırma bulgusuna, yorum sınırına, PubMed kaydına ve Makale Kulübü okumasına geçiş eklendi. Her okumanın ilaç sayfasında doğrudan açılabilen bir adresi var. Önbellek temizliği rehberin kendi sürümleriyle sınırlandı.
+
+**28 Aralık 2026 (`v59`) · Tüm ilaçlarda araştırma kartları**
+
+71 ilacın tamamı için araştırma sorusu, çalışma grubu, bulgu, yorum sınırı ve kaynak bağlantıları eklendi. ÇRS Makale Kulübü’ndeki 6 puanlı dosyaya ek olarak 63 kısa okuma hazırlandı. Her kart yalnızca üzerinde yazan soruyu kapsar. Kaynakların PubMed kayıtları ve özetleri esas alındı. Kartlar klinik editör incelemesine açıktır.
+
+Ortak dosya `js/ilac-okumalari.js` güncellendiğinde aynı dosyayı Makale Kulübü deposunun köküne kopyalayın. İki uygulamada da önbellek sürümlerini güncelleyin. `node tools/dogrula.mjs` kaynak kapsamını ve ilaç adlarını denetler.
+
 ## Özgün depodan güncelleme alma
 
 Özgün depo düzenli olarak güncellenmektedir (doz ve KÜB düzeltmeleri dahil). Güncellemeler GitHub'da bu deponun sayfasındaki **Sync fork** düğmesiyle alınabilir. Komut satırından:
