@@ -282,6 +282,32 @@ Köşe taşı çalışma kartları (`js/veri-calismalar.js`):
 
 Ortak dosya `js/ilac-okumalari.js` güncellendiğinde aynı dosyayı Makale Kulübü deposunun köküne kopyalayın. İki uygulamada da önbellek sürümlerini güncelleyin. `node tools/dogrula.mjs` kaynak kapsamını ve ilaç adlarını denetler.
 
+**28 Aralık 2026 (`v60`): Tüm köşe taşı çalışmaların PubMed/ClinicalTrials.gov denetimi, 7 yeni pediatrik RKÇ (35 → 42) ve otomatik doğrulayıcı genişletmesi**
+
+Mevcut 35 köşe taşı çalışmanın tamamı birincil PubMed özetleri, PMC açık erişim tabloları ve resmi ClinicalTrials.gov sonuç kayıtlarıyla yeniden denetlendi; özgün ilaç doz/KÜB kayıtlarına dokunulmadan çalışma kartlarındaki yedi sayısal/atıf sapması düzeltildi:
+
+| Kart | Önce | Sonra | Dayanak |
+|---|---|---|---|
+| Essitalopram, pediatrik YAB (Strawn 2023) | PARS-YAB düşüşü 7,0 vs 5,1 (fark −1,9); "anlamlı işlevsel iyileşme" | LS ortalama düşüş −7,81 vs −6,38 (fark −1,42; *p* = 0,028); CGAS farkı sayısal (*p* = 0,286) | PMID 37074330; ClinicalTrials.gov NCT03924323 |
+| Guanfasin XR Faz III (Biederman 2008) | 4 / 3 / 2 mg ve plasebo: 19 / 16 / 15 / 9 puan (2 mg kolu hatalı) | LS ortalama düşüş: −18,87 (18,9), −16,43 (16,4), −16,18 (16,2), plasebo −8,48 (8,5) | PMID 18166547 |
+| STAART sitalopram, OSB (King 2009) | *p* = 0,94 (`s2` sınav açıklaması dahil); plasebo aktivasyon %19 | CGI-I %32,9 vs %34,2 (RR = 0,96, *p* > 0,99); Tablo 3 enerji artışı %38,4 vs %19,7 (*p* = 0,02) | PMID 19487623; PMC Tablo 3 |
+| Study 329 RIAT (Le Noury 2015) | Paroksetin suisidal/kendine zarar verme olgusu 11 "vs Plasebo: 1" | RIAT akut + azaltma dönemi CSR yeniden kodlaması: Paroksetin 11 vs Plasebo 2 (1 kesin, 1 olası); 1 sayısı Keller 2001 satırına (5 vs 3 vs 1) aittir | PMID 26376805; BMJ 2015 Tablo 6 |
+| TEAM akut mani (Geller 2012) | Çubuk başlığı "KMRS akut antimanik yanıt oranı"; yalnız tavan düzeyler | Birincil ölçek `CGI-BP-İyileşme (Mani)` (%68,5 vs %35,6 vs %24,0); ulaşılan ortalama doz/düzeyler (risperidon 2,57 mg, lityum 1,09 mEq/L, VPA 113,6 µg/mL) eklendi | PMID 22213771 |
+| RUPP ilaç + RUBI ebeveyn eğitimi (Aman 2009) | Etki büyüklüğü aralığı `d = 0,34–0,50` | Birincil HSQ `d = 0,34` (*p* = 0,006); ABC-İrritabilite `d = 0,48`; ABC-Hiperaktivite/Uyumsuzluk `d = 0,55` | PMID 19858761 |
+| Guanfasin Tik+DEHB (Scahill 2001) & PATS (Greenhill/Wigal 2006) | Scahill `PubMed ↗` bağlantısında `doi.org` URL'si; PATS `%11` bırakma birincil kaynağı eksik | Scahill URL'si `https://pubmed.ncbi.nlm.nih.gov/11431228/` yapıldı; PATS kartına Wigal 2006 (PMID 17028508) ve paralel faz MTA remisyon oranları (%21 vs %13) eklendi | PMID 11431228, 17023867, 17028508 |
+
+Yeni eklenen 7 doğrulanmış pediatrik köşe taşı çalışma (toplam **35 → 42 çalışma**, **12 → 16 poliklinik sorusu**, **15 → 20 vaka sınavı**, **6 → 7 karıştırılan kısaltma üçlüsü**):
+
+1. **TACT — Tik Eşlikli DEHB'de Klonidin ve Metilfenidat 2×2 Faktöriyel RKÇ'si** (*Tourette's Syndrome Study Group, Neurology* 2002; PMID 11865128, DOI `10.1212/wnl.58.4.527`).
+2. **CBIT — Pediatrik Tourette Bozukluğunda Kapsamlı Davranışsal Tik Müdahalesi RKÇ'si** (Piacentini ve ark., *JAMA* 2010; PMID 20483969, DOI `10.1001/jama.2010.607`).
+3. **Pediatrik MDB'de Fluoksetin Sürdürüm ve Nüks Önleme RKÇ'leri** (Emslie ve ark., *Am J Psychiatry* 2008; PMID 18281410, DOI `10.1176/appi.ajp.2007.07091453` ve öncül *JAACAP* 2004; PMID 15502599).
+4. **Pediatrik Yaygın Anksiyete Bozukluğunda Duloksetin RKÇ'si** (Strawn ve ark., *JAACAP* 2015; PMID 25791145, DOI `10.1016/j.jaac.2015.01.008`).
+5. **RUPP Otizm Ağı — OSB Hiperaktivitesinde Uzatılmış Salımlı Guanfasin RKÇ'si** (Scahill ve ark., *Am J Psychiatry* 2015; PMID 26315981, DOI `10.1176/appi.ajp.2015.15010055`).
+6. **Pediatrik İKA Kaynaklı Kilo Artışında Metformin Çift Kör RKÇ'leri** (Anagnostou ve ark., *JAMA Psychiatry* 2016; PMID 27556593, DOI `10.1001/jamapsychiatry.2016.1232` ve Klein ve ark., *Am J Psychiatry* 2006; PMID 17151157).
+7. **Ergen Şizofrenisinde Lurasidon Sabit Doz (40 vs 80 mg) Faz III RKÇ'si** (Goldman ve ark., *J Child Adolesc Psychopharmacol* 2017; PMID 28475373, DOI `10.1089/cap.2016.0189`).
+
+Teknik ve erişilebilirlik iyileştirmeleri: `js/app.js` ve `js/ek-klinik-araclar.js` içindeki sabit çalışma/soru sayaçları dinamikleştirildi; sekme düğmelerine `role="tab"` ve eşzamanlı `aria-selected` öznitelikleri ile 2 ondalıklı kol biçimlendirmesi eklendi; `#/calismalar` üst başlığına *ÇRS Makale Kulübü* eleştirel okuma köprüsü bağlandı; `tools/dogrula.mjs` doğrulayıcısına `veri-calismalar.js` şema, PMID/URL/DOI ve çapraz ilaç/çalışma referans kontrolü eklendi (`psikofarmarehber-v60`).
+
 ## Özgün depodan güncelleme alma
 
 Özgün depo düzenli olarak güncellenmektedir (doz ve KÜB düzeltmeleri dahil). Güncellemeler GitHub'da bu deponun sayfasındaki **Sync fork** düğmesiyle alınabilir. Komut satırından:

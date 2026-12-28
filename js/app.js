@@ -386,7 +386,7 @@
       ['#/secici', 'secici', 'Klinik Seçici', 'Yan etki süzgeci'],
       ['#/degisim', 'degisim', 'İlaç Değişimi', 'Geçiş takvimi'],
       ['#/cyp', 'cyp', 'CYP450 & İzlem', 'Etkileşim ağı'],
-      ['#/calismalar', 'calismalar', 'Köşe Taşı Çalışmalar', '35 çalışma']
+      ['#/calismalar', 'calismalar', 'Köşe Taşı Çalışmalar', ((window.KOSE_TASI_CALISMALAR && window.KOSE_TASI_CALISMALAR.length) || 42) + ' çalışma']
     ];
 
     var h = '<div class="pr-giris-sar">' +
