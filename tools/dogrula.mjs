@@ -31,6 +31,7 @@ const VERI_DOSYALARI = [
   'veri-ek.js',
   'veri-depo.js',
   'veri-turkiye.js',
+  'veri-calismalar.js',
   'degisim.js',
 ];
 
@@ -81,6 +82,29 @@ for (const ilac of ILACLAR) {
     }
   }
   if (!(ilac.id in METAB)) errors.push(`${ilac.id}: METAB kaydı eksik`);
+}
+
+// Bir makale farklı ilaçlarda yer alabilir, okuma adresi tek bir yayını göstermelidir.
+const makaleler = ctx.MAKALE_KULUBU;
+const makaleIds = new Set();
+if (!Array.isArray(makaleler) || !makaleler.length) {
+  errors.push('Makale Kulübü kaynakları eksik');
+} else {
+  for (const m of makaleler) {
+    if (!/^[a-z0-9-]+$/.test(m.id || '') || makaleIds.has(m.id)) errors.push('Geçersiz veya yinelenen makale kimliği: ' + m.id);
+    makaleIds.add(m.id);
+    if (!/^10\.\d+\/\S+$/.test(m.doi) || !/^\d+$/.test(m.pmid)) errors.push(m.id + ': DOI veya PMID geçersiz');
+    for (const alan of ['kaynak', 'soru', 'tur', 'bulgu', 'sinir']) {
+      if (!m[alan]?.trim()) errors.push(m.id + ': eksik ' + alan);
+    }
+    if (!Array.isArray(m.ilaclar) || !m.ilaclar.length) {
+      errors.push(m.id + ': ilaç eşleştirmesi eksik');
+      continue;
+    }
+    for (const id of m.ilaclar) {
+      if (!idSet.has(id)) errors.push(m.id + ': bilinmeyen ilaç ' + id);
+    }
+  }
 }
 
 // METAB enzim doğrulaması

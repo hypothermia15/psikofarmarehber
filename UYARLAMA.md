@@ -272,6 +272,10 @@ Köşe taşı çalışma kartları (`js/veri-calismalar.js`):
 | ADAPT (Goodyer 2007) | SSRI + BDT %57 | %53 (52/98); %57 bütün örneklemin oranıdır | PMC1925185 |
 | Viloksazin (Nasser 2020) | 200 mg −17,6; plasebo −11,7 (başka çalışmanın değerleri) | −17,7; plasebo −10,9 | Qelbree etiketi 1/2025, Bölüm 14, Tablo 4 |
 
+**28 Aralık 2026 (`v58`) · ÇRS Makale Kulübü bağlantıları**
+
+İlgili ilaç sayfalarında klinik sorudan araştırma bulgusuna, yorum sınırına, PubMed kaydına ve Makale Kulübü okumasına geçiş eklendi. Her okumanın ilaç sayfasında doğrudan açılabilen bir adresi var. Önbellek temizliği rehberin kendi sürümleriyle sınırlandı.
+
 ## Özgün depodan güncelleme alma
 
 Özgün depo düzenli olarak güncellenmektedir (doz ve KÜB düzeltmeleri dahil). Güncellemeler GitHub'da bu deponun sayfasındaki **Sync fork** düğmesiyle alınabilir. Komut satırından:
