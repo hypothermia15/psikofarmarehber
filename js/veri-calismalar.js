@@ -1,8 +1,8 @@
 /* Psikofarmakoloji Rehberi — Çocuk ve Ergen Psikofarmakolojisi Köşe Taşı (Cornerstone) Çalışmalar Atlası
    Uyarlama eki (Doç. Dr. Miraç Barış Usta · CC BY-NC-SA 4.0):
    Bu modül özgün ilaç doz kayıtlarını değiştirmez; çocuk ve ergen psikiyatrisi pratiğini, kılavuzlarını ve uzmanlık
-   eğitimini şekillendiren 35 doğrulanmış RKÇ, prospektif kohort, RIAT yeniden analizi ve ağ meta-analizini;
-   uzun dönem izlem dersleri, metodolojik kritik, 12 klinik karar sorusu ve 15 vaka sorusuyla birlikte sunar. */
+   eğitimini şekillendiren 42 doğrulanmış RKÇ, prospektif kohort, RIAT yeniden analizi ve ağ meta-analizini;
+   uzun dönem izlem dersleri, metodolojik kritik, 16 klinik karar sorusu ve 20 vaka sorusuyla birlikte sunar. */
 (function () {
   'use strict';
 
@@ -129,7 +129,7 @@
       etkiOzeti: 'd ≈ 0,4–0,8 · Bırakma %11',
       tamAd: 'Preschool ADHD Treatment Study',
       altBaslik: 'Okul öncesi (3–5,5 yaş) ağır DEHB\'de kısa etkili metilfenidatın etkinlik ve güvenlilik sınırları',
-      kaynak: 'Greenhill LL et al. · J Am Acad Child Adolesc Psychiatry 2006; 45(11):1284–1293',
+      kaynak: 'Greenhill LL et al. · J Am Acad Child Adolesc Psychiatry 2006; 45(11):1284–1293 (güvenlilik: Wigal T et al. 2006; PMID 17028508)',
       pmid: '17023867',
       doi: '10.1097/01.chi.0000235077.32661.61',
       url: 'https://pubmed.ncbi.nlm.nih.gov/17023867/',
@@ -140,11 +140,12 @@
       barMaks: 100,
       barBirim: '%',
       kollar: [
-        ['Ebeveyn eğitimi sonrası ilaç gerektirmeyen/ayrılanlar', 45, false],
-        ['Optimum metilfenidat dozunda (ort. 14 mg/gün) anlamlı düzelme', 62, true],
-        ['Yan etki nedeniyle ilacı bırakan okul öncesi çocuklar', 11, false]
+        ['Ebeveyn eğitimi / tarama sonrası ilaç fazına geçmeyenler', 45.5, false],
+        ['Titrasyon fazında aktif optimum metilfenidat dozu tanımlananlar', 62, true],
+        ['Paralel fazda okul çağı MTA katı remisyon ölçütüne ulaşanlar (plasebo %13)', 21, false],
+        ['İlaçla ilişkili yan etki nedeniyle tedaviyi bırakanlar (Wigal 2006)', 11, false]
       ],
-      bulgu: '10 haftalık ebeveyn eğitiminden yeterince yarar görmeyen ağır DEHB\'li okul öncesi çocuklarda metilfenidat (2,5–7,5 mg ×3; ort. optimum 14,2 mg/gün ≈ 0,7 mg/kg/gün) plaseboya üstün bulundu; ancak etki büyüklüğü okul çağından daha küçük çıktı.',
+      bulgu: '10 haftalık ebeveyn eğitiminden yeterince yarar görmeyen ağır DEHB\'li okul öncesi çocuklarda metilfenidat (2,5–7,5 mg ×3; ort. optimum 14,2 ± 8,1 mg/gün ≈ 0,7 mg/kg/gün) plaseboya üstün bulundu; ancak etki büyüklüğü (d = 0,4–0,8) ve MTA katı remisyon oranı (%21 vs plasebo %13) okul çağından daha düşük çıktı.',
       klinikIlke: 'Okul öncesi (4–5 yaş) DEHB\'de **birinci basamak her zaman yapılandırılmış ebeveyn eğitimidir**; ilaç yalnızca orta-ağır işlev kaybı sürüyorsa kısa etkili düşük dozla eklenir.',
       guvenlikNotu: 'Okul öncesinde emosyonel labilite/huzursuzluk, iştah kaybı, uykusuzluk (%11 bırakma) ve yıllık boy (~%20 yavaşlama) / kilo artış hızında düşüş daha belirgindir; 3 eşlik eden tanı varsa yanıt düşer.',
       uzunDonem: '6 yıllık PATS izleminde (Riddle 2013, JAACP) okul öncesi ağır DEHB tanısının %89 oranında okul çağında da sürdüğü, erken tanının geçici bir gelişimsel varyant olmadığı gösterildi.',
@@ -199,16 +200,16 @@
       orneklem: 'N = 345 · 6–17 yaş · 8 hafta sabit doz RKÇ',
       tasarim: 'Çok merkezli çift kör plasebo kontrollü RKÇ',
       ilaclar: ['guanfasin'],
-      barBaslik: 'ADHD-RS-IV toplam puan düşüşü (puan; başlangıç ~40)',
+      barBaslik: 'ADHD-RS-IV toplam puanında en küçük kareler (LS) ortalama düşüşü (puan; başlangıç ~40)',
       barMaks: 25,
       barBirim: ' p',
       kollar: [
-        ['Guanfasin XR 4 mg/gün', 19, true],
-        ['Guanfasin XR 3 mg/gün', 16, true],
-        ['Guanfasin XR 2 mg/gün', 15, true],
-        ['Plasebo', 9, false]
+        ['Guanfasin XR 4 mg/gün', 18.9, true],
+        ['Guanfasin XR 3 mg/gün', 16.4, true],
+        ['Guanfasin XR 2 mg/gün', 16.2, true],
+        ['Plasebo', 8.5, false]
       ],
-      bulgu: 'Günde tek doz guanfasin XR (2, 3 ve 4 mg/gün) tüm aktif kollarda plaseboya anlamlı üstünlük gösterdi; ağırlığa göre düzeltilmiş analizde en güçlü yanıt 0,05–0,12 mg/kg/gün bandında elde edildi.',
+      bulgu: 'Günde tek doz guanfasin XR tüm aktif kollarda ADHD-RS-IV toplam puanında plaseboya (-8,48) kıyasla anlamlı düşüş sağladı (2 mg: -16,18; 3 mg: -16,43; 4 mg: -18,87); ağırlığa göre düzeltilmiş analizde en güçlü yanıt 0,05–0,12 mg/kg/gün bandında elde edildi.',
       klinikIlke: 'Guanfasin XR dozlaması vücut ağırlığına (mg/kg) duyarlıdır; stimülana kısmi yanıtta onaylı ek tedavi olarak veya tik/uyku/emosyonel düzensizlik eş tanısında değerli bir seçenektir.',
       guvenlikNotu: 'İlk 2–3 haftada somnolans, yorgunluk ve KB/nabızda ılımlı düşüş sıktır; **ani kesmede rebound hipertansiyon** riski nedeniyle 3–7 günde en fazla 1 mg azaltılarak kesilir.',
       uzunDonem: 'Wilens 2012 çalışmasında stimülana yetersiz yanıtlı DEHB\'de sabah veya akşam guanfasin XR eklenmesinin plaseboya üstün ek düzelme sağladığı gösterildi.',
@@ -278,7 +279,7 @@
       metodoloji: 'Kısa (6 haftalık) çalışma süresinde 1. haftada istatistiksel ayrışma göstermesi non-stimülan sınıfı içinde dikkat çekicidir; ancak doğrudan atomoksetin veya metilfenidatla baş başa RKÇ karşılaştırması henüz sınırlıdır.'
     },
 
-    /* ═══════════════════════ 2. DEPRESYON & SUİSİDALİTE (8 ÇALIŞMA) ═══════════════════════ */
+    /* ═══════════════════════ 2. DEPRESYON & SUİSİDALİTE (9 ÇALIŞMA) ═══════════════════════ */
     {
       id: 'emslie-1997',
       kisaAd: 'Emslie Fluoksetin',
@@ -489,7 +490,7 @@
         ['Paroksetin HAM-D düşüşü (plasebodan farksız)', 10.7, false],
         ['İmipramin HAM-D düşüşü (plasebodan farksız)', 9.0, false],
         ['Plasebo HAM-D düşüşü', 9.1, false],
-        ['Paroksetin suisidal/kendine zarar verme olgusu (vs Plasebo: 1)', 11, false]
+        ['Paroksetin suisidal/kendine zarar verme olgusu (RIAT akut+azaltma; Plasebo: 2 [1 kesin])', 11, false]
       ],
       bulgu: '2001\'de paroksetinin ergen depresyonunda "etkili ve iyi tolere edilir" biçiminde yayımlanan çalışmanın 77.000 sayfalık ham bireysel hasta verileri incelendiğinde, önceden belirlenmiş **hiçbir birincil veya ikincil etkinlik ölçütünde** ne paroksetinin ne imipraminin plasebodan üstün olmadığı; buna karşın paroksetinde suisidal davranışların ("emosyonel labilite" altında gizlenerek) ve imipraminde kardiyovasküler yan etkilerin belirgin arttığı saptandı.',
       klinikIlke: 'Çocuk ve ergen depresyonunda **paroksetin ve trisiklik antidepresanlar (imipramin) kullanılmamalıdır**; bilimsel makalelerde özet/sonuç paragrafıyla yetinmeyip önceden kayıtlı birincil sonlanım ve ham yan etki tablolarını okumak hayati önemdedir.',
@@ -529,8 +530,40 @@
       uzunDonem: '2020\'deki bireysel/ağ meta-analiz güncellemesinde (Zhou et al., Lancet Psychiatry 2020) **Fluoksetin + BDT** kombinasyonunun yalnız ilaç ve yalnız psikoterapiden üstün olduğu yeniden teyit edildi.',
       metodoloji: 'GRADE kanıt kalitesi çoğu ilaç için küçük örneklem, yüksek plasebo yanıtı ve endüstri yanlılığı riski nedeniyle "düşük–çok düşük" olarak derecelendirilmiştir.'
     },
+    {
+      id: 'emslie-fluoksetin-surdurum',
+      kisaAd: 'Fluoksetin Nüks Önleme',
+      yil: 2008,
+      alan: 'depresyon',
+      tur: 'rkc',
+      turEtiket: 'Çift Kör Sürdürüm RKÇ (NIMH)',
+      etkiOzeti: '6 ayda nüks %42 vs %69 (NNT ≈ 3,7)',
+      tamAd: 'Fluoxetine Continuation Treatment for Relapse Prevention in Pediatric MDD',
+      altBaslik: 'Pediatrik majör depresyonda akut düzelme sonrası en az 6–12 ay ilaç sürdürümü kuralının doğrudan RKÇ kanıtı',
+      kaynak: 'Emslie GJ et al. · Am J Psychiatry 2008; 165(4):459–467 (öncül 32 hf RKÇ: Emslie GJ et al., JAACAP 2004; 43(11):1397–1405, PMID 15502599)',
+      pmid: '18281410',
+      doi: '10.1176/appi.ajp.2007.07091453',
+      url: 'https://pubmed.ncbi.nlm.nih.gov/18281410/',
+      orneklem: 'N = 168 akut açık fluoksetin → N = 102 yanıtlı randomize (50 fluoksetin, 52 plasebo) · 7–18 yaş (MDB) · 12 hf akut + 24 hf çift kör sürdürüm',
+      tasarim: 'Tek merkezli çift kör plasebo kontrollü randomize kesme / sürdürüm RKÇ (NIMH)',
+      ilaclar: ['fluoksetin'],
+      barBaslik: '24 haftalık sürdürüm fazında depresif nüks oranları (düşük = daha iyi koruma, %)',
+      barMaks: 100,
+      barBirim: '%',
+      kollar: [
+        ['Fluoksetine devam — Birincil klinik nüks oranı', 42.0, true],
+        ['Plaseboya geçiş — Birincil klinik nüks oranı', 69.2, false],
+        ['Fluoksetine devam — Katı CDRS-R ≥ 40 nüks ölçütü', 22.0, true],
+        ['Plaseboya geçiş — Katı CDRS-R ≥ 40 nüks ölçütü', 48.1, false]
+      ],
+      bulgu: '12 haftalık açık fluoksetin tedavisinde yanıt veren 102 çocuk ve ergende fluoksetine 6 ay devam edilmesi nüksü %69,2\'den %42,0\'a (katı CDRS-R ≥ 40 ölçütünde %48,1\'den %22,0\'a) düşürdü ve nükse kadar geçen süreyi anlamlı uzattı. Öncül 32 haftalık çok merkezli çalışmada da (Emslie 2004, N = 40) nüks fluoksetinde %34 iken plaseboda %60 (p = 0,046) bulunmuştu.',
+      klinikIlke: 'Çocuk ve ergen depresyonunda "belirtiler düzeldi" diye 2.–3. ayda antidepresan kesmek olguların üçte ikisinde erken nükse yol açar; tam remisyon sağlandıktan sonra **en az 6–12 ay aynı etkin dozda sürdürüm** ve okul/sınav stresi düşük bir dönemde yavaş azaltma esastır.',
+      guvenlikNotu: 'Uzun yarı ömürlü fluoksetin/norfluoksetin sayesinde plaseboya çift kör geçişte akut kesilme sendromu görülmedi; bu durum gözlenen farkın ilaç çekilme artefaktı değil gerçek depresif nüks olduğunu doğrulamıştır.',
+      uzunDonem: 'Kennard ve ark. (JAACAP 2014/2015; PMID 26598474) akut fluoksetin yanıtı sonrası nüks önleme odaklı BDT eklenmesinin sürdürüm koruyuculuğunu daha da güçlendirdiğini göstermiştir.',
+      metodoloji: 'Fluoksetine devam kolunda dahi kalıntı belirtisi (residual symptoms) bulunan gençlerde nüks riskinin daha yüksek çıkması, hedefin yalnızca "%50 yanıt" değil **tam semptomatik remisyon (CDRS-R ≤ 28)** olması gerektiğini kanıtlamıştır.'
+    },
 
-    /* ═══════════════════════ 3. ANKSİYETE & OKB (5 ÇALIŞMA) ═══════════════════════ */
+    /* ═══════════════════════ 3. ANKSİYETE & OKB (6 ÇALIŞMA) ═══════════════════════ */
     {
       id: 'deveaugh-klomipramin',
       kisaAd: 'Klomipramin OKB',
@@ -656,37 +689,69 @@
       metodoloji: 'Sosyal anksiyete bozukluğu alt grubunda ilaç içeren kollar yalnız BDT\'ye göre biraz daha güçlü akut etki eğilimi göstermiştir.'
     },
     {
+      id: 'strawn-duloksetin-yab',
+      kisaAd: 'Duloksetin Pediatrik YAB',
+      yil: 2015,
+      alan: 'anksiyete',
+      tur: 'rkc',
+      turEtiket: 'Faz III RKÇ (FDA ≥7y)',
+      etkiOzeti: 'd = 0,50 · Yanıt %59 vs %42',
+      tamAd: 'Duloxetine in Children and Adolescents with Generalized Anxiety Disorder',
+      altBaslik: '7–17 yaş yaygın anksiyete bozukluğunda ilk FDA onayını alan SNRI çalışması ve SSRI sonrası ikinci basamak konumlandırması',
+      kaynak: 'Strawn JR et al. · J Am Acad Child Adolesc Psychiatry 2015; 54(4):283–293',
+      pmid: '25791145',
+      doi: '10.1016/j.jaac.2015.01.008',
+      url: 'https://pubmed.ncbi.nlm.nih.gov/25791145/',
+      orneklem: 'N = 272 (135 duloksetin, 137 plasebo) · 7–17 yaş (Yaygın Anksiyete Bozukluğu) · 10 hafta çift kör RKÇ + 18 hf açık uzatma',
+      tasarim: 'Çok merkezli çift kör plasebo kontrollü esnek doz RKÇ',
+      ilaclar: ['duloksetin'],
+      barBaslik: '10. hafta PARS-YAB yanıt, semptomatik remisyon ve CGAS işlevsel remisyon oranları (%)',
+      barMaks: 100,
+      barBirim: '%',
+      kollar: [
+        ['Duloksetin (30–120 mg/gün) — PARS ≥%50 yanıt', 59, true],
+        ['Plasebo — PARS ≥%50 yanıt', 42, false],
+        ['Duloksetin — Semptomatik remisyon (PARS-YAB ≤ 8; plasebo %34)', 50, true],
+        ['Duloksetin — İşlevsel remisyon (CGAS > 70; plasebo %24)', 37, false]
+      ],
+      bulgu: 'Duloksetin (30–120 mg/gün) 10. haftada PARS-YAB şiddet puanında plaseboya kıyasla anlamlı düşüş (-9,7 vs -7,1; p ≤ 0,001; Cohen d = 0,50) sağladı ve yanıt (%59 vs %42), remisyon (%50 vs %34) ile CGAS > 70 işlevsel remisyonda (%37 vs %24; tümü p ≤ 0,05) üstün bulundu.',
+      klinikIlke: 'Duloksetin 7–17 yaş YAB\'da FDA onayı alan ilk ilaçtır; ancak AACAP kılavuzlarında daha geniş etkinlik kanıtı (CAMS, RUPP) ve daha elverişli otonom/tolerabilite profili nedeniyle **birinci basamakta SSRI\'lar (sertralin, essitalopram, fluoksetin)** tercih edilir, duloksetin **SSRI\'lara yetersiz yanıt veya eşlik eden kronik ağrı** varlığında ikinci basamak seçenektir.',
+      guvenlikNotu: 'Nabız artışı (+6,5 vs plasebo +2,0 atım/dk), hafif ağırlık farkı (-0,1 kg vs +1,1 kg; p ≤ 0,01), bulantı, karın ağrısı, baş dönmesi ve çarpıntı daha sık izlendi; KB/nabız takibi ve kademeli kesme gereklidir.',
+      uzunDonem: '18 haftalık açık etiketli uzatma fazında anksiyete ve işlevsellik kazanımı korundu.',
+      metodoloji: 'Çalışmada tavan doz 120 mg/gün\'e çıkabilse de klinik pratikte ve alt analizlerde pediatrik hastaların çoğunda **30–60 mg/gün** bandının yeterli olduğu, yüksek dozların noradrenerjik yan etkileri artırdığı vurgulanmıştır.'
+    },
+    {
       id: 'strawn-essitalopram-yab',
       kisaAd: 'Essitalopram Pediatrik YAB',
       yil: 2023,
       alan: 'anksiyete',
       tur: 'rkc',
       turEtiket: 'Modern Faz III RKÇ (FDA Onayı)',
-      etkiOzeti: '7–17 yaş YAB FDA onayı',
+      etkiOzeti: '7–17 yaş YAB FDA onayı (LS fark -1,42)',
       tamAd: 'Escitalopram in Children and Adolescents with Generalized Anxiety Disorder',
       altBaslik: '7–17 yaş yaygın anksiyete bozukluğunda modern FDA onayını sağlayan çok merkezli plasebo kontrollü çalışma',
       kaynak: 'Strawn JR et al. · J Child Adolesc Psychopharmacol 2023; 33(3):91–100',
       pmid: '37074330',
       doi: '10.1089/cap.2023.0004',
       url: 'https://pubmed.ncbi.nlm.nih.gov/37074330/',
-      orneklem: 'N = 275 · 7–17 yaş (Yaygın Anksiyete Bozukluğu) · 8 hafta çift kör RKÇ',
+      orneklem: 'N = 275 (138 essitalopram, 137 plasebo) · 7–17 yaş (Yaygın Anksiyete Bozukluğu) · 8 hafta çift kör RKÇ',
       tasarim: 'Çok merkezli çift kör plasebo kontrollü RKÇ',
       ilaclar: ['essitalopram'],
-      barBaslik: '8. hafta PARS-YAB şiddet puanında azalma (mutlak puan ve yanıt üstünlüğü)',
+      barBaslik: '8. hafta PARS-YAB şiddet puanında en küçük kareler (LS) ortalama düşüşü (puan; NCT03924323)',
       barMaks: 10,
       barBirim: ' p',
       kollar: [
-        ['Essitalopram 10–20 mg/gün PARS düşüşü', 7.0, true],
-        ['Plasebo PARS düşüşü', 5.1, false]
+        ['Essitalopram 10–20 mg/gün PARS-YAB LS düşüşü', 7.81, true],
+        ['Plasebo PARS-YAB LS düşüşü', 6.38, false]
       ],
-      bulgu: 'Essitalopram (10–20 mg/gün) 7–17 yaş yaygın anksiyete bozukluğunda ilk haftalardan başlayan anlamlı belirti azalması ve işlevsel iyileşme sağlayarak duloksetinden sonra pediatrik YAB\'da FDA onayı alan ilk SSRI oldu.',
+      bulgu: 'Essitalopram (10–20 mg/gün) 8. haftada birincil sonlanım olan PARS-YAB şiddet puanında plaseboya anlamlı üstünlük sağladı (-7,81 vs -6,38; LS ortalama farkı -1,42; p = 0,028) ve duloksetinden sonra 7–17 yaş YAB\'da FDA onayı alan ilk SSRI oldu; CGAS işlevsellik artışı ise sayısal olarak essitalopram lehine olmakla birlikte istatistiksel anlamlılığa ulaşmadı (p = 0,286).',
       klinikIlke: 'Pediatrik anksiyetede SSRI iyileşme eğrisi logaritmiktir: etkilerin önemli bölümü ilk 2–4 haftada görünmeye başlar; CYP2C19 metabolizör durumu essitalopram maruziyetini ve tolerabilitesini etkiler.',
       guvenlikNotu: 'Bulantı, uykusuzluk/somnolans ve baş ağrısı genellikle hafif seyretti; vital bulgu ve QTc değişimleri klinik anlamlı sınırlar içinde kaldı.',
       uzunDonem: 'Pediatrik YAB\'da SSRI onayı sayesinde SNRI (duloksetin) öncesinde birinci basamak SSRI tercihinin ruhsat düzleminde de karşılığı güçlenmiştir.',
       metodoloji: 'Çağdaş pediatrik çalışmalarda yükselen plasebo yanıtına karşın PARS ölçeğiyle hassas ayrışma sağlanmıştır.'
     },
 
-    /* ═══════════════════════ 4. OTİZM, İRRİTABİLİTE & UYKU (5 ÇALIŞMA) ═══════════════════════ */
+    /* ═══════════════════════ 4. OTİZM, İRRİTABİLİTE & UYKU (6 ÇALIŞMA) ═══════════════════════ */
     {
       id: 'rupp-osb-risperidon',
       kisaAd: 'RUPP Otizm-Risperidon',
@@ -738,12 +803,12 @@
       barMaks: 60,
       barBirim: '%',
       kollar: [
-        ['Sitalopram (ort. 16,5 mg/gün) yanıt oranı', 33, false],
-        ['Plasebo yanıt oranı', 34, false],
-        ['Sitalopram davranışsal aktivasyon / enerji artışı', 38, false],
-        ['Plasebo davranışsal aktivasyon / enerji artışı', 19, false]
+        ['Sitalopram (ort. 16,5 mg/gün) CGI-I yanıt oranı', 32.9, false],
+        ['Plasebo CGI-I yanıt oranı', 34.2, false],
+        ['Sitalopram enerji düzeyinde artış / aktivasyon (Tablo 3)', 38.4, false],
+        ['Plasebo enerji düzeyinde artış / aktivasyon (Tablo 3)', 19.7, false]
       ],
-      bulgu: '12 hafta sonunda sitalopram sıvı formu tekrarlayıcı davranışlarda veya genel iyileşmede plasebodan **hiçbir fark yaratmadı** (%32,9 vs %34,2; p = 0,94). Buna karşın sitalopram grubunda enerji artışı, dürtüsellik, hiperaktivite, konsantrasyon azalması, uykusuzluk ve ishal anlamlı daha yüksek görüldü.',
+      bulgu: '12 hafta sonunda sitalopram sıvı formu genel iyileşmede (%32,9 vs %34,2; RR = 0,96, p > 0,99) ve CY-BOCS-PDD tekrarlayıcı davranış düşüşünde (-2,0 vs -1,9 puan; p = 0,81) plasebodan **hiçbir fark yaratmadı**. Buna karşın sitalopram grubunda enerji artışı (%38,4 vs %19,7; p = 0,02), dürtüsellik (%19,2 vs %6,6), konsantrasyon azalması, hiperaktivite, uykusuzluk ve ishal anlamlı daha yüksek görüldü.',
       klinikIlke: '**Otizmdeki aynılık ısrarı ve stereotipiler = OKB kompülsiyonu değildir!** Eşlik eden gerçek bir anksiyete bozukluğu, OKB veya majör depresyon yoksa çekirdek OSB tekrarlayıcı davranışları için rutin SSRI başlanmaz.',
       guvenlikNotu: 'OSB\'li çocukların serotonerjik **davranışsal aktivasyona (disinhibisyon, uykusuzluk, dürtüsellik)** nörotipik çocuklardan çok daha duyarlı olduğunu kanıtlamıştır.',
       uzunDonem: 'Daha sonra Avustralya ve ABD\'de yapılan pediatrik OSB fluoksetin çalışmaları da (Reddihough 2019, JAMA) kayıp veri düzeltildiğinde tekrarlayıcı davranışlarda kalıcı bir üstünlük gösteremedi.',
@@ -773,7 +838,7 @@
         ['İlaç (Risperidon) + RUBI Ebeveyn Eğitimi', 71, true],
         ['Yalnız İlaç (Risperidon)', 60, false]
       ],
-      bulgu: 'Risperidona yapılandırılmış davranışsal ebeveyn eğitimi (RUBI protokolü) eklenen grupta hem günlük uyumsuz/yıkıcı davranışlar daha fazla azaldı (d = 0,34–0,50) hem de gereksinim duyulan ortalama risperidon dozu daha düşük kaldı (1,98 vs 2,26 mg/gün).',
+      bulgu: 'Risperidona yapılandırılmış davranışsal ebeveyn eğitimi (RUBI protokolü; ort. 10,9 seans) eklenen grupta hem birincil sonlanım olan HSQ günlük uyumsuz davranışlar (4,31 → 1,23 vs 4,16 → 1,68; p = 0,006; d = 0,34) hem ABC-İrritabilite (d = 0,48) ve Hiperaktivite/Uyumsuzluk (d = 0,55) daha fazla azaldı, hem de gereksinim duyulan ortalama risperidon dozu daha düşük kaldı (1,98 vs 2,26 mg/gün; p = 0,04).',
       klinikIlke: 'OSB irritabilitesinde ilaç çocuğu "öğrenebilir pencereye" getirir; kalıcı beceri ve kriz önlemeyi ise **işlevsel davranış analizine (ABC: Öncül-Davranış-Sonuç) dayalı ebeveyn eğitimi** sağlar.',
       guvenlikNotu: 'Ebeveyn eğitimi sayesinde gereksiz antipsikotik doz artırımlarının ve buna bağlı metabolik yükün önüne geçilir.',
       uzunDonem: 'Sonraki RUBI çalışmasında (Bearss 2015, JAMA; N = 180, 3–7 yaş) tek başına RUBI ebeveyn eğitiminin bile orta düzey OSB yıkıcı davranışlarında ilaçsız %68,5 yanıt sağladığı gösterildi!',
@@ -814,6 +879,38 @@
       metodoloji: 'Sabit doz kollarının (5 vs 10 vs 15 mg) ayrı ayrı plaseboyla karşılaştırılması klinisyene "daha yüksek doz = daha iyi etki değildir" kanıtını doğrudan vermiştir.'
     },
     {
+      id: 'rupp-osb-guanfasin',
+      kisaAd: 'RUPP Otizm-Guanfasin ER',
+      yil: 2015,
+      alan: 'osb',
+      tur: 'rkc',
+      turEtiket: 'Çok Merkezli RKÇ (RUPP)',
+      etkiOzeti: 'Yanıt %50 vs %9,4 (d = 1,67)',
+      tamAd: 'RUPP Autism Network — Extended-Release Guanfacine for Hyperactivity in ASD',
+      altBaslik: 'OSB\'ye eşlik eden hiperaktivite, dürtüsellik ve dikkat dağınıklığında stimülan dışı güçlü alfa-2A agonist kanıtı',
+      kaynak: 'Scahill L et al. (RUPP Autism Network) · Am J Psychiatry 2015; 172(12):1197–1206',
+      pmid: '26315981',
+      doi: '10.1176/appi.ajp.2015.15010055',
+      url: 'https://pubmed.ncbi.nlm.nih.gov/26315981/',
+      orneklem: 'N = 62 (30 guanfasin ER, 32 plasebo; ort. yaş 8,5) · 5–14 yaş (OSB + hiperaktivite) · 8 hafta çift kör RKÇ',
+      tasarim: 'Çok merkezli çift kör plasebo kontrollü paralel grup RKÇ (RUPP Autism Network)',
+      ilaclar: ['guanfasin'],
+      barBaslik: '8. hafta CGI-I klinik yanıt oranı ve ABC-Hiperaktivite puanında ortalama azalma (%)',
+      barMaks: 100,
+      barBirim: '%',
+      kollar: [
+        ['Guanfasin ER (modal doz 3 mg/gün; 1–4 mg) — CGI-I yanıtı', 50.0, true],
+        ['Plasebo — CGI-I yanıtı', 9.4, false],
+        ['Guanfasin ER — ABC-Hiperaktivite düşüşü (34,2 → 19,3)', 43.6, true],
+        ['Plasebo — ABC-Hiperaktivite düşüşü (34,2 → 29,7)', 13.2, false]
+      ],
+      bulgu: 'Guanfasin ER alan çocuklarda ABC-Hiperaktivite alt ölçeği %43,6 gerilerken plaseboda %13,2 geriledi (d = 1,67); CGI-I olumlu yanıt oranı guanfasin ER\'de %50,0 (15/30), plaseboda %9,4 (3/32; NNT ≈ 2,5) bulundu ve çalışma belleği/motor planlama testlerinde bilişsel bozulma gözlenmedi.',
+      klinikIlke: 'OSB + DEHB hiperaktivitesinde metilfenidat (RUPP 2005; %49 yanıt, %18 irritabiliteyle bırakma) tolere edilemediğinde, tik/uyku sorunu eşlik ettiğinde veya stimülan istenmediğinde **guanfasin ER** en güçlü RKÇ kanıtına sahip seçenektir.',
+      guvenlikNotu: 'Uyku hali, yorgunluk ve iştah azalması en sık yan etkilerdi; kan basıncı ilk 4 haftada düşüp 8. haftada bazale yaklaşırken nabız daha düşük kaldı, EKG\'de anlamlı değişiklik saptanmadı. Kesilirken kademeli azaltma şarttır.',
+      uzunDonem: 'İkincil analizlerde (Politte et al. 2018) karşıt olma ve yineleyici davranış alt boyutlarında da ılımlı ikincil iyileşme bildirilmiştir.',
+      metodoloji: 'Plasebo yanıtının çok düşük (%9,4) kalması büyük etki büyüklüğüne (d = 1,67) katkıda bulunmuştur; bilişsel batarya eklenmesi sedasyona karşın yürütücü işlevlerin bozulmadığını doğrulamıştır.'
+    },
+    {
       id: 'gringras-melatonin-osb',
       kisaAd: 'PedPRM Melatonin OSB Uyku',
       yil: 2017,
@@ -844,7 +941,7 @@
       metodoloji: 'Duyusal hassasiyeti olan 2 yaş üstü otizmli çocukların bile yutabildiği 3 mm kokusuz/tatsız mini-tablet formülasyon tasarımı pediatrik farmasötik ergonominin örnek başarısıdır.'
     },
 
-    /* ═══════════════════════ 5. ERKEN PSİKOZ, BİPOLAR & METABOLİK (6 ÇALIŞMA) ═══════════════════════ */
+    /* ═══════════════════════ 5. ERKEN PSİKOZ, BİPOLAR & METABOLİK (8 ÇALIŞMA) ═══════════════════════ */
     {
       id: 'shaw-klozapin',
       kisaAd: 'Klozapin vs Olanzapin RKÇ\'leri',
@@ -956,15 +1053,15 @@
       orneklem: 'N = 279 · 6–15 yaş (DSM-IV Bipolar I manik/karma dönem) · 8 hafta RKÇ',
       tasarim: 'Çok merkezli paralel 3 kollu RKÇ (NIMH)',
       ilaclar: ['risperidon', 'lityum', 'valproat'],
-      barBaslik: '8. hafta KMRS akut antimanik yanıt oranı (%)',
+      barBaslik: '8. hafta CGI-BP-İyileşme (Mani) akut yanıt oranı (%)',
       barMaks: 100,
       barBirim: '%',
       kollar: [
-        ['Risperidon (4–6 mg/gün\'e dek)', 69, true],
-        ['Lityum (serum 1,1–1,3 mEq/L)', 36, false],
-        ['Divalproeks sodyum (serum ~111 µg/mL)', 24, false]
+        ['Risperidon (ort. 2,57 mg/gün; tavan 4–6 mg)', 68.5, true],
+        ['Lityum (ort. serum 1,09 mEq/L; hedef 1,1–1,3)', 35.6, false],
+        ['Divalproeks sodyum (ort. serum 113,6 µg/mL)', 24.0, false]
       ],
-      bulgu: 'Akut manik/karma belirti kontrolünde risperidon (%68,5 yanıt), hem lityumdan (%35,6) hem divalproeks sodyumdan (%24,0) büyük farkla üstün bulundu.',
+      bulgu: 'Birincil sonlanım olan CGI-BP-I-Mania akut manik/karma belirti yanıtında risperidon (%68,5), hem lityumdan (%35,6; p < 0,001) hem divalproeks sodyumdan (%24,0; p < 0,001) büyük farkla üstün bulundu; lityum ile divalproeks arasında anlamlı fark saptanmadı.',
       klinikIlke: 'Pediatrik akut manide ikinci kuşak antipsikotikler klasik duygudurum dengeleyicilerden daha hızlı ve yüksek yanıt sağlar; ancak metabolik/prolaktin bedeli yüksek olduğundan stabilizasyon sonrası uzun dönem lityum stratejisi ayrıca tartılmalıdır.',
       guvenlikNotu: 'Risperidonda 8 haftada kilo artışı (+3,3 kg vs lityum +1,4 kg) ve prolaktin yükselmesi belirgindi; lityumda TSH yükselmesi ve bırakma oranı daha fazlaydı.',
       uzunDonem: 'Yanıtsız olgularda diğer gruba geçiş/ekleme aşamasında (Walkup 2015) lityum/valproat yanıtsızlarının risperidona güçlü yanıt verdiği görüldü.',
@@ -1001,6 +1098,69 @@
       metodoloji: 'Önce farmakokinetik faz (20–30 kg vs >30 kg başlangıç şeması) çalışılıp ardından çift kör plasebo kontrollü etkinlik fazına geçilen örnek bir pediatrik ilaç geliştirme programıdır.'
     },
     {
+      id: 'anagnostou-metformin-impact',
+      kisaAd: 'Metformin İKA Kilo Artışı',
+      yil: 2016,
+      alan: 'psikoz_bp',
+      tur: 'rkc',
+      turEtiket: 'Çift Kör RKÇ\'ler (OSB & Pediatrik İKA)',
+      etkiOzeti: 'VKİ z-skoru -0,10 · Ağırlık -2,73 kg',
+      tamAd: 'Metformin for Atypical Antipsychotic-Induced Weight Gain in Youth (Anagnostou 2016 & Klein 2006)',
+      altBaslik: 'Çocuk ve ergenlerde ikinci kuşak antipsikotik kaynaklı hızlı kilo artışını frenleyen çift kör metformin RKÇ\'leri',
+      kaynak: 'Anagnostou E et al. · JAMA Psychiatry 2016; 73(9):928–937 (öncül RKÇ: Klein DJ et al., Am J Psychiatry 2006; 163(12):2072–2079, PMID 17151157)',
+      pmid: '27556593',
+      doi: '10.1001/jamapsychiatry.2016.1232',
+      url: 'https://pubmed.ncbi.nlm.nih.gov/27556593/',
+      orneklem: 'Anagnostou: N = 61 (60 tedavi, 6–17 yaş OSB) · Klein: N = 39 (10–17 yaş, >%10 kilo artışı) · 16 hafta çift kör RKÇ',
+      tasarim: 'Çok merkezli (4 merkez) ve tek merkezli çift kör plasebo kontrollü 16 haftalık RKÇ\'ler',
+      ilaclar: ['metformin', 'risperidon', 'aripiprazol', 'olanzapin', 'ketiapin'],
+      barBaslik: '16. hafta metformin – plasebo vücut bileşimi farkı ve Gİ yan etkili gün oranı',
+      barMaks: 30,
+      barBirim: '',
+      kollar: [
+        ['Anagnostou 2016 — Plaseboya göre ham ağırlık azalması (kg)', 2.73, true],
+        ['Anagnostou 2016 — Plaseboya göre VKİ z-skoru azalması (×10)', 1.0, true],
+        ['Metformin — Gİ yan etkili tedavi günü oranı (%)', 25.1, false],
+        ['Plasebo — Gİ yan etkili tedavi günü oranı (%)', 6.8, false]
+      ],
+      bulgu: 'Anagnostou ve ark. (2016; 6–9 yaşta 2×500 mg, 10–17 yaşta 2×850 mg) 16 haftada plaseboya kıyasla VKİ z-skorunda -0,10 (p = 0,003), ham VKİ\'de -0,95 kg/m² ve ağırlıkta -2,73 kg anlamlı düşüş saptadı (lipit/glukoz değişkenlerinde 16 haftada ek ayrışma görülmedi). Klein ve ark. (2006; 2×850 mg) ise olanzapin/risperidon/ketiapin altında >%10 kilo alan gençlerde plasebo kolu +0,31 kg/hafta almaya devam ederken metforminin kiloyu sabitlediğini ve HOMA-IR insülin direncini düşürdüğünü gösterdi.',
+      klinikIlke: 'SATIETY çalışmasının gösterdiği pediatrik İKA kilo sıçramasında yaşam tarzı düzenlemesi ve düşük metabolik riskli ajana geçiş mümkün/yeterli olmadığında **metformin (akşam yemeğiyle düşük doz başlanıp 2×500–850 mg\'a çıkılarak)** kanıta dayalı birinci sıra farmakolojik ek müdahaledir.',
+      guvenlikNotu: 'Gastrointestinal yakınmalar (bulantı, yumuşak dışkı, karın ağrısı) yemeklerle birlikte yavaş titrasyonla azalır; başlangıçta böbrek/karaciğer fonksiyonu kontrol edilmeli, uzun dönem kullanımda yıllık B12 vitamini izlenmelidir (Anagnostou\'da 5 olgu ajitasyon/sedasyonla bırakmıştır).',
+      uzunDonem: '16 haftalık açık uzatma izleminde (Handen et al. 2017) metformine devam edenlerde VKİ z-skoru kazanımının korunduğu gösterildi.',
+      metodoloji: 'Büyümekte olan çocukta boy uzaması sürerken kilonun sabit kalması bile yaşa/cinsiyete göre düzeltilmiş **VKİ z-skorunu** anlamlı düşürür; bu nedenle pediatrik metabolik çalışmalarda birincil ölçüt ham kilo değil VKİ z-skorudur.'
+    },
+    {
+      id: 'goldman-lurasidon-sizofreni',
+      kisaAd: 'Lurasidon Ergen Şizofreni',
+      yil: 2017,
+      alan: 'psikoz_bp',
+      tur: 'rkc',
+      turEtiket: 'Faz III Sabit Doz RKÇ (FDA ≥13y)',
+      etkiOzeti: '40 mg ≈ 80 mg (d = 0,51) · Metabolik nötr',
+      tamAd: 'Efficacy and Safety of Lurasidone in Adolescents with Schizophrenia',
+      altBaslik: 'Ergen şizofrenisinde (13–17 yaş) 40 mg ve 80 mg sabit dozların eşit antipsikotik etkinliği ve düşük kardiyometabolik/prolaktin yükü',
+      kaynak: 'Goldman R et al. · J Child Adolesc Psychopharmacol 2017; 27(6):516–525',
+      pmid: '28475373',
+      doi: '10.1089/cap.2016.0189',
+      url: 'https://pubmed.ncbi.nlm.nih.gov/28475373/',
+      orneklem: 'N = 326 (40 mg: 108, 80 mg: 106, plasebo: 112) · 13–17 yaş (Şizofreni akut alevlenme) · 6 hafta sabit doz RKÇ',
+      tasarim: 'Uluslararası çok merkezli çift kör plasebo kontrollü 3 kollu Faz III RKÇ',
+      ilaclar: ['lurasidon'],
+      barBaslik: '6. hafta PANSS yanıt oranı (≥%20 azalma, %)',
+      barMaks: 100,
+      barBirim: '%',
+      kollar: [
+        ['Lurasidon 80 mg/gün (PANSS LS değişim -18,3; d = 0,48)', 65.1, true],
+        ['Lurasidon 40 mg/gün (PANSS LS değişim -18,6; d = 0,51)', 63.9, true],
+        ['Plasebo (PANSS LS değişim -10,5)', 42.0, false]
+      ],
+      bulgu: 'Hem 40 mg/gün (-18,6; p < 0,001; d = 0,51; yanıt %63,9) hem 80 mg/gün (-18,3; p < 0,001; d = 0,48; yanıt %65,1) lurasidon kolları PANSS toplam ve CGI-S puanlarında plaseboya (-10,5; yanıt %42,0) belirgin üstünlük sağladı; **80 mg/gün dozu 40 mg/gün dozuna ek antipsikotik üstünlük getirmedi**.',
+      klinikIlke: 'TEOSS ve SATIETY çalışmalarının ortaya koyduğu ağır pediatrik kilo/lipid/prolaktin yükü karşısında lurasidon, ≥13 yaş ergen şizofrenisinde **40 mg/gün başlangıç ve hedef dozuyla (≥350 kcal yemekle)** metabolik açıdan en koruyucu FDA onaylı seçeneklerden biridir.',
+      guvenlikNotu: 'Ağırlık, lipidler, glukoz ve prolaktin üzerinde klinik anlamlı yük oluşturmadı; en sık yan etkiler bulantı (%12,7–14,4 vs %2,7), somnolans (%9,1–11,5) ve akatizi (~%9 vs %1,8) oldu.',
+      uzunDonem: '2 yıllık açık etiketli uzatma çalışmasında (Correll et al. 2020) beklenen büyüme eğrisinin ötesinde anlamlı kilo veya metabolik sapma gelişmediği doğrulandı.',
+      metodoloji: 'Sabit doz 40 mg ve 80 mg kollarının neredeyse özdeş PANSS düşüşü (-18,6 vs -18,3) göstermesi, ergenlerde gereksiz 80 mg tırmanışından kaçınarak bulantı ve somnolansı azaltma olanağı tanır.'
+    },
+    {
       id: 'delbello-lurasidon',
       kisaAd: 'Lurasidon Bipolar Depresyon',
       yil: 2017,
@@ -1031,7 +1191,7 @@
       metodoloji: 'Yüksek dozların düşük dozlara (20–40 mg) kıyasla ek antidepresan üstünlüğü sınırlı iken akatizi/bulantıyı artırabildiği alt analizlerde gösterilmiştir.'
     },
 
-    /* ═══════════════════════ 6. TİK BOZUKLUKLARI & AGRESYON (3 ÇALIŞMA) ═══════════════════════ */
+    /* ═══════════════════════ 6. TİK BOZUKLUKLARI & AGRESYON (5 ÇALIŞMA) ═══════════════════════ */
     {
       id: 'scahill-guanfasin-tik',
       kisaAd: 'Guanfasin Tik+DEHB',
@@ -1045,7 +1205,7 @@
       kaynak: 'Scahill L et al. · Am J Psychiatry 2001; 158(7):1067–1074',
       pmid: '11431228',
       doi: '10.1176/appi.ajp.158.7.1067',
-      url: 'https://doi.org/10.1176/appi.ajp.158.7.1067',
+      url: 'https://pubmed.ncbi.nlm.nih.gov/11431228/',
       orneklem: 'N = 34 · 7–14 yaş (DEHB + Tik bozukluğu) · 8 hafta çift kör RKÇ',
       tasarim: 'Çift kör plasebo kontrollü RKÇ (Yale Child Study Center)',
       ilaclar: ['guanfasin', 'klonidin'],
@@ -1063,6 +1223,69 @@
       guvenlikNotu: 'Geçici sedasyon dışında ciddi kardiyovasküler olay görülmedi; KB, nabız ve ani kesmeme eğitimi esastır.',
       uzunDonem: 'Davranışsal tarafta **CBIT çalışması (Piacentini et al. 2010, JAMA; N = 126)** kapsamlı davranışsal tik terapisinin %52,5 yanıt (d = 0,68) sağladığını göstererek hafif-orta tiklerde ilaç öncesi birinci basamağa yerleşmiştir.',
       metodoloji: 'Hem öğretmen ölçeği hem klinisyen YGTSS hem de bilgisayarlı CPT dikkat testiyle üçlü doğrulama yapılmıştır.'
+    },
+    {
+      id: 'tact-klonidin-mph',
+      kisaAd: 'TACT (Klonidin + MPH)',
+      yil: 2002,
+      alan: 'tik_agresyon',
+      tur: 'rkc',
+      turEtiket: '2×2 Faktöriyel RKÇ (Neurology)',
+      etkiOzeti: 'En güçlü: Klonidin+MPH · MPH tik artırmadı',
+      tamAd: 'Treatment of ADHD in Children with Tics (Tourette\'s Syndrome Study Group)',
+      altBaslik: '"Tik bozukluğu varsa metilfenidat kontrendikedir" tabusunu yıkan ve klonidin + metilfenidat sinerjisini kanıtlayan 2×2 RKÇ',
+      kaynak: 'Tourette\'s Syndrome Study Group · Neurology 2002; 58(4):527–536',
+      pmid: '11865128',
+      doi: '10.1212/wnl.58.4.527',
+      url: 'https://pubmed.ncbi.nlm.nih.gov/11865128/',
+      orneklem: 'N = 136 (MPH: 37, Klonidin: 34, Klonidin + MPH: 33, Plasebo: 32) · 7–14 yaş (DEHB + Kronik Tik/Tourette) · 16 hafta RKÇ',
+      tasarim: 'Çok merkezli çift kör plasebo kontrollü 2×2 faktöriyel RKÇ',
+      ilaclar: ['klonidin', 'metilfenidat'],
+      barBaslik: 'Yan etki olarak "tik kötüleşmesi" bildiren katılımcı oranı (düşük/farksız = güvenli, %) ve sedasyon (%)',
+      barMaks: 50,
+      barBirim: '%',
+      kollar: [
+        ['Metilfenidat kolunda tik kötüleşmesi bildirimi (plasebodan farksız!)', 20, true],
+        ['Plasebo kolunda tik kötüleşmesi bildirimi', 22, false],
+        ['Yalnız Klonidin kolunda tik kötüleşmesi bildirimi', 26, false],
+        ['Klonidin içeren kollarda orta-ağır sedasyon yan etkisi', 28, false]
+      ],
+      bulgu: 'Öğretmen Conners DEHB birincil sonlanımında hem yalnız klonidin (p < 0,002; hiperaktivite/dürtüsellikte belirgin) hem yalnız metilfenidat (p < 0,003; dikkatsizlikte belirgin) plaseboya üstün bulundu; **en büyük düzelme Klonidin + Metilfenidat kombinasyonunda** elde edildi (p < 0,0001). Tik kötüleşmesi yan etkisi metilfenidatta (%20), klonidin (%26) ve plasebodan (%22) yüksek çıkmadı; aksine ölçülen ortalama tik şiddeti üç aktif kolda da plaseboya göre azaldı (Klonidin + MPH > Klonidin > MPH).',
+      klinikIlke: 'Tik bozukluğu eşlik eden DEHB\'de **metilfenidat mutlak kontrendike değildir**; dikkat eksikliği baskın çocukta düşük dozla güvenle başlanabilir, hem tik hem dürtüsellik/uyku sorunu baskınsa alfa-2 agonist (klonidin/guanfasin) tek başına veya metilfenidatla kombine seçilir.',
+      guvenlikNotu: 'Klonidin kolunda orta-ağır sedasyon sıktı (%28); klonidin + metilfenidat kombinasyonunda tarihsel vaka bildirimlerinden korkulanın aksine klinik kardiyak toksisite veya ciddi EKG bozukluğu saptanmadı (yine de bazal kardiyak öykü, KB/nabız izlemi ve ani kesmeme kuralı uygulanır).',
+      uzunDonem: 'Bloch ve ark. (JAACAP 2009) meta-analizi de metilfenidatın grup düzeyinde tikleri kötüleştirmediğini ve alfa-2 agonist + stimülan kombinasyonunun her iki boyutta en güçlü etkiyi sunduğunu doğrulamıştır.',
+      metodoloji: 'Tiklerin doğal dalgalı (waxing-and-waning) seyri nedeniyle plasebo kolunda bile %22 "tik artışı" bildirilmesi, kontrolsüz vaka serilerinin neden yıllarca yanlışlıkla metilfenidatı suçladığını açıklayan parlak bir metodoloji dersidir.'
+    },
+    {
+      id: 'piacentini-cbit-tourette',
+      kisaAd: 'CBIT Tourette RKÇ',
+      yil: 2010,
+      alan: 'tik_agresyon',
+      tur: 'rkc',
+      turEtiket: 'Gözlemci Kör RKÇ (JAMA)',
+      etkiOzeti: 'Yanıt %52,5 vs %18,5 (NNT = 3, d = 0,68)',
+      tamAd: 'Comprehensive Behavioral Intervention for Tics (CBIT) Pediatric Trial',
+      altBaslik: 'Pediatrik Tourette ve kronik tik bozukluğunda ilaç öncesi birinci basamağı değiştiren kapsamlı davranışsal tik müdahalesi',
+      kaynak: 'Piacentini J et al. · JAMA 2010; 303(19):1929–1937',
+      pmid: '20483969',
+      doi: '10.1001/jama.2010.607',
+      url: 'https://pubmed.ncbi.nlm.nih.gov/20483969/',
+      orneklem: 'N = 126 (61 CBIT, 65 destekleyici terapi + psikoeğitim) · 9–17 yaş (Tourette / Kronik Tik) · 10 hafta (8 seans) RKÇ + 6 ay izlem',
+      tasarim: 'Çok merkezli randomize gözlemci kör aktif kontrollü klinik çalışma (NIMH)',
+      ilaclar: [],
+      barBaslik: '10. hafta CGI-I klinik yanıt oranı ve 6. ay yanıt kalıcılığı (%)',
+      barMaks: 100,
+      barBirim: '%',
+      kollar: [
+        ['CBIT (Alışkanlığı Tersine Çevirme + İşlevsel Müdahale) CGI-I yanıtı', 52.5, true],
+        ['Destekleyici Terapi + Psikoeğitim (aktif kontrol) CGI-I yanıtı', 18.5, false],
+        ['CBIT yanıtlılarında 6. ayda klinik kazanımın korunma oranı', 87.0, true]
+      ],
+      bulgu: '10 haftada 8 seans CBIT, YGTSS Toplam Tik Puanını 24,7\'den 17,1\'e düşürerek aktif kontrol koluna (24,6 → 21,1; fark 4,1 puan; p < 0,001; d = 0,68) ve CGI-I çok/oldukça düzelme oranında (%52,5 vs %18,5; p < 0,001; NNT = 3) belirgin üstünlük sağladı.',
+      klinikIlke: 'AAN ve ESSTS uluslararası kılavuzlarında **CBIT (öncül dürtü farkındalığı + yarışan tepki eğitimi + işlevsel çevre düzenlemesi)**, sedasyon, kilo, EPS veya QTc riski taşımadan antipsikotiklere yakın etki büyüklüğü (d = 0,68) sunduğu için erişilebildiğinde **tüm orta-ağır tik bozukluklarında ilaç öncesi birinci basamak** tedavidir.',
+      guvenlikNotu: 'Ailelerin sık sorduğu "tiki bastırmak tiki azdırır veya başka tike dönüştürür mü?" korkusu yanlışlandı: tik kötüleşmesi yalnızca %4 (5/126) bildirildi ve bırakma oranı çok düşüktü (%9,5).',
+      uzunDonem: 'Akut fazda yanıt veren çocukların %87\'si 6 ay sonraki değerlendirmede ilaç eklenmeden iyilik halini korudu.',
+      metodoloji: 'Katılımcıların %36,5\'i sabit doz tik ilacı kullanırken çalışmaya alınmıştır; CBIT hem ilaçsız hastalarda hem kısmi yanıtlı ilaç tedavisi üzerine ek müdahale olarak etkili bulunmuştur.'
     },
     {
       id: 'tosca',
@@ -1164,8 +1387,8 @@
     },
     {
       soru: '6. Daha önce hiç antipsikotik kullanmamış (naif) bir gençte "aripiprazol veya ketiapin kilo aldırmaz" diyebilir miyiz?',
-      yanit: '**Diyemeyiz.** SATIETY kohortu (Correll 2009, JAMA) yalnızca 11 haftada ortalama kilo artışının olanzapinde **+8,5 kg**, ketiapinde **+6,1 kg**, risperidonda **+5,3 kg** ve aripiprazolde **+4,4 kg** olduğunu göstermiştir (aripiprazol lipidler açısından daha avantajlıdır; lurasidon ise DelBello 2017\'de plaseboya yakın kilo profili göstermiştir).',
-      calismalar: ['satiety', 'teoss', 'delbello-lurasidon'],
+      yanit: '**Diyemeyiz.** SATIETY kohortu (Correll 2009, JAMA) yalnızca 11 haftada ortalama kilo artışının olanzapinde **+8,5 kg**, ketiapinde **+6,1 kg**, risperidonda **+5,3 kg** ve aripiprazolde **+4,4 kg** olduğunu göstermiştir (aripiprazol lipidler açısından daha avantajlıdır; lurasidon ise DelBello 2017 ve Goldman 2017 çalışmalarında plaseboya yakın kilo/metabolik profil göstermiştir).',
+      calismalar: ['satiety', 'teoss', 'delbello-lurasidon', 'goldman-lurasidon-sizofreni'],
       ilaclar: ['olanzapin', 'ketiapin', 'risperidon', 'aripiprazol', 'lurasidon']
     },
     {
@@ -1175,10 +1398,10 @@
       ilaclar: ['metilfenidat']
     },
     {
-      soru: '8. Otizm + DEHB hiperaktivitesi olan çocukta metilfenidat ne oranda işe yarar ve hangi yan etkiye dikkat edilir?',
-      yanit: 'RUPP Otizm-MPH çalışmasında (2005) olumlu yanıt oranı **~%49** (tipik DEHB\'deki ~%75\'ten düşük), yan etkiyle bırakma oranı ise **%18** bulunmuştur. En önemli bırakma nedeni **irritabilite/ağlama artışı ve sosyal çekilme** olduğundan düşük dozla başlanır.',
-      calismalar: ['rupp-osb-mph'],
-      ilaclar: ['metilfenidat']
+      soru: '8. Otizm + DEHB hiperaktivitesi olan çocukta metilfenidat ne oranda işe yarar ve tolere edilemezse kanıta dayalı alternatif nedir?',
+      yanit: 'RUPP Otizm-MPH çalışmasında (2005) metilfenidat olumlu yanıt oranı **~%49** (tipik DEHB\'deki ~%75\'ten düşük), irritabilite/ağlama artışı nedeniyle bırakma oranı ise **%18** bulunmuştur. Metilfenidat tolere edilemezse **RUPP Guanfasin ER çalışması (Scahill 2015)** 1–4 mg/gün guanfasin ER ile **%50,0 vs plasebo %9,4** yanıt (d = 1,67) kanıtlamıştır.',
+      calismalar: ['rupp-osb-mph', 'rupp-osb-guanfasin'],
+      ilaclar: ['metilfenidat', 'guanfasin']
     },
     {
       soru: '9. Pediatrik Bipolar I akut manide ve bipolar depresyonda kanıt hiyerarşisi nasıldır?',
@@ -1193,16 +1416,40 @@
       ilaclar: ['paroksetin', 'imipramin', 'fluoksetin']
     },
     {
-      soru: '11. Çocukluk çağı anksiyete bozukluğu akut tedavide düzeldikten sonra tamamen biter mi?',
-      yanit: 'CAMS çalışmasında Sertralin + BDT 12 haftada **%80,7** yanıt sağlamıştır; ancak 6 yıllık **CAMELS** izleminde gençlerin yalnızca %22\'sinin kesintisiz remisyonda kaldığı, ~%78\'inin dalgalı veya süregen anksiyete dönemleri yaşadığı görülmüştür. Aileye nüks belirtileri ve erken başvuru planı öğretilmelidir.',
-      calismalar: ['cams', 'rupp-anksiyete', 'strawn-essitalopram-yab'],
-      ilaclar: ['sertralin', 'fluvoksamin', 'essitalopram']
+      soru: '11. Çocukluk çağı anksiyete bozukluğu akut tedavide düzeldikten sonra tamamen biter mi ve YAB\'da SSRI/SNRI sırası nasıldır?',
+      yanit: 'CAMS çalışmasında Sertralin + BDT 12 haftada **%80,7** yanıt sağlamıştır; ancak 6 yıllık **CAMELS** izleminde gençlerin yalnızca %22\'sinin kesintisiz remisyonda kaldığı, ~%78\'inin dalgalı veya süregen anksiyete dönemleri yaşadığı görülmüştür. YAB\'da hem **essitalopram** (Strawn 2023) hem **duloksetin** (Strawn 2015) ≥7 yaş FDA onaylıdır; tolerabilite nedeniyle SSRI birinci, SNRI ikinci basamaktır.',
+      calismalar: ['cams', 'rupp-anksiyete', 'strawn-essitalopram-yab', 'strawn-duloksetin-yab'],
+      ilaclar: ['sertralin', 'fluvoksamin', 'essitalopram', 'duloksetin']
     },
     {
       soru: '12. OSB irritabilitesinde veya Tourette bozukluğunda aripiprazol dozunu 15–20 mg\'a hızla çıkarmak ek yarar sağlar mı?',
-      yanit: 'Marcus 2009 sabit doz OSB çalışmasında **5 mg/gün (%56 yanıt)** ile **15 mg/gün (%53 yanıt)** arasında ek etkinlik farkı görülmemiştir; Sallee 2017 Tourette çalışmasında da düşük kilo bandı dozu (<50 kg: 5 mg, ≥50 kg: 10 mg) güçlü etkinlik (%69) sağlamıştır. Düşük etkin dozda kalmak akatizi ve sedasyonu sınırlar.',
-      calismalar: ['aripiprazol-osb-2009', 'sallee-aripiprazol-tourette'],
-      ilaclar: ['aripiprazol']
+      yanit: 'Marcus 2009 sabit doz OSB çalışmasında **5 mg/gün (%55,8 yanıt)** ile **15 mg/gün (%52,8 yanıt)** arasında ek etkinlik farkı görülmemiştir; Sallee 2017 Tourette çalışmasında da düşük kilo bandı dozu (<50 kg: 5 mg, ≥50 kg: 10 mg) güçlü etkinlik (%69) sağlamıştır. Benzer biçimde ergen şizofrenisinde lurasidon 40 mg ile 80 mg eşdeğer PANSS yanıtı (%63,9 vs %65,1; Goldman 2017) vermiştir.',
+      calismalar: ['aripiprazol-osb-2009', 'sallee-aripiprazol-tourette', 'goldman-lurasidon-sizofreni'],
+      ilaclar: ['aripiprazol', 'lurasidon']
+    },
+    {
+      soru: '13. Kronik tik bozukluğu veya Tourette eşlik eden DEHB\'li çocukta metilfenidat tikleri kötüleştireceği için yasak mıdır?',
+      yanit: '**Hayır.** 136 çocukluk **TACT 2×2 faktöriyel RKÇ\'si** (Tourette\'s Syndrome Study Group 2002, Neurology) metilfenidat kolunda tik kötüleşmesi bildirenlerin oranının (**%20**) klonidin (**%26**) ve plasebodan (**%22**) farklı olmadığını, en güçlü DEHB ve tik düzelmesinin ise **Klonidin + Metilfenidat** kombinasyonuyla sağlandığını kanıtlamıştır. Guanfasin de (Scahill 2001) tek başına her iki belirtiyi azaltır.',
+      calismalar: ['tact-klonidin-mph', 'scahill-guanfasin-tik'],
+      ilaclar: ['metilfenidat', 'klonidin', 'guanfasin']
+    },
+    {
+      soru: '14. Orta-ağır Tourette bozukluğunda antipsikotik (aripiprazol/risperidon) başlamadan önce ilaç dışı kanıta dayalı bir birinci basamak var mıdır?',
+      yanit: '**Evet — CBIT (Kapsamlı Davranışsal Tik Müdahalesi).** Piacentini ve ark. (2010, JAMA; N = 126) 10 haftada 8 seans CBIT\'in **%52,5 vs %18,5** klinik yanıt (**NNT = 3, d = 0,68**) sağladığını, yanıtın 6. ayda **%87** korunduğunu ve tiki bastırmanın "rebound tik artışı" yapmadığını kanıtlamıştır.',
+      calismalar: ['piacentini-cbit-tourette', 'scahill-guanfasin-tik', 'sallee-aripiprazol-tourette'],
+      ilaclar: ['guanfasin', 'aripiprazol']
+    },
+    {
+      soru: '15. Çocuk ve ergende risperidon/aripiprazol/olanzapin kullanımına bağlı belirgin kilo artışında metformin eklemenin RKÇ kanıtı nedir?',
+      yanit: 'İki çift kör 16 haftalık pediatrik RKÇ (**Klein 2006, Am J Psychiatry** ve **Anagnostou 2016, JAMA Psychiatry**) yemekle yavaş titre edilen metforminin (6–9 yaşta **2×500 mg**, 10–17 yaşta **2×850 mg**) plaseboya kıyasla VKİ z-skorunu **-0,10 puan** ve ağırlığı **-2,73 kg** düşürdüğünü, ayrıca HOMA-IR insülin direncini iyileştirdiğini göstermiştir.',
+      calismalar: ['anagnostou-metformin-impact', 'satiety'],
+      ilaclar: ['metformin', 'risperidon', 'aripiprazol', 'olanzapin']
+    },
+    {
+      soru: '16. Akut tedavide düzelen çocuk ve ergen majör depresyonunda fluoksetin ne zaman kesilmelidir?',
+      yanit: '**Erken kesilmemelidir; tam remisyon sonrası en az 6–12 ay sürdürülmelidir.** Emslie ve ark. (2008, Am J Psychiatry; N = 102) 12 haftalık akut yanıt sonrası plaseboya geçirilen gençlerin **%69,2\'sinin** 6 ay içinde nüksettiğini, fluoksetine devam edenlerde ise nüksün **%42,0\'a** (katı ölçütte %48,1\'den %22,0\'a) indiğini kanıtlamıştır.',
+      calismalar: ['emslie-fluoksetin-surdurum', 'emslie-1997', 'tads'],
+      ilaclar: ['fluoksetin']
     }
   ];
 
@@ -1236,7 +1483,7 @@
         'Sitalopram sosyal iletişimi düzeltir ama stereotipiyi etkilemez'
       ],
       dogru: 1,
-      aciklama: 'NIH STAART çalışmasında sitalopram OSB tekrarlayıcı davranışlarında plasebodan hiç ayrışmamış (p = 0,94), buna karşın enerji artışı, dürtüsellik, hiperaktivite ve uykusuzluğu belirgin artırmıştır.'
+      aciklama: 'NIH STAART çalışmasında sitalopram OSB tekrarlayıcı davranışlarında plasebodan hiç ayrışmamış (%32,9 vs %34,2; RR = 0,96, p > 0,99), buna karşın enerji artışı (%38,4 vs %19,7), dürtüsellik, hiperaktivite ve uykusuzluğu belirgin artırmıştır.'
     },
     {
       id: 's3',
@@ -1419,6 +1666,76 @@
       ],
       dogru: 1,
       aciklama: 'Sabit doz çalışması OSB irritabilitesinde 5–10 mg/gün bandının çoğu çocukta yeterli olduğunu, otomatik 15 mg tırmanışının ek yarar yerine yan etkiyi artırabileceğini göstermiştir.'
+    },
+    {
+      id: 's16',
+      alan: 'tik_agresyon',
+      calismaId: 'tact-klonidin-mph',
+      soru: '10 yaşında bileşik tip DEHB ve Tourette bozukluğu olan çocukta TACT 2×2 faktöriyel RKÇ\'sinin (Tourette\'s Syndrome Study Group, Neurology 2002; N = 136) temel sonucu aşağıdakilerden hangisidir?',
+      secenekler: [
+        'Metilfenidat çocukların %75\'inde tikleri şiddetlendirmiş ve çalışma erken durdurulmuştur',
+        'Tik kötüleşmesi yan etkisi metilfenidatta (%20) plasebodan (%22) yüksek çıkmamış; en güçlü DEHB ve tik düzelmesi Klonidin + Metilfenidat kombinasyonunda elde edilmiştir',
+        'Klonidin yalnızca dikkatsizliği düzeltmiş, tikler üzerinde hiç etki göstermemiştir',
+        'Klonidin + metilfenidat kombinasyonunda hastaların %15\'inde ağır ventriküler aritmi gelişmiştir'
+      ],
+      dogru: 1,
+      aciklama: 'TACT çalışması DEHB + tik eş tanısında metilfenidatın grup düzeyinde tikleri kötüleştirmediğini (%20 vs plasebo %22) ve Klonidin + Metilfenidat kombinasyonunun hem DEHB (p < 0,0001) hem tik şiddetinde en güçlü iyileşmeyi sağladığını kanıtlamıştır.'
+    },
+    {
+      id: 's17',
+      alan: 'osb',
+      calismaId: 'rupp-osb-guanfasin',
+      soru: '8 yaşında OSB ve şiddetli hiperaktivitesi olan çocukta düşük doz metilfenidat ile yoğun ağlama ve irritabilite gelişerek ilaç kesiliyor. RUPP Otizm Ağı\'nın 2015 çalışmasına (Scahill et al., Am J Psychiatry) göre en güçlü RKÇ kanıtlı stimülan dışı seçenek ve yanıt oranı hangisidir?',
+      secenekler: [
+        'Sıvı sitalopram — %70 yanıt',
+        'Uzatılmış salımlı guanfasin (modal doz 3 mg/gün) — CGI-I yanıtı %50,0 vs plasebo %9,4 (d = 1,67)',
+        'İmipramin — %65 yanıt',
+        'Klonazepam — %60 yanıt'
+      ],
+      dogru: 1,
+      aciklama: 'Scahill ve ark. (2015) OSB + hiperaktivitede guanfasin ER\'nin (1–4 mg/gün) ABC-Hiperaktivite puanını %43,6 düşürdüğünü (plasebo %13,2; d = 1,67) ve %50,0 vs %9,4 CGI-I yanıtı sağladığını göstermiştir.'
+    },
+    {
+      id: 's18',
+      alan: 'psikoz_bp',
+      calismaId: 'anagnostou-metformin-impact',
+      soru: '12 yaşında OSB irritabilitesi nedeniyle risperidon kullanan ve hızlı kilo artışı gelişen çocukta metformin eklenmesini değerlendiren Anagnostou ve ark. (JAMA Psychiatry, 2016) ile Klein ve ark. (Am J Psychiatry, 2006) 16 haftalık çift kör RKÇ\'leri için hangisi doğrudur?',
+      secenekler: [
+        'Metformin pediatrik İKA kilo artışında plasebodan farksız bulunmuştur',
+        'Metformin (10–17 yaşta 2×850 mg\'a titre) 16 haftada VKİ z-skorunu (-0,10) ve ağırlığı (-2,73 kg) plaseboya göre anlamlı azaltmıştır',
+        'Metformin antipsikotiğin etkinliğini ortadan kaldırarak tüm hastalarda psikotik nükse yol açmıştır',
+        'Metformin yalnızca aç karnına tek doz 2000 mg olarak başlandığında tolere edilir'
+      ],
+      dogru: 1,
+      aciklama: 'Her iki 16 haftalık çift kör RKÇ de yemeklerle kademeli titre edilen metforminin (6–9 yaş 2×500 mg; 10–17 yaş 2×850 mg) İKA kaynaklı VKİ z-skoru artışını anlamlı biçimde gerilettiğini kanıtlamıştır.'
+    },
+    {
+      id: 's19',
+      alan: 'depresyon',
+      calismaId: 'emslie-fluoksetin-surdurum',
+      soru: '14 yaşında MDB tanılı genç 12 haftalık fluoksetin tedavisiyle tam remisyona giriyor ve ailesi "düzeldiğine göre ilacı hemen bırakalım" diyor. Emslie ve ark. (Am J Psychiatry, 2008; N = 102) çift kör sürdürüm RKÇ\'sine göre sonraki 6 ayda plaseboya geçilenler ile fluoksetine devam edenlerin nüks oranları nasıldır?',
+      secenekler: [
+        'Her iki grupta da nüks oranı %5\'in altındadır',
+        'Plaseboya erken geçirilenlerde nüks %69,2 iken fluoksetine devam edenlerde %42,0\'a düşmüştür (katı CDRS-R ≥ 40 ölçütünde %48,1 vs %22,0)',
+        'Fluoksetine devam edenlerde nüks daha yüksek çıkmıştır',
+        'Ergenlerde sürdürüm tedavisi yalnızca 2 hafta sürdürülür'
+      ],
+      dogru: 1,
+      aciklama: 'Emslie 2008 (ve öncül Emslie 2004) sürdürüm RKÇ\'leri, akut yanıt sonrası erken ilaç kesmenin yüksek nüksle (%60–69) sonuçlandığını ve en az 6–12 ay sürdürüm tedavisi gerektiğini kanıtlamıştır.'
+    },
+    {
+      id: 's20',
+      alan: 'tik_agresyon',
+      calismaId: 'piacentini-cbit-tourette',
+      soru: '11 yaşında orta şiddette Tourette bozukluğu (YGTSS toplam tik puanı = 25) olan çocukta Piacentini ve ark. (JAMA, 2010; N = 126) CBIT RKÇ\'sine dayalı en doğru klinik bilgi hangisidir?',
+      secenekler: [
+        'Davranışsal tik müdahalesi tiklerin %60 oranında başka bölgeye sıçramasına (semptom ikamesine) yol açar',
+        '10 haftada 8 seans CBIT, destekleyici terapiye kıyasla %52,5 vs %18,5 yanıt (NNT = 3, d = 0,68) sağlar ve yanıtlıların %87\'sinde kazanım 6. ayda korunur',
+        'CBIT yalnızca 18 yaş üstü erişkinlerde etkilidir',
+        'CBIT destekleyici sohbet terapisinden ayrışmamıştır'
+      ],
+      dogru: 1,
+      aciklama: 'JAMA 2010 pediatrik CBIT çalışması alışkanlığı tersine çevirme ve işlevsel müdahalenin NNT = 3 ile güçlü ve kalıcı tik azalması sağladığını, tik kötüleşmesinin ise yalnızca %4 olduğunu kanıtlayarak uluslararası kılavuzlarda birinci basamağa yerleşmiştir.'
     }
   ];
 
@@ -1426,13 +1743,13 @@
      ASİSTAN HEKİM PEDAGOJİK KATMANI:
      - 3 Kademeli Asistan Öğrenme Rotası (1. Yıl İlk 10 · 2–3. Yıl · Kıdemli/Sınav)
      - Her çalışma için "Vizitte 1 Cümlede Söyle" & "Akılda Tutma Anahtarı"
-     - En Sık Karıştırılan 6 Kısaltma Ailesi Rehberi
+     - En Sık Karıştırılan 7 Kısaltma Ailesi Rehberi
      - Vaka Sınavı Düşünme İpuçları
      ═════════════════════════════════════════════════════════════════════════ */
   window.ASISTAN_ROTALARI = {
     1: { kisa: '🌱 1. Yıl İlk 10', ad: '1. Yıl — Poliklinik ve Nöbet Temel 10', aciklama: 'Poliklinikte ilk reçeteyi yazarken ve sabah vizitinde her asistanın mutlaka bilmesi gereken 10 temel çalışma.' },
-    2: { kisa: '🩺 2–3. Yıl Klinik (13)', ad: '2–3. Yıl — Dirençli Olgu ve Özel Durumlar', aciklama: 'İkinci basamak geçişler, okul öncesi yaş, OSB komorbiditesi, uyku ve pediatrik bipolar yönetimini belirleyen 13 çalışma.' },
-    3: { kisa: '🎖️ Kıdemli & Sınav (12)', ad: 'Kıdemli & Uzmanlık Sınavı — İleri Kanıt ve Metodoloji', aciklama: 'Dirençli şizofreni, RIAT metodolojik eleştirisi, kurucu tarihsel RKÇ\'ler ve yeni nesil onay çalışmalarını kapsayan 12 çalışma.' }
+    2: { kisa: '🩺 2–3. Yıl Klinik', ad: '2–3. Yıl — Dirençli Olgu ve Özel Durumlar', aciklama: 'İkinci basamak geçişler, sürdürüm süresi, okul öncesi yaş, OSB/tik komorbiditesi, CBIT ve antipsikotik kilo yönetimini belirleyen klinik çalışmalar.' },
+    3: { kisa: '🎖️ Kıdemli & Sınav', ad: 'Kıdemli & Uzmanlık Sınavı — İleri Kanıt ve Metodoloji', aciklama: 'Dirençli şizofreni, RIAT metodolojik eleştirisi, kurucu tarihsel RKÇ\'ler ve yeni nesil pediatrik FDA onay çalışmalarını kapsayan ileri düzey seçki.' }
   };
 
   var ASISTAN_HARITASI = {
@@ -1552,6 +1869,31 @@
       vizit: 'DEHB + tik bozukluğu eş tanısında alfa-2 agonist guanfasin öğretmen DEHB puanını %37, YGTSS tik şiddetini %31 azaltarak iki hedefi tek ilaçla toplar.',
       ipucu: 'Scahill 2001 = Tik + DEHB\'de Guanfasin hem dikkati hem tiki düzeltir.'
     },
+    'tact-klonidin-mph': {
+      seviye: 2,
+      vizit: 'Tik eşlikli DEHB\'de metilfenidat tik kötüleşmesini plasebodan fazla artırmaz (%20 vs %22); en güçlü DEHB ve tik kontrolünü Klonidin + Metilfenidat kombinasyonu sağlar.',
+      ipucu: 'TACT 2002 (2×2 RKÇ) = Tik var diye MPH yasak değildir; Klonidin + MPH en güçlü kol (%28 sedasyona dikkat).'
+    },
+    'piacentini-cbit-tourette': {
+      seviye: 2,
+      vizit: '9–17 yaş Tourette bozukluğunda 8 seans CBIT %52,5 yanıt (aktif kontrol %18,5; NNT = 3, d = 0,68) ve 6. ayda %87 kalıcılık sağlayarak ilaç öncesi birinci basamak olmuştur.',
+      ipucu: 'CBIT (JAMA 2010) = Alışkanlığı tersine çevirme + işlevsel müdahale; tiki bastırmak rebound yapmaz!'
+    },
+    'rupp-osb-guanfasin': {
+      seviye: 2,
+      vizit: 'OSB + hiperaktivitede guanfasin ER (modal 3 mg/gün) %50,0 vs plasebo %9,4 yanıt (d = 1,67) sağlayarak metilfenidata intolerans gelişen çocukta en güçlü alternatifi sunar.',
+      ipucu: 'RUPP Guanfasin 2015 = OSB hiperaktivitesinde ABC-Hiperaktivite -%43,6 vs -%13,2 (bilişsel bozulma yok).'
+    },
+    'anagnostou-metformin-impact': {
+      seviye: 2,
+      vizit: 'İkinci kuşak antipsikotiklerle kilo alan çocuk ve ergenlerde yemekle titre edilen metformin (2×500–850 mg) 16 haftada VKİ z-skorunu -0,10 ve ağırlığı -2,73 kg azaltır.',
+      ipucu: 'Anagnostou 2016 & Klein 2006 = Pediatrik İKA kilo artışında Metformin (6–9y 2×500 mg; 10–17y 2×850 mg).'
+    },
+    'emslie-fluoksetin-surdurum': {
+      seviye: 2,
+      vizit: 'Pediatrik MDB\'de 12 haftalık akut düzelme sonrası plaseboya geçilenlerin %69,2\'si 6 ay içinde nüksederken fluoksetine devam edilmesi nüksü %42,0\'a (katı ölçütte %22,0\'a) indirir.',
+      ipucu: 'Emslie 2008 (& 2004) = Pediatrik depresyonda remisyon sonrası en az 6–12 ay aynı dozda sürdürüm!'
+    },
 
     'study-329-riat': {
       seviye: 3,
@@ -1578,10 +1920,20 @@
       vizit: 'Essitalopram 10–20 mg/gün, 12–17 yaş ergen depresyonunda plaseboya üstünlük göstererek fluoksetin dışında ergen MDB\'de FDA onayı alan ikinci SSRI olmuştur (<12 yaşta kanıt yok).',
       ipucu: 'Emslie 2009 = Essitalopram ≥12 yaş ergen MDB\'de onaylı (düşük CYP etkileşimli alternatif).'
     },
+    'strawn-duloksetin-yab': {
+      seviye: 3,
+      vizit: '7–17 yaş YAB\'da duloksetin (30–120 mg) %59 vs %42 yanıtla (d = 0,50) ilk FDA onayını almıştır; ancak taşikardi/bulantı yükü nedeniyle klinikte SSRI sonrası 2. basamaktır.',
+      ipucu: 'Strawn 2015 = ≥7 yaş YAB\'da Duloksetin onaylı (çoğu hastada 30–60 mg yeterli; nabız +6,5/dk izle).'
+    },
     'strawn-essitalopram-yab': {
       seviye: 3,
-      vizit: '7–17 yaş yaygın anksiyete bozukluğunda essitalopram 10–20 mg ilk haftalardan başlayan anlamlı düzelme sağlayarak pediatrik YAB\'da FDA onayı alan ilk SSRI olmuştur.',
-      ipucu: 'Strawn 2023 = ≥7 yaş YAB\'da Essitalopram modern FDA onayı.'
+      vizit: '7–17 yaş yaygın anksiyete bozukluğunda essitalopram 10–20 mg PARS-YAB şiddetinde anlamlı üstünlük (-7,81 vs -6,38; p = 0,028) sağlayarak pediatrik YAB\'da FDA onayı alan ilk SSRI olmuştur.',
+      ipucu: 'Strawn 2023 = ≥7 yaş YAB\'da Essitalopram modern FDA onayı (PARS LS farkı -1,42).'
+    },
+    'goldman-lurasidon-sizofreni': {
+      seviye: 3,
+      vizit: '13–17 yaş ergen şizofrenisinde lurasidon 40 mg (%63,9 yanıt, d = 0,51) ile 80 mg (%65,1 yanıt) eşdeğer antipsikotik etki göstermiş; kilo, lipid ve prolaktini korumuştur.',
+      ipucu: 'Goldman 2017 = ≥13y Şizofrenide Lurasidon 40 mg ≈ 80 mg (akşam ≥350 kcal yemekle; metabolik koruyucu).'
     },
     'deveaugh-klomipramin': {
       seviye: 3,
@@ -1673,8 +2025,17 @@
       ipucu: 'OSB irritabilitesi mi, OSB stereotipisi mi, yoksa DEHB + şiddetli fiziksel agresyon mu?',
       ogeler: [
         { id: 'rupp-osb-risperidon', etiket: 'RUPP-Risp (2002)', rol: 'OSB + Ağır Öfke, Agresyon, Kendine Zarar Verme', fark: 'Risperidon %69 vs Plasebo %12 (çok güçlü pozitif etki, +2,7 kg kilo artışı; çekirdek sosyal belirtiyi değiştirmez).' },
-        { id: 'staart-sitalopram', etiket: 'STAART (2009)', rol: 'OSB + Tekrarlayıcı / Stereotipik Davranışlar', fark: 'Sitalopram %33 vs Plasebo %34 (tamamen NEGATİF!) + 2 kat davranışsal aktivasyon/dürtüsellik.' },
+        { id: 'staart-sitalopram', etiket: 'STAART (2009)', rol: 'OSB + Tekrarlayıcı / Stereotipik Davranışlar', fark: 'Sitalopram %32,9 vs Plasebo %34,2 (p > 0,99; tamamen NEGATİF!) + enerji artışı/aktivasyon iki kat (%38,4 vs %19,7).' },
         { id: 'tosca', etiket: 'TOSCA (2014)', rol: 'DEHB + KOKGB/DB + Şiddetli Fiziksel Agresyon', fark: 'Önce OROS-MPH + ebeveyn eğitimi (%70 yanıt!); risperidon yalnız 3. haftada hâlâ süren agresyonda eklenir.' }
+      ]
+    },
+    {
+      baslik: '7. Tik Bozukluğu ve DEHB Eş Tanı Üçlüsü: Scahill Guanfasin vs TACT vs CBIT',
+      ipucu: 'Tek ilaçla tik+dikkat mi, metilfenidat tik tabusunu yıkan 2×2 kombinasyon mu, yoksa ilaçsız birinci basamak davranış terapisi mi?',
+      ogeler: [
+        { id: 'scahill-guanfasin-tik', etiket: 'Scahill (2001)', rol: '7–14 yaş DEHB + Tik — Alfa-2 Agonist Monoterapi', fark: 'Guanfasin öğretmen DEHB puanını %37, YGTSS tik şiddetini %31 düşürdü (CGI-I yanıtı %53 vs plasebo %0).' },
+        { id: 'tact-klonidin-mph', etiket: 'TACT (2002)', rol: '7–14 yaş DEHB + Tik — Klonidin ± Metilfenidat 2×2 RKÇ', fark: 'MPH tik kötüleşmesini plasebodan fazla artırmadı (%20 vs %22)! En güçlü yanıt Klonidin + MPH kombinasyonunda.' },
+        { id: 'piacentini-cbit-tourette', etiket: 'CBIT (2010)', rol: '9–17 yaş Tourette — İlaçsız 1. Basamak Davranış Terapisi', fark: '8 seans CBIT %52,5 vs kontrol %18,5 yanıt (NNT = 3, d = 0,68) ve 6. ayda %87 kalıcılık; tiki bastırmak rebound yapmaz.' }
       ]
     }
   ];
@@ -1694,7 +2055,12 @@
     s12: 'Akut %81 başarı harikadır ama 6 yıllık CAMELS izleminde kesintisiz remisyonda kalan oran dörtte birden bile azdı.',
     s13: '0,5 mg/kg başlangıç basamağıdır; 1,8 mg/kg ile arasında fark olmayan hedef mg/kg basamağını düşün.',
     s14: 'İkinci kuşak antipsikotiklerden farklı olarak lityum metabolik açıdan rahattır ama hangi endokrin testi (%25 artış) ister?',
-    s15: 'Marcus 2009 sabit doz çalışmasında doz yükseldikçe yanıt çizgisi düzleşti (plato); yüksek doz akatizi/sedasyonu artırır.'
+    s15: 'Marcus 2009 sabit doz çalışmasında doz yükseldikçe yanıt çizgisi düzleşti (plato); yüksek doz akatizi/sedasyonu artırır.',
+    s16: 'Tiklerin doğal dalgalı seyri nedeniyle plasebo kolunda bile %22 "tik artışı" bildirildi; MPH kolundaki orana ve kombine kola bak.',
+    s17: 'STAART sitalopramın etkisiz olduğunu göstermişti; RUPP ağının 2015\'te d = 1,67 etki büyüklüğü bulduğu seçici alfa-2A agonisti hatırla.',
+    s18: 'Büyüyen çocukta kilonun sabit kalması bile yaşa göre düzeltilmiş VKİ z-skorunu düşürür; 6–9 yaş ve 10–17 yaş hedef dozlarını düşün.',
+    s19: 'Akut düzelme sonrası ilk 2–3 ayda kesilen pediatrik depresyonda 3 gençten 2\'si nükseder; en az 6–12 ay kuralının kanıtıdır.',
+    s20: 'Öncül dürtü (premonitory urge) farkındalığı ve yarışan tepki eğitimi antipsikotiğe yakın etki büyüklüğü (d = 0,68) sağlar.'
   };
   (window.KOSE_TASI_SINAV || []).forEach(function (s) {
     s.ipucu = SINAV_IPUCLARI[s.id] || '';
